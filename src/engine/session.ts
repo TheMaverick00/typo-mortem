@@ -1,6 +1,7 @@
 import { classifyKey } from './classifyKey';
 import { UNSTARTED, activeAt, mark, pause, resume, start, stop } from './clock';
 import type { CreateResult, EngineEvent, FocusInput, KeyInput, Session } from './types';
+import { readTimestamp } from './timestamp';
 import { validateTarget } from './validateTarget';
 
 /**
@@ -30,11 +31,16 @@ export function createSession(target: string): CreateResult {
 
 /**
  * Applies one event and returns the next state. Events are processed one at a time in the
- * order given. An event that does not apply returns the same state unchanged.
+ * order given. An event that does not apply, including one whose timestamp is not a finite
+ * number, returns the same state unchanged.
  */
 export function applyEvent(state: Session, event: EngineEvent): Session {
   if (state.status === 'ended') return state;
-  return event.type === 'key' ? applyKey(state, event) : applyFocus(state, event);
+  const timestamp = readTimestamp(event.timestamp);
+  if (timestamp === null) return state;
+  return event.type === 'key'
+    ? applyKey(state, { ...event, timestamp })
+    : applyFocus(state, { ...event, timestamp });
 }
 
 /**

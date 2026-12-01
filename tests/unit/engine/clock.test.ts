@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNSTARTED, activeAt, mark, pause, resume, start, stop } from '../../../src/engine/clock';
+import { UNSTARTED, activeAt, lastReading, mark, pause, resume, start, stop } from '../../../src/engine/clock';
 
 describe('clock', () => {
   it('reads 0 while unstarted, at any timestamp', () => {
@@ -66,5 +66,30 @@ describe('clock', () => {
     expect(resume(UNSTARTED, 50)).toBe(UNSTARTED);
     expect(mark(paused, 50)).toBe(paused);
     expect(mark(UNSTARTED, 50)).toBe(UNSTARTED);
+  });
+});
+
+describe('lastReading', () => {
+  it('is 0 while unstarted', () => {
+    expect(lastReading(UNSTARTED)).toBe(0);
+  });
+
+  it('is 0 right after start', () => {
+    expect(lastReading(start(UNSTARTED, 1000))).toBe(0);
+  });
+
+  it('is the last marked reading while running, not the time since', () => {
+    const c = mark(start(UNSTARTED, 0), 800);
+    expect(lastReading(c)).toBe(800);
+  });
+
+  it('is the accumulated time after resume, before any new mark', () => {
+    const c = resume(pause(start(UNSTARTED, 0), 300), 9000);
+    expect(lastReading(c)).toBe(300);
+  });
+
+  it('is the accumulated time while paused or stopped', () => {
+    expect(lastReading(pause(start(UNSTARTED, 0), 450))).toBe(450);
+    expect(lastReading(stop(start(UNSTARTED, 0), 700))).toBe(700);
   });
 });

@@ -28,6 +28,22 @@ export function activeAt(clock: Clock, t: number): number {
   }
 }
 
+/**
+ * The active time as of the last processed event, without reading any new timestamp:
+ * 0 while unstarted, the high-water mark while running, the accumulated time otherwise.
+ */
+export function lastReading(clock: Clock): number {
+  switch (clock.status) {
+    case 'unstarted':
+      return 0;
+    case 'running':
+      return clock.highWaterMs;
+    case 'paused':
+    case 'stopped':
+      return clock.accumulatedMs;
+  }
+}
+
 /** Records the active time at `t` as the new minimum for a running clock. */
 export function mark(clock: Clock, t: number): Clock {
   if (clock.status !== 'running') return clock;

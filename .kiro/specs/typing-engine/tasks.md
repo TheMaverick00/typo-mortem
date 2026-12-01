@@ -200,3 +200,31 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
   - _Design: Modules_
 - [x] 13.2 Final check
   - Run `npm run typecheck`, `npm run build` and `npm test -- --run`. All must pass, and the purity test must still pass with the full engine in place.
+
+- [x] 14. Input hardening
+- [x] 14.1 Ignore non-finite timestamps, with unit tests
+  - Add `src/engine/timestamp.ts` with one function that returns `null` for a non-finite timestamp. Use it at the start of `applyEvent` and `getSnapshot`.
+  - `applyEvent` returns the same state for an event with a NaN or infinite timestamp.
+  - `getSnapshot` with a non-finite timestamp uses the clock's last processed reading. Add `lastReading` to `clock.ts`:
+    - 0 while unstarted
+    - the high-water mark while running
+    - the accumulated time while paused or stopped
+  - Unit tests:
+    - NaN, Infinity and -Infinity on keys, blur and focus, including a first key.
+    - Snapshots at NaN in each clock state.
+    - `getResult` no longer throws after an Infinity key.
+  - _Requirements: R13.1, R13.2_
+- [x] 14.2 Round timestamps to whole milliseconds, with unit tests
+  - The same helper rounds with `Math.round` (halves round up) and turns -0 into 0.
+  - Unit tests:
+    - Rounding of `.4`, `.5` and `.6` values, and a negative value that rounds to 0.
+    - Fractional key, blur and focus timestamps give whole-millisecond latencies and durations.
+    - A fractional snapshot timestamp is rounded.
+  - _Requirements: R14.1_
+- [x] 14.3 Reject targets longer than 1000 characters, with unit tests
+  - `validateTarget` returns `{ ok: false, error: 'too-long' }` for more than 1000 characters. The length is checked before the characters, so an over-long text with an invalid character reports `'too-long'`. Add `'too-long'` to `TargetError`.
+  - Unit tests:
+    - 1000 characters are accepted and 1001 are rejected.
+    - An over-long text with an invalid character reports `'too-long'`.
+    - `createSession` passes the error through.
+  - _Requirements: R15.1_

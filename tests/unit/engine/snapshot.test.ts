@@ -100,3 +100,58 @@ describe('getSnapshot', () => {
     expect(s).toEqual(before);
   });
 });
+
+describe('getSnapshot with a non-finite timestamp', () => {
+  const bad = [NaN, Infinity, -Infinity];
+
+  it.each(bad)('reports zeros before the first keystroke (%d)', (t) => {
+    expect(getSnapshot(run('abc'), t)).toMatchObject({ activeMs: 0, wpm: 0, accuracy: 0 });
+  });
+
+  it.each(bad)('returns the reading from the last processed keystroke while running (%d)', (t) => {
+    const s = run('abc', key('a', 0), key('b', 800));
+    expect(getSnapshot(s, t)).toEqual(getSnapshot(s, 800));
+    expect(getSnapshot(s, t).activeMs).toBe(800);
+  });
+
+  it.each(bad)('returns the reading at the focus after a resume (%d)', (t) => {
+    const s = run('abc', key('a', 0), blur(300), focus(9000));
+    expect(getSnapshot(s, t).activeMs).toBe(300);
+  });
+
+  it.each(bad)('returns the frozen reading while blurred (%d)', (t) => {
+    const s = run('abc', key('a', 0), blur(450));
+    expect(getSnapshot(s, t).activeMs).toBe(450);
+  });
+
+  it.each(bad)('returns the final values for an ended session (%d)', (t) => {
+    const s = run('ab', key('a', 0), key('x', 100), key('b', 300));
+    const result = getResult(s);
+    expect(getSnapshot(s, t)).toMatchObject({ activeMs: result?.durationMs, wpm: result?.wpm, accuracy: result?.accuracy });
+  });
+
+  it('never returns NaN', () => {
+    const snap = getSnapshot(run('ab', key('a', 0)), NaN);
+    expect(Object.values(snap).every((v) => Number.isFinite(v))).toBe(true);
+  });
+
+  it.each([1e300, -1e300])('treats %d like a non-finite timestamp and returns the last processed reading', (t) => {
+    expect(getSnapshot(run('abc'), t).activeMs).toBe(0);
+    const s = run('abc', key('a', 0), key('b', 800));
+    expect(getSnapshot(s, t)).toEqual(getSnapshot(s, 800));
+    expect(getSnapshot(run('abc', key('a', 0), blur(450)), t).activeMs).toBe(450);
+  });
+});
+
+describe('getSnapshot timestamp rounding', () => {
+  it('rounds the snapshot timestamp to whole milliseconds', () => {
+    const s = run('abc', key('a', 0));
+    expect(getSnapshot(s, 1234.4).activeMs).toBe(1234);
+    expect(getSnapshot(s, 1234.5).activeMs).toBe(1235);
+  });
+
+  it('measures from the rounded event timestamps', () => {
+    const s = run('abc', key('a', 100.6));
+    expect(getSnapshot(s, 200.4).activeMs).toBe(99);
+  });
+});

@@ -68,6 +68,11 @@ describe('createSession', () => {
     expect(createSession('ab\ncd')).toEqual({ ok: false, error: 'invalid-character', index: 2 });
     expect(createSession('café')).toEqual({ ok: false, error: 'invalid-character', index: 3 });
   });
+
+  it('rejects text longer than 1000 characters and accepts exactly 1000', () => {
+    expect(createSession('a'.repeat(1001))).toEqual({ ok: false, error: 'too-long' });
+    expect(createSession('a'.repeat(1000)).ok).toBe(true);
+  });
 });
 
 describe('applyEvent: blur and focus', () => {
@@ -343,5 +348,73 @@ describe('applyEvent: session end', () => {
     const ended = run(session('a'), key('a', 0), blur(10));
     expect(ended.blurred).toBe(false);
     expect(applyEvent(ended, focus(20))).toBe(ended);
+  });
+});
+
+describe('applyEvent: non-finite timestamps', () => {
+  const bad = [NaN, Infinity, -Infinity];
+
+  it.each(bad)('ignores a first key at %d and leaves the clock unstarted', (t) => {
+    const s = session('ab');
+    expect(applyEvent(s, key('a', t))).toBe(s);
+    expect(applyEvent(s, key('x', t))).toBe(s);
+  });
+
+  it.each(bad)('ignores correct and wrong keys at %d mid-session', (t) => {
+    const s = run(session('abc'), key('a', 0));
+    expect(applyEvent(s, key('b', t))).toBe(s);
+    expect(applyEvent(s, key('x', t))).toBe(s);
+  });
+
+  it.each(bad)('ignores blur and focus at %d', (t) => {
+    const focused = run(session('abc'), key('a', 0));
+    expect(applyEvent(focused, blur(t))).toBe(focused);
+    const blurred = applyEvent(focused, blur(100));
+    expect(applyEvent(blurred, focus(t))).toBe(blurred);
+  });
+
+  it('keeps processing normally after an ignored event', () => {
+    const s = run(session('ab'), key('a', 0), key('b', NaN), key('b', 250));
+    expect(s.status).toBe('ended');
+    expect(s.latencyMs).toEqual([null, 250]);
+  });
+
+  it.each([1e300, -1e300])('ignores keys, blur and focus at %d', (t) => {
+    const fresh = session('ab');
+    expect(applyEvent(fresh, key('a', t))).toBe(fresh);
+    const running = applyEvent(fresh, key('a', 0));
+    expect(applyEvent(running, key('b', t))).toBe(running);
+    expect(applyEvent(running, key('x', t))).toBe(running);
+    expect(applyEvent(running, blur(t))).toBe(running);
+    const blurred = applyEvent(running, blur(100));
+    expect(applyEvent(blurred, focus(t))).toBe(blurred);
+  });
+});
+
+describe('applyEvent: timestamp rounding', () => {
+  it('rounds key timestamps to whole milliseconds before measuring', () => {
+    const s = run(session('abc'), key('a', 100.4), key('x', 150.5), key('b', 300.6), key('c', 400.49));
+    expect(s.errorAtMs).toEqual([null, 51, null]);
+    expect(s.latencyMs).toEqual([null, 201, 99]);
+    expect(s.clock).toEqual({ status: 'stopped', accumulatedMs: 300 });
+    expect(s.lastCorrectTimestamp).toBe(400);
+  });
+
+  it('rounds blur and focus timestamps', () => {
+    const s = run(session('ab'), key('a', 0.2), blur(100.7), focus(5000.2), key('b', 5100.5));
+    expect(s.latencyMs).toEqual([null, 202]);
+    expect(s.clock).toEqual({ status: 'stopped', accumulatedMs: 202 });
+  });
+
+  it('gives whole-millisecond results with the fractional values from the probe', () => {
+    const plain = run(session('ab'), key('a', 100.2), key('b', 300.4));
+    const gapped = run(session('ab'), key('a', 100.2), blur(100.2), focus(800.2), key('b', 1000.4));
+    expect(plain.clock).toEqual({ status: 'stopped', accumulatedMs: 200 });
+    expect(gapped.clock).toEqual(plain.clock);
+  });
+
+  it('treats timestamps that round to the same millisecond as equal (R8.4 latency 0)', () => {
+    const s = run(session('ab'), key('a', 100.4), key('b', 99.6));
+    expect(s.latencyMs).toEqual([null, 0]);
   });
 });

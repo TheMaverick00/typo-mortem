@@ -110,3 +110,19 @@ A pure TypeScript typing engine in `src/engine`. It tracks a typing session agai
 4. IF the snapshot's active time is zero, THEN THE engine SHALL report WPM as 0 and SHALL NOT produce NaN or Infinity.
 5. WHEN the caller requests a snapshot, THE engine SHALL NOT change the session state.
 6. WHEN the caller requests a snapshot of an ended session with the session end timestamp, THE engine SHALL return active elapsed time, WPM and accuracy equal to the final result's duration, WPM and accuracy.
+
+### R13 Non-finite timestamps
+**User story:** As a developer, I want bad timestamps to be harmless, so that one faulty event cannot crash the engine or corrupt a session.
+
+1. IF an event's timestamp is not a finite number or its absolute value is greater than 1e10, THEN THE engine SHALL ignore the event.
+2. IF the caller requests a snapshot with a timestamp that is not a finite number or whose absolute value is greater than 1e10, THEN THE engine SHALL return the snapshot at the last processed reading, meaning the active time as of the last processed event, or 0 before the first keystroke.
+
+### R14 Timestamp rounding
+**User story:** As a developer, I want whole-millisecond timestamps, so that results do not depend on floating-point noise.
+
+1. THE engine SHALL round every incoming timestamp, from events and from snapshot requests, to whole milliseconds before using it.
+
+### R15 Target length
+**User story:** As a learner, I want lessons of a sensible length, so that the engine stays fast.
+
+1. IF the target text is longer than 1000 characters, THEN THE engine SHALL reject the session start with a 'too-long' error and SHALL NOT create a session.

@@ -61,6 +61,7 @@ export type Session = {
 
 export type TargetError =
   | { readonly ok: false; readonly error: 'empty' }
+  | { readonly ok: false; readonly error: 'too-long' }
   | {
       readonly ok: false;
       readonly error: 'invalid-character';

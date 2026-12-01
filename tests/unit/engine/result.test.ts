@@ -97,4 +97,32 @@ describe('getResult', () => {
     getResult(s);
     expect(s).toEqual(before);
   });
+
+  it.each([1e300, -1e300])('does not throw after a key at %d, which is ignored', (t) => {
+    const s = run('ab', key('a', 0), key('b', t), key('b', 300));
+    expect(() => getResult(s)).not.toThrow();
+    expect(getResult(s)).toMatchObject({ durationMs: 300, totalKeystrokes: 2, errorTimeline: [0] });
+  });
+
+  it('does not throw for a session spanning the whole accepted range', () => {
+    const s = run('ab', key('a', -1e10), key('b', 1e10));
+    expect(() => getResult(s)).not.toThrow();
+    expect(getResult(s)?.durationMs).toBe(2e10);
+    expect(getResult(s)?.errorTimeline).toHaveLength(4_000_001);
+  });
+
+  it('is unaffected by events with non-finite timestamps', () => {
+    const s = run('aba', key('a', 0), key('b', Infinity), key('x', NaN), key('b', 200), key('a', -Infinity), key('a', 500));
+    expect(() => getResult(s)).not.toThrow();
+    expect(getResult(s)).toMatchObject({
+      durationMs: 500,
+      totalKeystrokes: 3,
+      errorCount: 0,
+      errorTimeline: [0],
+      keyStats: [
+        { char: 'a', attempts: 2, errors: 0, meanLatencyMs: 300 },
+        { char: 'b', attempts: 1, errors: 0, meanLatencyMs: 200 },
+      ],
+    });
+  });
 });

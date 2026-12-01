@@ -12,6 +12,8 @@ The engine's behavioural guarantees assume non-decreasing timestamps, as produce
 
 For decreasing timestamps, the engine guarantees only that it never produces a negative, NaN or infinite value and never crashes. P1, P2, P13 and P14 check this with decreasing and random timestamps. Anything else may differ from the non-decreasing case, as the R8.4, P12 and P16 notes describe.
 
+Timestamps are rounded to whole milliseconds before use, both from events and from `getSnapshot` (R14). Non-finite timestamps are ignored: such an event is skipped, and a snapshot returns the reading from the last processed event (R13). Targets are limited to 1000 characters (R15).
+
 ## Decisions on the open questions
 
 These three answers were proposed in the requirements review and not overruled.
@@ -29,6 +31,7 @@ There is one module per responsibility, as structure.md requires.
 | `types.ts` | Shared types only, no logic | All |
 | `validateTarget.ts` | Reject empty or non-printable-ASCII target text | R1.2, R1.3 |
 | `classifyKey.ts` | Decide whether a key event is ignored, correct or incorrect | R2.2, R3.3, R4 |
+| `timestamp.ts` | Ignore non-finite timestamps and those with an absolute value above 1e10. Round the rest to whole milliseconds | R13, R14 |
 | `clock.ts` | Start, pause, resume and stop the clock. Read active time with clamping | R1.5, R6, R7.2, R8.1 |
 | `metrics.ts` | WPM, accuracy, attempted positions and rounding | R7, R12.2 to R12.4 |
 | `keyStats.ts` | Per-key attempts, errors and mean latency | R10 |
@@ -77,7 +80,7 @@ type Session = {
 
 type CreateResult =
   | { ok: true; session: Session }
-  | { ok: false; error: 'empty' | 'invalid-character'; index?: number };
+  | { ok: false; error: 'empty' | 'too-long' | 'invalid-character'; index?: number };
 
 type KeyStat = { char: string; attempts: number; errors: number; meanLatencyMs: number | null };
 
@@ -136,6 +139,10 @@ Events are applied one at a time, in the order the caller passes them (R9.1). If
   - `accumulatedMs` while paused or stopped
   - 0 while unstarted
 - Each transition updates `highWaterMs`, so active time never decreases (decision 2).
+- `lastReading(clock)` returns the active time as of the last processed event, without reading a new timestamp. `getSnapshot` uses it when its timestamp is rejected (R13.2). It returns:
+  - 0 while unstarted
+  - `highWaterMs` while running, which is the reading at the last keystroke or at the last resume
+  - `accumulatedMs` while paused or stopped
 
 ### Metrics (metrics.ts)
 - `attempted(cursor, errorAtMs)` is `cursor + (errorAtMs[cursor] !== null ? 1 : 0)`. At the end the cursor equals the target length, so attempted equals the target length (R7.3).
