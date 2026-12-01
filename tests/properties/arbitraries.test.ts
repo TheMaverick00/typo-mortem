@@ -2,17 +2,22 @@
 // every property built on the generators proves nothing.
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import type { EngineEvent, KeyInput } from '../../src/engine/types';
+import type { EngineEvent, KeyInput, Session } from '../../src/engine/types';
+import { applyEvent } from '../../src/engine/session';
 import {
   MAX_TARGET_LENGTH,
   MIN_TARGET_LENGTH,
   PRINTABLE_MAX,
   PRINTABLE_MIN,
   caseArb,
+  errorCount,
+  finalState,
   gapInsertionPoints,
   insertGap,
   plannedCaseArb,
   prefixCaseArb,
+  runStates,
+  sessionFor,
   targetArb,
   type PlannedCase,
 } from './arbitraries';
@@ -174,5 +179,50 @@ describe('gap insertion', () => {
     expect(() => insertGap(events, 1, 5)).toThrow(RangeError);
     expect(() => insertGap(events, 0, -1)).toThrow(RangeError);
     expect(insertGap(events, 2, 5)).toHaveLength(4);
+  });
+});
+
+describe('runner', () => {
+  it('returns the new session and then the state after each event', () => {
+    fc.assert(
+      fc.property(caseArb(), ({ target, events }) => {
+        const states = runStates(target, events);
+        expect(states).toHaveLength(events.length + 1);
+        expect(states[0]).toEqual(sessionFor(target));
+        events.forEach((event, i) => {
+          expect(states[i + 1]).toEqual(applyEvent(states[i] as Session, event));
+        });
+      }),
+    );
+  });
+
+  it('ends the session on the last event of a full sequence, and only there', () => {
+    fc.assert(
+      fc.property(caseArb(), ({ target, events }) => {
+        const states = runStates(target, events);
+        expect(states.slice(0, -1).every((s) => s.status === 'active')).toBe(true);
+        expect(states.at(-1)?.status).toBe('ended');
+      }),
+    );
+  });
+
+  it('never ends the session on a strict prefix', () => {
+    fc.assert(
+      fc.property(prefixCaseArb(), ({ target, events }) => {
+        expect(finalState(target, events).status).toBe('active');
+      }),
+    );
+  });
+
+  it('throws for an invalid target', () => {
+    expect(() => sessionFor('')).toThrow();
+  });
+
+  it('counts missed positions', () => {
+    const s = finalState('ab', [
+      { type: 'key', key: 'x', timestamp: 0, repeat: false, isComposing: false, ctrlKey: false, metaKey: false, altKey: false },
+    ]);
+    expect(errorCount(s)).toBe(1);
+    expect(errorCount(sessionFor('ab'))).toBe(0);
   });
 });

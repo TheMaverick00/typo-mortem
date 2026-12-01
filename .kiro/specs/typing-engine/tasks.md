@@ -87,7 +87,7 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
     - An error at exactly 5000 ms lands in bucket 1.
   - _Requirements: R11.1, R11.2, R11.3, R11.4_
 
-- [ ] 10. Session state transitions
+- [x] 10. Session state transitions
 - [x] 10.1 Implement `createSession` in `src/engine/session.ts` with unit tests
   - Valid targets give an active session with cursor 0, an unstarted clock, zero keystrokes and `null` arrays. Invalid targets return the validation error.
   - _Requirements: R1.1, R1.2, R1.3_
@@ -118,23 +118,23 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
 - [x] 10.5 End the session on the final correct key, with unit tests
   - The final correct key stops the clock and sets the status to `ended`. Later events are ignored. A one-character target ends on its first correct key.
   - _Requirements: R5.1, R5.3_
-- [ ] 10.6 Add the runner helper to `tests/properties/arbitraries.ts`
+- [x] 10.6 Add the runner helper to `tests/properties/arbitraries.ts`
   - It applies a sequence with `applyEvent` and returns every intermediate state.
   - _Design: Generators_
-- [ ] 10.7 Property test P4: missed positions never exceed target characters, and errors never exceed total keystrokes
+- [x] 10.7 Property test P4: missed positions never exceed target characters, and errors never exceed total keystrokes
   - `tests/properties/engine/p04-error-bounds.test.ts`, checked on every prefix state.
   - _Requirements: R3.1, R3.2, R10.3. Property: P4 (required)_
-- [ ] 10.8 Property test P5: the cursor never decreases and never exceeds the target length
+- [x] 10.8 Property test P5: the cursor never decreases and never exceeds the target length
   - `tests/properties/engine/p05-cursor-bounds.test.ts`
   - _Requirements: R2.1, R3.1. Property: P5 (required)_
-- [ ] 10.9 Property test P6: an ignored event leaves the session state deeply equal
+- [x] 10.9 Property test P6: an ignored event leaves the session state deeply equal
   - `tests/properties/engine/p06-ignored-events.test.ts`
   - Covers ignored key events, a repeated blur, a focus while not blurred, and events after the end.
   - _Requirements: R4, R5.3, R6.3, R6.4. Property: P6 (required)_
-- [ ] 10.10 Property test P7: total keystrokes are at least cursor + error count
+- [x] 10.10 Property test P7: total keystrokes are at least cursor + error count
   - `tests/properties/engine/p07-keystroke-count.test.ts`
   - _Requirements: R3, R10.3. Property: P7 (required)_
-- [ ] 10.11 Property test P13: recorded latencies are never negative
+- [x] 10.11 Property test P13: recorded latencies are never negative
   - `tests/properties/engine/p13-latency-non-negative.test.ts`, including sequences with decreasing timestamps.
   - _Requirements: R8.1, R8.4. Property: P13 (required)_
 

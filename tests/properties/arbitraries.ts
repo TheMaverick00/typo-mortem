@@ -2,7 +2,8 @@
 // Every property test imports its generators from this module.
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
-import type { EngineEvent, FocusInput, KeyInput } from '../../src/engine/types';
+import { applyEvent, createSession } from '../../src/engine/session';
+import type { EngineEvent, FocusInput, KeyInput, Session } from '../../src/engine/types';
 
 export const PRINTABLE_MIN = 0x20;
 export const PRINTABLE_MAX = 0x7e;
@@ -253,4 +254,86 @@ export function gappedCaseArb(
       .tuple(fc.constantFrom(...gapInsertionPoints(c.events)), fc.integer({ min: 0, max: 60_000 }))
       .map(([index, gapMs]) => ({ ...c, index, gapMs, gapped: insertGap(c.events, index, gapMs) })),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Runner
+
+/** Creates a session for a target the caller knows is valid. Throws otherwise. */
+export function sessionFor(target: string): Session {
+  const created = createSession(target);
+  if (!created.ok) throw new Error(`invalid target in a property test: ${JSON.stringify(created)}`);
+  return created.session;
+}
+
+/**
+ * Applies `events` in order with applyEvent and returns every state:
+ * the new session first, then the state after each event (length = events.length + 1).
+ */
+export function runStates(target: string, events: readonly EngineEvent[]): Session[] {
+  const states: Session[] = [sessionFor(target)];
+  for (const event of events) {
+    const last = states[states.length - 1] as Session;
+    states.push(applyEvent(last, event));
+  }
+  return states;
+}
+
+/** The state after applying every event. */
+export function finalState(target: string, events: readonly EngineEvent[]): Session {
+  return runStates(target, events).at(-1) as Session;
+}
+
+/** Number of positions with an error (missed positions). */
+export function errorCount(state: Session): number {
+  return state.errorAtMs.filter((at) => at !== null).length;
+}
+
+// ---------------------------------------------------------------------------
+// States and single events
+
+/** Any state reachable by applying a prefix (possibly all) of a generated sequence. */
+export function stateArb(options: CaseOptions = {}): Arbitrary<Session> {
+  return caseArb(options).chain(({ target, events }) =>
+    fc.integer({ min: 0, max: events.length }).map((n) => finalState(target, events.slice(0, n))),
+  );
+}
+
+/** A state that has ended: a full generated sequence applied. */
+export function endedStateArb(options: CaseOptions = {}): Arbitrary<Session> {
+  return caseArb(options).map(({ target, events }) => finalState(target, events));
+}
+
+/** Any timestamp, including ones earlier than anything a session has seen. */
+export const timestampArb: Arbitrary<number> = fc.integer({ min: -1_000_000, max: 3_000_000 });
+
+const withTimestamp = (untimed: UntimedKey, timestamp: number): KeyInput => ({ ...untimed, timestamp });
+
+/** A key event the engine always ignores: a modifier flag is set, or the key value is not one character. */
+export function ignoredKeyEventArb(expected: string): Arbitrary<KeyInput> {
+  return fc
+    .tuple(ignoredStepArb(expected), timestampArb)
+    .map(([step, t]) => withTimestamp(step.untimed as UntimedKey, t));
+}
+
+/** A key event that would count if the window were focused: the expected key or a wrong character. */
+export function countingKeyEventArb(expected: string): Arbitrary<KeyInput> {
+  return fc
+    .tuple(fc.oneof(fc.constant(expected), wrongCharArb(expected)), timestampArb)
+    .map(([key, t]) => withTimestamp(plainKey(key), t));
+}
+
+/** Any single event: counting key, ignored key, blur or focus. */
+export function anyEventArb(expected: string): Arbitrary<EngineEvent> {
+  return fc.oneof(
+    countingKeyEventArb(expected),
+    ignoredKeyEventArb(expected),
+    timestampArb.map((timestamp): EngineEvent => ({ type: 'blur', timestamp })),
+    timestampArb.map((timestamp): EngineEvent => ({ type: 'focus', timestamp })),
+  );
+}
+
+/** The character at the cursor, or 'a' past the end of the target. */
+export function expectedChar(state: Session): string {
+  return state.target.charAt(state.cursor) || 'a';
 }
