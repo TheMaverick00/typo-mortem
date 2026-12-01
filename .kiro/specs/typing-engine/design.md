@@ -66,6 +66,7 @@ type Session = {
   readonly errorAtMs: readonly (number | null)[];     // per position: active time of the first error
   readonly latencyMs: readonly (number | null)[];     // per position: latency sample of its correct keystroke
   readonly lastCorrectActiveMs: number | null;
+  readonly lastCorrectTimestamp: number | null;      // event timestamp of the last correct keystroke (R8.4)
 };
 
 type CreateResult =
@@ -115,8 +116,9 @@ Events are applied one at a time, in the order the caller passes them (R9.1). If
 3. If the clock is unstarted, start it at this event's timestamp (R1.5).
 4. Read `now`, the clamped active time, and add 1 to `totalKeystrokes` (R10.3).
 5. For a correct key:
-   - Record a latency sample of `now − lastCorrectActiveMs` at this position, or `null` for the first correct key (R8.1, R8.2). Clamping keeps the sample at 0 or above (R8.4).
-   - Set `lastCorrectActiveMs = now` and advance the cursor (R2.1).
+   - Record a latency sample of `now − lastCorrectActiveMs` at this position, or `null` for the first correct key (R8.1, R8.2). Clamping keeps the sample at 0 or above.
+   - If the timestamp is not greater than `lastCorrectTimestamp`, record 0 instead (R8.4). Clamping alone would not give 0 when a wrong key with a later timestamp came in between.
+   - Set `lastCorrectActiveMs = now` and `lastCorrectTimestamp` to the event timestamp, and advance the cursor (R2.1).
    - If the cursor reaches the target length, stop the clock and set the status to `ended` (R5.1).
 6. For an incorrect key, set `errorAtMs[cursor] = now` only if it is still `null` (R3.1, R3.2). The cursor and the latency state stay unchanged (R8.3).
 

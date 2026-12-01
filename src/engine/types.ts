@@ -55,6 +55,8 @@ export type Session = {
   readonly latencyMs: readonly (number | null)[];
   /** Active time of the last correct keystroke, or null before the first. */
   readonly lastCorrectActiveMs: number | null;
+  /** Event timestamp of the last correct keystroke, or null before the first. Used by R8.4. */
+  readonly lastCorrectTimestamp: number | null;
 };
 
 export type TargetError =

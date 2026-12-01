@@ -88,16 +88,16 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
   - _Requirements: R11.1, R11.2, R11.3, R11.4_
 
 - [ ] 10. Session state transitions
-- [ ] 10.1 Implement `createSession` in `src/engine/session.ts` with unit tests
+- [x] 10.1 Implement `createSession` in `src/engine/session.ts` with unit tests
   - Valid targets give an active session with cursor 0, an unstarted clock, zero keystrokes and `null` arrays. Invalid targets return the validation error.
   - _Requirements: R1.1, R1.2, R1.3_
-- [ ] 10.2 Implement blur and focus handling in `applyEvent` with unit tests
+- [x] 10.2 Implement blur and focus handling in `applyEvent` with unit tests
   - Unit tests:
     - Blur pauses and focus resumes.
     - A blur before the clock starts leaves it unstarted.
     - A repeated blur and a focus while not blurred are ignored.
   - _Requirements: R6.1, R6.2, R6.3_
-- [ ] 10.3 Implement key handling in `applyEvent`: ignore, correct and incorrect keystrokes, with unit tests
+- [x] 10.3 Implement key handling in `applyEvent`: ignore, correct and incorrect keystrokes, with unit tests
   - The rules are:
     - Ignore events on an ended or blurred session.
     - Start the clock on the first correct or incorrect keystroke, and count total keystrokes.
@@ -108,14 +108,14 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
     - Repeated wrong keys at one position leave the error count unchanged but raise total keystrokes.
     - Keys while blurred are ignored.
   - _Requirements: R1.5, R2.1, R3.1, R3.2, R4.1, R6.4, R9.1, R10.3_
-- [ ] 10.4 Record latency samples in `applyEvent` with unit tests
+- [x] 10.4 Record latency samples in `applyEvent` with unit tests
   - Unit tests:
     - No sample for the first correct key, even after wrong keys.
     - Wrong keys don't reset the latency measurement.
     - Paused time is excluded.
     - An equal or earlier timestamp gives 0.
   - _Requirements: R8.1, R8.2, R8.3, R8.4_
-- [ ] 10.5 End the session on the final correct key, with unit tests
+- [x] 10.5 End the session on the final correct key, with unit tests
   - The final correct key stops the clock and sets the status to `ended`. Later events are ignored. A one-character target ends on its first correct key.
   - _Requirements: R5.1, R5.3_
 - [ ] 10.6 Add the runner helper to `tests/properties/arbitraries.ts`
