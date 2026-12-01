@@ -33,3 +33,8 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - Surprise: a PowerShell command used to tick boxes in tasks.md corrupted its encoding (é became Ã©) and added byte-order marks to a few scaffold files. Kiro repaired tasks.md and now edits files only with its file tools. The tests passed the whole time, so only reading the diff caught it.
 - A choice I accepted but find smelly: WPM is capped at Number.MAX_VALUE so a property over absurdly tiny durations holds. Constraining the generator would have been cleaner.
 - State: 109 tests passing across 11 files. Credits used: about 12.4 for groups 2 to 4 and 13.4 for groups 5 to 9, so about 44 in total. Model: (Claude Opus 5.5)
+
+## Phase 2: engine complete (groups 10 to 13)
+- All required tasks done: 225 tests across 31 files. Kiro confirmed every property can fail by breaking the code on purpose (a manual form of mutation testing), then restoring it.
+- Three edge cases (P12, R8.4, P16) involved timestamps going backwards, which real input can't produce. I made it one explicit input assumption in design.md instead of patching each case. For P16 I agreed to narrow a test because the removed case was impossible and the real guarantee was still covered.
+- Credits: about 152 in total. Cost per prompt grew as the chat got longer, so I'm starting a new Kiro session for the next phase. Model: (Claude Opus 5.5)

@@ -166,8 +166,8 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
   - `tests/properties/engine/p14-timeline-sum.test.ts`
   - _Requirements: R11.1, R11.4. Property: P14 (required)_
 
-- [ ] 12. Live snapshot
-- [ ] 12.1 Implement `getSnapshot` in `src/engine/snapshot.ts` with unit tests
+- [x] 12. Live snapshot
+- [x] 12.1 Implement `getSnapshot` in `src/engine/snapshot.ts` with unit tests
   - Unit tests:
     - Before the first keystroke, active time, WPM and accuracy are 0.
     - Values mid-session are correct.
@@ -175,28 +175,28 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
     - An ended session returns its final values for any later timestamp.
     - An earlier timestamp never lowers active time.
   - _Requirements: R12.1 to R12.6. Design: decisions 1, 2 and 3_
-- [ ] 12.2 Property test P1: accuracy is always between 0 and 100, at any point in a session and at the end
+- [x] 12.2 Property test P1: accuracy is always between 0 and 100, at any point in a session and at the end
   - `tests/properties/engine/p01-accuracy-range.test.ts`, checked on snapshots of every prefix state and on the final result.
   - _Requirements: R7.1, R7.3, R7.4, R12.1. Property: P1 (required)_
-- [ ] 12.3 Property test P2: WPM is finite and never negative for any duration above zero
+- [x] 12.3 Property test P2: WPM is finite and never negative for any duration above zero
   - `tests/properties/engine/p02-wpm-finite.test.ts`, checked on `wpm` directly and on snapshot and result WPM.
   - _Requirements: R7.1, R7.5, R12.2, R12.4. Property: P2 (required)_
-- [ ] 12.4 Property test P15: a snapshot taken at the session end timestamp equals the final result
+- [x] 12.4 Property test P15: a snapshot taken at the session end timestamp equals the final result
   - `tests/properties/engine/p15-snapshot-equals-result.test.ts`
   - _Requirements: R12.6. Property: P15 (required)_
-- [ ] 12.5 Property test P16: snapshot active time never decreases as timestamps increase, even after an earlier event timestamp
+- [x] 12.5 Property test P16: snapshot active time never decreases as timestamps increase, even after an earlier event timestamp
   - `tests/properties/engine/p16-snapshot-monotonic.test.ts`
   - _Requirements: R12.2. Property: P16 (required)_
-- [ ] 12.6 Property test P17: a snapshot leaves the session unchanged
+- [x] 12.6 Property test P17: a snapshot leaves the session unchanged
   - `tests/properties/engine/p17-snapshot-pure.test.ts`
   - _Requirements: R12.5. Property: P17 (required)_
 - [ ]* 12.7 Property test P18: the same events always give the same result
   - `tests/properties/engine/p18-determinism.test.ts`
   - _Requirements: R9.1, R9.2. Property: P18 (optional)_
 
-- [ ] 13. Public API and final check
-- [ ] 13.1 Export the public API from `src/engine/index.ts`
+- [x] 13. Public API and final check
+- [x] 13.1 Export the public API from `src/engine/index.ts`
   - Export `createSession`, `applyEvent`, `getResult`, `getSnapshot` and the public types.
   - _Design: Modules_
-- [ ] 13.2 Final check
+- [x] 13.2 Final check
   - Run `npm run typecheck`, `npm run build` and `npm test -- --run`. All must pass, and the purity test must still pass with the full engine in place.

@@ -6,6 +6,12 @@ The engine is a set of pure functions in `src/engine`. A session is an immutable
 
 The engine imports no React and no DOM APIs, and it has no runtime dependencies. It never reads the system clock (R9.2). Every timestamp comes from an input event or from the caller of `getSnapshot`, so the same inputs always give the same outputs and every test is deterministic.
 
+## Input assumptions
+
+The engine's behavioural guarantees assume non-decreasing timestamps, as produced by `performance.now()`. These cover durations, latencies, pause handling and snapshot readings.
+
+For decreasing timestamps, the engine guarantees only that it never produces a negative, NaN or infinite value and never crashes. P1, P2, P13 and P14 check this with decreasing and random timestamps. Anything else may differ from the non-decreasing case, as the R8.4, P12 and P16 notes describe.
+
 ## Decisions on the open questions
 
 These three answers were proposed in the requirements review and not overruled.
@@ -117,7 +123,7 @@ Events are applied one at a time, in the order the caller passes them (R9.1). If
 4. Read `now`, the clamped active time, and add 1 to `totalKeystrokes` (R10.3).
 5. For a correct key:
    - Record a latency sample of `now − lastCorrectActiveMs` at this position, or `null` for the first correct key (R8.1, R8.2). Clamping keeps the sample at 0 or above.
-   - If the timestamp is not greater than `lastCorrectTimestamp`, record 0 instead (R8.4). Clamping alone would not give 0 when a wrong key with a later timestamp came in between.
+   - If the timestamp is not greater than `lastCorrectTimestamp`, record 0 instead (R8.4). Clamping alone would not give 0 when a wrong key with a later timestamp came in between. That difference only arises with decreasing timestamps. See [Input assumptions](#input-assumptions).
    - Set `lastCorrectActiveMs = now` and `lastCorrectTimestamp` to the event timestamp, and advance the cursor (R2.1).
    - If the cursor reaches the target length, stop the clock and set the status to `ended` (R5.1).
 6. For an incorrect key, set `errorAtMs[cursor] = now` only if it is still `null` (R3.1, R3.2). The cursor and the latency state stay unchanged (R8.3).
@@ -174,7 +180,9 @@ All fast-check generators live in this one shared module, and every property tes
 - **Prefixes:** any prefix of a sequence gives an unfinished session, so properties can be checked "at any point in a session".
 - **Gap insertion:** a helper inserts a blur/focus pair with a given gap at a given index and shifts later timestamps by the gap. P12 uses it.
 
-**Note on P12 and timestamp order:** P12 assumes non-decreasing timestamps and uses `allowDecreasing: false`. The real input comes from `performance.now()`, which is monotonic, so decreasing timestamps do not occur in practice. With decreasing timestamps, the clamping rule can make a gap change the duration. For example, a running clock that has read 200 ms followed by an earlier event reads 200 without a gap and 250 with one. The clamping rule stays unchanged. P13 and P16 still use decreasing timestamps, so clamping remains tested.
+**Note on P12 and timestamp order:** P12 assumes non-decreasing timestamps and uses `allowDecreasing: false`. The real input comes from `performance.now()`, which is monotonic, so decreasing timestamps do not occur in practice. With decreasing timestamps, the clamping rule can make a gap change the duration. For example, a running clock that has read 200 ms followed by an earlier event reads 200 without a gap and 250 with one. The clamping rule stays unchanged. P13 and P16 still use decreasing timestamps, so clamping remains tested. See [Input assumptions](#input-assumptions).
+
+**Note on P16 and ignored events:** only processed events (keystrokes, blur and focus) record a reading on the clock. Ignored events and snapshots record nothing, because `getSnapshot` must not change the session (R12.5). So with decreasing timestamps, a snapshot taken at an ignored event's later timestamp can read higher than the next processed event. Example: a keystroke at 19, an ignored key at 20 (a snapshot there reads 1), then a keystroke at 19 (reads 0). P16 therefore checks two things: snapshots of one state at increasing timestamps, and each processed event read at its own timestamp. With the real monotonic input this cannot happen. See [Input assumptions](#input-assumptions).
 - **Runner:** a helper applies a sequence and returns every intermediate state.
 
 ### Correctness properties
@@ -198,6 +206,6 @@ Every property below is a fast-check property test. All are required, as quality
 | P13 | Recorded latencies are never negative | Every non-null `latencyMs` entry on every prefix state, including sequences with decreasing timestamps | R8.1, R8.4 | **Required** |
 | P14 | The errorTimeline buckets always sum to the error count | `sum(errorTimeline) === errorCount` on finished sessions | R11.1, R11.4 | **Required** |
 | P15 | A snapshot taken at the session end timestamp equals the final result | `getSnapshot(ended, endTimestamp)` gives `activeMs`, `wpm` and `accuracy` equal to the result's `durationMs`, `wpm` and `accuracy` | R12.6 | **Required** |
-| P16 | Snapshot active time never decreases as timestamps increase, even after an earlier event timestamp | Snapshots at increasing timestamps on generated states | R12.2, decision 2 | Required |
+| P16 | Snapshot active time never decreases as timestamps increase, even after an earlier event timestamp | Snapshots at increasing timestamps on generated states, and each processed event read at its own timestamp (see the P16 note under Generators) | R12.2, decision 2 | Required |
 | P17 | A snapshot leaves the session unchanged | Deep-equal the session before and after `getSnapshot` | R12.5 | Required |
 | P18 | The same events always give the same result | Run the same sequence twice and deep-equal the results | R9.1, R9.2 | Optional |
