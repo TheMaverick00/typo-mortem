@@ -1,4 +1,4 @@
-﻿# Implementation Plan: typing-engine
+# Implementation Plan: typing-engine
 
 Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and property tests in `tests/properties/engine/`. Property tests import their generators from `tests/properties/arbitraries.ts`. Tasks marked `*` are optional. Every task ends with `npm run typecheck` and `npm test -- --run` passing.
 
@@ -15,13 +15,13 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
   - Include fixture strings that check that a comment mentioning `Date.now` passes and that code using it fails.
   - _Requirements: R9.2. Design: Purity and determinism_
 
-- [ ] 2. Engine types
-- [ ] 2.1 Create `src/engine/types.ts` and export it from `src/engine/index.ts`
+- [x] 2. Engine types
+- [x] 2.1 Create `src/engine/types.ts` and export it from `src/engine/index.ts`
   - Add `KeyInput`, `FocusInput`, `EngineEvent`, `Clock`, `Session`, `CreateResult`, `KeyStat`, `Result` and `Snapshot` as specified in the design. Types only, no logic.
   - _Requirements: all. Design: Types_
 
-- [ ] 3. Shared fast-check generators
-- [ ] 3.1 Create `tests/properties/arbitraries.ts` with the target and event generators
+- [x] 3. Shared fast-check generators
+- [x] 3.1 Create `tests/properties/arbitraries.ts` with the target and event generators
   - Targets: printable ASCII (U+0020 to U+007E), 1 to 200 characters.
   - Event sequences per target: noise (wrong characters including non-ASCII, ignored events, blur/focus gaps) followed by the correct key for each character. Every blur is closed by a focus before the next correct key.
   - Timestamps from deltas, mostly non-negative with a small share negative.
@@ -29,10 +29,10 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
   - Add a small test file `tests/properties/arbitraries.test.ts` that checks the generator constraints: target length and character range, wrong keys never equal the expected key, and blurs always closed.
   - _Design: Generators_
 
-- [ ] 4. Target validation
-- [ ] 4.1 Implement `src/engine/validateTarget.ts` with unit tests
+- [x] 4. Target validation
+- [x] 4.1 Implement `src/engine/validateTarget.ts` with unit tests
   - Reject empty text with `'empty'`. Reject any character outside U+0020 to U+007E with `'invalid-character'` and the index of the first one.
-  - Unit tests: empty, a single space, `~`, a newline, a tab, `Ã©`, an emoji, and the index of the first invalid character.
+  - Unit tests: empty, a single space, `~`, a newline, a tab, `é`, an emoji, and the index of the first invalid character.
   - _Requirements: R1.2, R1.3_
 
 - [ ] 5. Key classification
@@ -155,7 +155,7 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
 - [ ] 11.4 Property test P10: per-key attempts sum to the target length, and per-key errors sum to the error count
   - `tests/properties/engine/p10-key-stat-sums.test.ts`
   - _Requirements: R10.1. Property: P10 (required)_
-- [ ] 11.5 Property test P11: a finished session has length âˆ’ 1 latency samples, and mean latency is `null` exactly when a character has none
+- [ ] 11.5 Property test P11: a finished session has length − 1 latency samples, and mean latency is `null` exactly when a character has none
   - `tests/properties/engine/p11-latency-samples.test.ts`
   - _Requirements: R8.2, R10.2. Property: P11 (required)_
 - [ ] 11.6 Property test P12: a blur/focus gap with no keys inside leaves the duration unchanged
