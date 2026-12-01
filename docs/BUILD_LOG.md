@@ -7,7 +7,7 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - Wrote 8 steering files in .kiro/steering (product, tech, structure, quality, branding-and-ip, coach-voice, ui-design, scare-safety).
 - Kiro showed a plan before scaffolding and asked before adding build tooling as dev dependencies, which matched the rule in tech.md.
 - Deployed an empty page to Vercel.
-- Credits used: about 1.6. Model: (AUTO)
+- Credits used: about 1.6. Model: (Auto)
 
 ## Phase 2: typing-engine spec (requirements)
 
@@ -38,3 +38,18 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - All required tasks done: 225 tests across 31 files. Kiro confirmed every property can fail by breaking the code on purpose (a manual form of mutation testing), then restoring it.
 - Three edge cases (P12, R8.4, P16) involved timestamps going backwards, which real input can't produce. I made it one explicit input assumption in design.md instead of patching each case. For P16 I agreed to narrow a test because the removed case was impossible and the real guarantee was still covered.
 - Credits: about 152 in total. Cost per prompt grew as the chat got longer, so I'm starting a new Kiro session for the next phase. Model: (Claude Opus 5.5)
+
+## Phase 2: code walkthrough and input hardening (group 14)
+
+- Instead of only reading the code, it probed the engine with a throwaway test and found real issues: an Infinity timestamp crashed getResult, NaN timestamps spread NaN into results, fractional timestamps (the real input) were untested, and very long texts slow down quadratically.
+- Group 14 fixed them: events with non-finite timestamps are ignored, every timestamp is rounded to whole milliseconds, and targets are capped at 1000 characters. Kiro mutation-checked each fix, and design.md was brought back in line with the code.
+- Limits I accepted and will document: US/UK QWERTY only, AltGr and Option characters ignored, Android virtual keyboards not supported, idle time while the window is focused still counts, and the purity scan has blind spots.
+- I wrote one test myself, for the walkthrough example "hi", to check my own understanding.
+- State: (fill in) tests passing. Credits: about 205 in total. Group 14 alone cost about 43, because the chat had grown long. Model: Claude Opus 5.5
+
+## Decision: Costume Contest
+
+- I switched my target category from Resurrection to Costume Contest. The brief asks for spooky design elements that enhance the app's function, which is exactly the autopsy metaphor. It also avoids the "typing tutors still exist" question.
+- It's the same app with more atmosphere. To make time, I cut stage 4 and the progress chart, and brought the opt-in jumpscare back.
+- Fallback: if the full loop isn't working on Vercel by Wednesday 18:00, I submit the same app under Resurrection.
+- From here, each spec gets one lean prompt with my decisions included, and each phase gets a new Kiro session.
