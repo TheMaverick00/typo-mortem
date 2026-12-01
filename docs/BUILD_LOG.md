@@ -16,3 +16,20 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - Decisions I made: ASCII-only targets, accuracy over attempted positions, clock starts at the first keystroke, latency between correct keystrokes only.
 - A gap I found myself: the autopsy needs errors per 5-second bucket, so I added an errorTimeline requirement.
 - Credits used so far: about 2.4 in total. Model: (Claude Opus 5.5)
+
+## Phase 2: engine design and tasks
+
+- Kiro generated design.md with correctness properties. I specified P1 to P4 and P13 to P15. Kiro added P5 to P12 and P16 to P18, and I made P18 optional because the source-scan test already covers determinism.
+- Added purity guardrails: a separate tsconfig (tsconfig.engine.json) that type-checks src/engine without DOM types, and a test that scans the engine source and fails on Date.now, Math.random or React imports (comments are stripped first).
+- Added a live-metrics requirement (R12) so the lesson screen can show WPM and accuracy mid-session. Accuracy is computed over attempted positions.
+- tasks.md came out as 13 groups and 42 sub-tasks, with each property as its own task. I run the groups in batches and review the tests and the diff before every commit.
+- Credits used so far: about 18 in total. Model: (Claude Opus 5.5)
+
+## Phase 2: engine implementation (groups 1 to 9)
+
+- Group 1 added the purity guards. Groups 2 to 4 added the types, the shared fast-check generators and target validation. Groups 5 to 9 added key classification, the clock, metrics, per-key stats and the error timeline.
+- Kiro's generator self-test is not vacuous: when it deliberately broke the wrong-key generator, the test failed. Property P3 likewise failed when it deliberately broke the WPM function.
+- My design decision: P12 only uses non-decreasing timestamps. The clamping rule stays, because the real input is performance.now(), which is monotonic. P13 and P16 still test decreasing timestamps.
+- Surprise: a PowerShell command used to tick boxes in tasks.md corrupted its encoding (é became Ã©) and added byte-order marks to a few scaffold files. Kiro repaired tasks.md and now edits files only with its file tools. The tests passed the whole time, so only reading the diff caught it.
+- A choice I accepted but find smelly: WPM is capped at Number.MAX_VALUE so a property over absurdly tiny durations holds. Constraining the generator would have been cleaner.
+- State: 109 tests passing across 11 files. Credits used: about 12.4 for groups 2 to 4 and 13.4 for groups 5 to 9, so about 44 in total. Model: (Claude Opus 5.5)
