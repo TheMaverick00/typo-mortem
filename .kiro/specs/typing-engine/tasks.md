@@ -1,0 +1,201 @@
+﻿# Implementation Plan: typing-engine
+
+Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and property tests in `tests/properties/engine/`. Property tests import their generators from `tests/properties/arbitraries.ts`. Tasks marked `*` are optional. Every task ends with `npm run typecheck` and `npm test -- --run` passing.
+
+- [x] 1. Engine purity guards
+- [x] 1.1 Add `tsconfig.engine.json` and run it from the typecheck script
+  - Create `tsconfig.engine.json` covering `src/engine` with `lib: ["ES2022"]`, `types: []`, `strict` and `noEmit`.
+  - Change the `typecheck` script to run the root config and then `tsc -p tsconfig.engine.json`.
+  - Confirm by hand that a temporary `window` reference in `src/engine` fails typecheck, then remove it.
+  - Acceptance: `npm run typecheck`, `npm run build` and `npm test -- --run` all pass.
+  - _Design: Purity and determinism_
+- [x] 1.2 Add the source-scan purity test
+  - Create `tests/unit/engine/purity.test.ts`. Load `src/engine/**/*.ts` as raw text with `import.meta.glob`.
+  - Strip `//` and `/* */` comments, then fail on imports of `react` or `react-dom`, and on uses of `Date.now`, `new Date`, `performance.now` or `Math.random`.
+  - Include fixture strings that check that a comment mentioning `Date.now` passes and that code using it fails.
+  - _Requirements: R9.2. Design: Purity and determinism_
+
+- [ ] 2. Engine types
+- [ ] 2.1 Create `src/engine/types.ts` and export it from `src/engine/index.ts`
+  - Add `KeyInput`, `FocusInput`, `EngineEvent`, `Clock`, `Session`, `CreateResult`, `KeyStat`, `Result` and `Snapshot` as specified in the design. Types only, no logic.
+  - _Requirements: all. Design: Types_
+
+- [ ] 3. Shared fast-check generators
+- [ ] 3.1 Create `tests/properties/arbitraries.ts` with the target and event generators
+  - Targets: printable ASCII (U+0020 to U+007E), 1 to 200 characters.
+  - Event sequences per target: noise (wrong characters including non-ASCII, ignored events, blur/focus gaps) followed by the correct key for each character. Every blur is closed by a focus before the next correct key.
+  - Timestamps from deltas, mostly non-negative with a small share negative.
+  - A prefix helper and a gap-insertion helper.
+  - Add a small test file `tests/properties/arbitraries.test.ts` that checks the generator constraints: target length and character range, wrong keys never equal the expected key, and blurs always closed.
+  - _Design: Generators_
+
+- [ ] 4. Target validation
+- [ ] 4.1 Implement `src/engine/validateTarget.ts` with unit tests
+  - Reject empty text with `'empty'`. Reject any character outside U+0020 to U+007E with `'invalid-character'` and the index of the first one.
+  - Unit tests: empty, a single space, `~`, a newline, a tab, `Ã©`, an emoji, and the index of the first invalid character.
+  - _Requirements: R1.2, R1.3_
+
+- [ ] 5. Key classification
+- [ ] 5.1 Implement `src/engine/classifyKey.ts` with unit tests
+  - Return `'ignore'`, `'correct'` or `'incorrect'`.
+  - Unit tests:
+    - Each ignore flag (repeat, composing, Ctrl, Meta, Alt).
+    - `Backspace`, `Enter` and `Shift`.
+    - Exact match, a case mismatch, and space as `" "`.
+    - A single non-ASCII character and a single emoji are incorrect.
+  - _Requirements: R2.2, R3.3, R4.1, R4.2, R4.3_
+
+- [ ] 6. Clock
+- [ ] 6.1 Implement `src/engine/clock.ts` with unit tests
+  - `start`, `pause`, `resume`, `stop` and `activeAt` with high-water clamping.
+  - Unit tests:
+    - Unstarted reads 0.
+    - Running time accumulates.
+    - Paused and stopped time is frozen.
+    - Resume continues from the accumulated time.
+    - An earlier timestamp never lowers active time.
+  - _Requirements: R1.5, R6.1, R7.2, R8.1, R8.4. Design: decisions 2 and 3_
+
+- [ ] 7. Metrics
+- [ ] 7.1 Implement `src/engine/metrics.ts` with unit tests
+  - `attempted`, `accuracy`, `wpm` and `round1`.
+  - Unit tests:
+    - Attempted with and without an error at the cursor.
+    - Accuracy is 0 when attempted is 0, 100 with no errors, and rounds to one decimal place.
+    - WPM is 0 at zero or negative time, and known values are correct (for example 50 characters in 60000 ms gives 10).
+  - _Requirements: R7.1, R7.3, R7.4, R7.5, R12.2, R12.4_
+- [ ] 7.2 Property test P3: with fixed time, more correct characters never lower WPM
+  - `tests/properties/engine/p03-wpm-monotonic.test.ts`
+  - _Requirements: R7.1, R12.2. Property: P3 (required)_
+
+- [ ] 8. Per-key statistics
+- [ ] 8.1 Implement `src/engine/keyStats.ts` with unit tests
+  - Attempts, errors and mean latency per distinct character, in order of first appearance.
+  - Unit tests:
+    - A repeated character.
+    - A character only at position 0 gets `null` mean latency.
+    - Errors per character, and a mean over several samples.
+  - _Requirements: R10.1, R10.2_
+
+- [ ] 9. Error timeline
+- [ ] 9.1 Implement `src/engine/errorTimeline.ts` with unit tests
+  - Unit tests:
+    - Zero duration gives `[0]`.
+    - Exactly 5000 ms gives 2 buckets.
+    - 4999 ms gives 1 bucket.
+    - Empty trailing buckets are kept.
+    - An error at exactly 5000 ms lands in bucket 1.
+  - _Requirements: R11.1, R11.2, R11.3, R11.4_
+
+- [ ] 10. Session state transitions
+- [ ] 10.1 Implement `createSession` in `src/engine/session.ts` with unit tests
+  - Valid targets give an active session with cursor 0, an unstarted clock, zero keystrokes and `null` arrays. Invalid targets return the validation error.
+  - _Requirements: R1.1, R1.2, R1.3_
+- [ ] 10.2 Implement blur and focus handling in `applyEvent` with unit tests
+  - Unit tests:
+    - Blur pauses and focus resumes.
+    - A blur before the clock starts leaves it unstarted.
+    - A repeated blur and a focus while not blurred are ignored.
+  - _Requirements: R6.1, R6.2, R6.3_
+- [ ] 10.3 Implement key handling in `applyEvent`: ignore, correct and incorrect keystrokes, with unit tests
+  - The rules are:
+    - Ignore events on an ended or blurred session.
+    - Start the clock on the first correct or incorrect keystroke, and count total keystrokes.
+    - A correct key advances the cursor.
+    - An incorrect key records one error per position.
+  - Unit tests:
+    - A wrong first key starts the clock.
+    - Repeated wrong keys at one position leave the error count unchanged but raise total keystrokes.
+    - Keys while blurred are ignored.
+  - _Requirements: R1.5, R2.1, R3.1, R3.2, R4.1, R6.4, R9.1, R10.3_
+- [ ] 10.4 Record latency samples in `applyEvent` with unit tests
+  - Unit tests:
+    - No sample for the first correct key, even after wrong keys.
+    - Wrong keys don't reset the latency measurement.
+    - Paused time is excluded.
+    - An equal or earlier timestamp gives 0.
+  - _Requirements: R8.1, R8.2, R8.3, R8.4_
+- [ ] 10.5 End the session on the final correct key, with unit tests
+  - The final correct key stops the clock and sets the status to `ended`. Later events are ignored. A one-character target ends on its first correct key.
+  - _Requirements: R5.1, R5.3_
+- [ ] 10.6 Add the runner helper to `tests/properties/arbitraries.ts`
+  - It applies a sequence with `applyEvent` and returns every intermediate state.
+  - _Design: Generators_
+- [ ] 10.7 Property test P4: missed positions never exceed target characters, and errors never exceed total keystrokes
+  - `tests/properties/engine/p04-error-bounds.test.ts`, checked on every prefix state.
+  - _Requirements: R3.1, R3.2, R10.3. Property: P4 (required)_
+- [ ] 10.8 Property test P5: the cursor never decreases and never exceeds the target length
+  - `tests/properties/engine/p05-cursor-bounds.test.ts`
+  - _Requirements: R2.1, R3.1. Property: P5 (required)_
+- [ ] 10.9 Property test P6: an ignored event leaves the session state deeply equal
+  - `tests/properties/engine/p06-ignored-events.test.ts`
+  - Covers ignored key events, a repeated blur, a focus while not blurred, and events after the end.
+  - _Requirements: R4, R5.3, R6.3, R6.4. Property: P6 (required)_
+- [ ] 10.10 Property test P7: total keystrokes are at least cursor + error count
+  - `tests/properties/engine/p07-keystroke-count.test.ts`
+  - _Requirements: R3, R10.3. Property: P7 (required)_
+- [ ] 10.11 Property test P13: recorded latencies are never negative
+  - `tests/properties/engine/p13-latency-non-negative.test.ts`, including sequences with decreasing timestamps.
+  - _Requirements: R8.1, R8.4. Property: P13 (required)_
+
+- [ ] 11. Final result
+- [ ] 11.1 Implement `getResult` in `src/engine/result.ts` with unit tests
+  - Returns `null` unless the session has ended. Builds the duration, WPM, accuracy, total keystrokes, error count, keyStats and errorTimeline from the modules above.
+  - Unit tests:
+    - An active session gives `null`.
+    - A known short session gives the expected values.
+    - A session with a pause excludes the paused time.
+  - _Requirements: R5.1, R5.2, R5.4, R7.2, R10, R11_
+- [ ] 11.2 Property test P8: typing the target exactly ends with accuracy 100 and error count 0
+  - `tests/properties/engine/p08-perfect-typing.test.ts`
+  - _Requirements: R5.1, R7.3. Property: P8 (required)_
+- [ ] 11.3 Property test P9: the errorTimeline has floor(durationMs / 5000) + 1 buckets
+  - `tests/properties/engine/p09-timeline-length.test.ts`
+  - _Requirements: R11.2, R11.3. Property: P9 (required)_
+- [ ] 11.4 Property test P10: per-key attempts sum to the target length, and per-key errors sum to the error count
+  - `tests/properties/engine/p10-key-stat-sums.test.ts`
+  - _Requirements: R10.1. Property: P10 (required)_
+- [ ] 11.5 Property test P11: a finished session has length âˆ’ 1 latency samples, and mean latency is `null` exactly when a character has none
+  - `tests/properties/engine/p11-latency-samples.test.ts`
+  - _Requirements: R8.2, R10.2. Property: P11 (required)_
+- [ ] 11.6 Property test P12: a blur/focus gap with no keys inside leaves the duration unchanged
+  - `tests/properties/engine/p12-pause-gap.test.ts`, using the gap-insertion helper.
+  - _Requirements: R6.1, R8.1. Property: P12 (required)_
+- [ ] 11.7 Property test P14: the errorTimeline buckets always sum to the error count
+  - `tests/properties/engine/p14-timeline-sum.test.ts`
+  - _Requirements: R11.1, R11.4. Property: P14 (required)_
+
+- [ ] 12. Live snapshot
+- [ ] 12.1 Implement `getSnapshot` in `src/engine/snapshot.ts` with unit tests
+  - Unit tests:
+    - Before the first keystroke, active time, WPM and accuracy are 0.
+    - Values mid-session are correct.
+    - Active time is frozen while blurred.
+    - An ended session returns its final values for any later timestamp.
+    - An earlier timestamp never lowers active time.
+  - _Requirements: R12.1 to R12.6. Design: decisions 1, 2 and 3_
+- [ ] 12.2 Property test P1: accuracy is always between 0 and 100, at any point in a session and at the end
+  - `tests/properties/engine/p01-accuracy-range.test.ts`, checked on snapshots of every prefix state and on the final result.
+  - _Requirements: R7.1, R7.3, R7.4, R12.1. Property: P1 (required)_
+- [ ] 12.3 Property test P2: WPM is finite and never negative for any duration above zero
+  - `tests/properties/engine/p02-wpm-finite.test.ts`, checked on `wpm` directly and on snapshot and result WPM.
+  - _Requirements: R7.1, R7.5, R12.2, R12.4. Property: P2 (required)_
+- [ ] 12.4 Property test P15: a snapshot taken at the session end timestamp equals the final result
+  - `tests/properties/engine/p15-snapshot-equals-result.test.ts`
+  - _Requirements: R12.6. Property: P15 (required)_
+- [ ] 12.5 Property test P16: snapshot active time never decreases as timestamps increase, even after an earlier event timestamp
+  - `tests/properties/engine/p16-snapshot-monotonic.test.ts`
+  - _Requirements: R12.2. Property: P16 (required)_
+- [ ] 12.6 Property test P17: a snapshot leaves the session unchanged
+  - `tests/properties/engine/p17-snapshot-pure.test.ts`
+  - _Requirements: R12.5. Property: P17 (required)_
+- [ ]* 12.7 Property test P18: the same events always give the same result
+  - `tests/properties/engine/p18-determinism.test.ts`
+  - _Requirements: R9.1, R9.2. Property: P18 (optional)_
+
+- [ ] 13. Public API and final check
+- [ ] 13.1 Export the public API from `src/engine/index.ts`
+  - Export `createSession`, `applyEvent`, `getResult`, `getSnapshot` and the public types.
+  - _Design: Modules_
+- [ ] 13.2 Final check
+  - Run `npm run typecheck`, `npm run build` and `npm test -- --run`. All must pass, and the purity test must still pass with the full engine in place.
