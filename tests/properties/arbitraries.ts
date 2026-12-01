@@ -35,6 +35,24 @@ export function wrongCharArb(expected: string): Arbitrary<string> {
 }
 
 // ---------------------------------------------------------------------------
+// Metric inputs
+
+/** A correct-character count, well beyond the longest target. */
+export const correctCharsArb: Arbitrary<number> = fc.nat({ max: 100_000 });
+
+/**
+ * A duration above zero in milliseconds: mostly whole milliseconds up to an hour,
+ * sometimes any positive double, down to the smallest one.
+ */
+export const positiveDurationMsArb: Arbitrary<number> = fc.oneof(
+  { weight: 3, arbitrary: fc.integer({ min: 1, max: 3_600_000 }) },
+  {
+    weight: 1,
+    arbitrary: fc.double({ min: Number.MIN_VALUE, max: 1e12, noNaN: true, noDefaultInfinity: true }),
+  },
+);
+
+// ---------------------------------------------------------------------------
 // Events
 
 type UntimedKey = Omit<KeyInput, 'timestamp'>;

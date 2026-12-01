@@ -35,8 +35,8 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
   - Unit tests: empty, a single space, `~`, a newline, a tab, `é`, an emoji, and the index of the first invalid character.
   - _Requirements: R1.2, R1.3_
 
-- [ ] 5. Key classification
-- [ ] 5.1 Implement `src/engine/classifyKey.ts` with unit tests
+- [x] 5. Key classification
+- [x] 5.1 Implement `src/engine/classifyKey.ts` with unit tests
   - Return `'ignore'`, `'correct'` or `'incorrect'`.
   - Unit tests:
     - Each ignore flag (repeat, composing, Ctrl, Meta, Alt).
@@ -45,8 +45,8 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
     - A single non-ASCII character and a single emoji are incorrect.
   - _Requirements: R2.2, R3.3, R4.1, R4.2, R4.3_
 
-- [ ] 6. Clock
-- [ ] 6.1 Implement `src/engine/clock.ts` with unit tests
+- [x] 6. Clock
+- [x] 6.1 Implement `src/engine/clock.ts` with unit tests
   - `start`, `pause`, `resume`, `stop` and `activeAt` with high-water clamping.
   - Unit tests:
     - Unstarted reads 0.
@@ -56,20 +56,20 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
     - An earlier timestamp never lowers active time.
   - _Requirements: R1.5, R6.1, R7.2, R8.1, R8.4. Design: decisions 2 and 3_
 
-- [ ] 7. Metrics
-- [ ] 7.1 Implement `src/engine/metrics.ts` with unit tests
+- [x] 7. Metrics
+- [x] 7.1 Implement `src/engine/metrics.ts` with unit tests
   - `attempted`, `accuracy`, `wpm` and `round1`.
   - Unit tests:
     - Attempted with and without an error at the cursor.
     - Accuracy is 0 when attempted is 0, 100 with no errors, and rounds to one decimal place.
     - WPM is 0 at zero or negative time, and known values are correct (for example 50 characters in 60000 ms gives 10).
   - _Requirements: R7.1, R7.3, R7.4, R7.5, R12.2, R12.4_
-- [ ] 7.2 Property test P3: with fixed time, more correct characters never lower WPM
+- [x] 7.2 Property test P3: with fixed time, more correct characters never lower WPM
   - `tests/properties/engine/p03-wpm-monotonic.test.ts`
   - _Requirements: R7.1, R12.2. Property: P3 (required)_
 
-- [ ] 8. Per-key statistics
-- [ ] 8.1 Implement `src/engine/keyStats.ts` with unit tests
+- [x] 8. Per-key statistics
+- [x] 8.1 Implement `src/engine/keyStats.ts` with unit tests
   - Attempts, errors and mean latency per distinct character, in order of first appearance.
   - Unit tests:
     - A repeated character.
@@ -77,8 +77,8 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
     - Errors per character, and a mean over several samples.
   - _Requirements: R10.1, R10.2_
 
-- [ ] 9. Error timeline
-- [ ] 9.1 Implement `src/engine/errorTimeline.ts` with unit tests
+- [x] 9. Error timeline
+- [x] 9.1 Implement `src/engine/errorTimeline.ts` with unit tests
   - Unit tests:
     - Zero duration gives `[0]`.
     - Exactly 5000 ms gives 2 buckets.
@@ -160,6 +160,7 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
   - _Requirements: R8.2, R10.2. Property: P11 (required)_
 - [ ] 11.6 Property test P12: a blur/focus gap with no keys inside leaves the duration unchanged
   - `tests/properties/engine/p12-pause-gap.test.ts`, using the gap-insertion helper.
+  - Generate with `allowDecreasing: false`. See the P12 note in the design.
   - _Requirements: R6.1, R8.1. Property: P12 (required)_
 - [ ] 11.7 Property test P14: the errorTimeline buckets always sum to the error count
   - `tests/properties/engine/p14-timeline-sum.test.ts`

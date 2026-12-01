@@ -133,6 +133,8 @@ Events are applied one at a time, in the order the caller passes them (R9.1). If
 - `attempted(cursor, errorAtMs)` is `cursor + (errorAtMs[cursor] !== null ? 1 : 0)`. At the end the cursor equals the target length, so attempted equals the target length (R7.3).
 - `accuracy(attempted, errorCount)` is `round1((attempted − errorCount) / attempted × 100)`, or 0 if attempted is 0 (R7.3, R7.4). Here `round1(x) = Math.round(x × 10) / 10`.
 - `wpm(correctChars, activeMs)` is `correctChars / 5 / (activeMs / 60000)`, or 0 if activeMs is 0 or less (R7.1, R7.5, R12.4). WPM is not rounded, because the requirements don't ask for it.
+  - It is computed as `correctChars × 12000 / activeMs`, which is the same formula. This form avoids `0 / 0` when a tiny duration underflows.
+  - A result that overflows to Infinity is capped at `Number.MAX_VALUE`. That only happens for durations far below a microsecond. Capping keeps WPM finite (P2) and keeps more characters from lowering WPM (P3).
 
 ### Results and snapshots
 - `getResult(session)` returns `null` unless the session has ended. It never computes results for an abandoned session, so abandoning means the caller drops the session (R5.4). The result fields are:
@@ -169,6 +171,8 @@ All fast-check generators live in this one shared module, and every property tes
 - **Timestamps:** built from generated deltas. Most deltas are non-negative. A small share are negative, so clamping is exercised.
 - **Prefixes:** any prefix of a sequence gives an unfinished session, so properties can be checked "at any point in a session".
 - **Gap insertion:** a helper inserts a blur/focus pair with a given gap at a given index and shifts later timestamps by the gap. P12 uses it.
+
+**Note on P12 and timestamp order:** P12 assumes non-decreasing timestamps and uses `allowDecreasing: false`. The real input comes from `performance.now()`, which is monotonic, so decreasing timestamps do not occur in practice. With decreasing timestamps, the clamping rule can make a gap change the duration. For example, a running clock that has read 200 ms followed by an earlier event reads 200 without a gap and 250 with one. The clamping rule stays unchanged. P13 and P16 still use decreasing timestamps, so clamping remains tested.
 - **Runner:** a helper applies a sequence and returns every intermediate state.
 
 ### Correctness properties
@@ -188,7 +192,7 @@ Every property below is a fast-check property test. All are required, as quality
 | P9 | The errorTimeline has `floor(durationMs / 5000) + 1` buckets | Finished sessions | R11.2, R11.3 | Required |
 | P10 | Per-key attempts sum to the target length, and per-key errors sum to errorCount | Finished sessions | R10.1 | Required |
 | P11 | A finished session has `length − 1` latency samples, and mean latency is `null` exactly when a character has none | Finished sessions | R8.2, R10.2 | Required |
-| P12 | A blur/focus gap with no keys inside leaves the duration unchanged | The same keys with and without an inserted gap | R6.1, R8.1 | Required |
+| P12 | A blur/focus gap with no keys inside leaves the duration unchanged | The same keys with and without an inserted gap, generated with `allowDecreasing: false` (see the note under Generators) | R6.1, R8.1 | Required |
 | P13 | Recorded latencies are never negative | Every non-null `latencyMs` entry on every prefix state, including sequences with decreasing timestamps | R8.1, R8.4 | **Required** |
 | P14 | The errorTimeline buckets always sum to the error count | `sum(errorTimeline) === errorCount` on finished sessions | R11.1, R11.4 | **Required** |
 | P15 | A snapshot taken at the session end timestamp equals the final result | `getSnapshot(ended, endTimestamp)` gives `activeMs`, `wpm` and `accuracy` equal to the result's `durationMs`, `wpm` and `accuracy` | R12.6 | **Required** |
