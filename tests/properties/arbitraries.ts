@@ -193,6 +193,23 @@ export function plannedCaseArb(options: CaseOptions = {}): Arbitrary<PlannedCase
   );
 }
 
+/** A target typed exactly: one correct key per character and nothing else. */
+export function perfectCaseArb(options: CaseOptions = {}): Arbitrary<Case> {
+  const allowDecreasing = options.allowDecreasing ?? true;
+  return targetArb.chain((target) =>
+    fc
+      .tuple(startArb, fc.array(deltaArb(allowDecreasing), { minLength: target.length, maxLength: target.length }))
+      .map(([start, deltas]): Case => {
+        let t = start;
+        const events = [...target].map((ch, i): EngineEvent => {
+          t += deltas[i] ?? 0;
+          return { ...plainKey(ch), timestamp: t };
+        });
+        return { target, events };
+      }),
+  );
+}
+
 /** A target and a full event sequence that always finishes the session. */
 export function caseArb(options: CaseOptions = {}): Arbitrary<Case> {
   return plannedCaseArb(options).map(({ target, planned }) => ({

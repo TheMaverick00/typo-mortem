@@ -138,31 +138,31 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/engine/` and prop
   - `tests/properties/engine/p13-latency-non-negative.test.ts`, including sequences with decreasing timestamps.
   - _Requirements: R8.1, R8.4. Property: P13 (required)_
 
-- [ ] 11. Final result
-- [ ] 11.1 Implement `getResult` in `src/engine/result.ts` with unit tests
+- [x] 11. Final result
+- [x] 11.1 Implement `getResult` in `src/engine/result.ts` with unit tests
   - Returns `null` unless the session has ended. Builds the duration, WPM, accuracy, total keystrokes, error count, keyStats and errorTimeline from the modules above.
   - Unit tests:
     - An active session gives `null`.
     - A known short session gives the expected values.
     - A session with a pause excludes the paused time.
   - _Requirements: R5.1, R5.2, R5.4, R7.2, R10, R11_
-- [ ] 11.2 Property test P8: typing the target exactly ends with accuracy 100 and error count 0
+- [x] 11.2 Property test P8: typing the target exactly ends with accuracy 100 and error count 0
   - `tests/properties/engine/p08-perfect-typing.test.ts`
   - _Requirements: R5.1, R7.3. Property: P8 (required)_
-- [ ] 11.3 Property test P9: the errorTimeline has floor(durationMs / 5000) + 1 buckets
+- [x] 11.3 Property test P9: the errorTimeline has floor(durationMs / 5000) + 1 buckets
   - `tests/properties/engine/p09-timeline-length.test.ts`
   - _Requirements: R11.2, R11.3. Property: P9 (required)_
-- [ ] 11.4 Property test P10: per-key attempts sum to the target length, and per-key errors sum to the error count
+- [x] 11.4 Property test P10: per-key attempts sum to the target length, and per-key errors sum to the error count
   - `tests/properties/engine/p10-key-stat-sums.test.ts`
   - _Requirements: R10.1. Property: P10 (required)_
-- [ ] 11.5 Property test P11: a finished session has length − 1 latency samples, and mean latency is `null` exactly when a character has none
+- [x] 11.5 Property test P11: a finished session has length − 1 latency samples, and mean latency is `null` exactly when a character has none
   - `tests/properties/engine/p11-latency-samples.test.ts`
   - _Requirements: R8.2, R10.2. Property: P11 (required)_
-- [ ] 11.6 Property test P12: a blur/focus gap with no keys inside leaves the duration unchanged
+- [x] 11.6 Property test P12: a blur/focus gap with no keys inside leaves the duration unchanged
   - `tests/properties/engine/p12-pause-gap.test.ts`, using the gap-insertion helper.
   - Generate with `allowDecreasing: false`. See the P12 note in the design.
   - _Requirements: R6.1, R8.1. Property: P12 (required)_
-- [ ] 11.7 Property test P14: the errorTimeline buckets always sum to the error count
+- [x] 11.7 Property test P14: the errorTimeline buckets always sum to the error count
   - `tests/properties/engine/p14-timeline-sum.test.ts`
   - _Requirements: R11.1, R11.4. Property: P14 (required)_
 
