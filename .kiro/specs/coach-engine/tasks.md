@@ -78,11 +78,11 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - `tests/properties/coach/p08-pick-targets.test.ts`
   - _Requirements: R4. Property: P8 (optional)_
 
-- [ ] 5. Drill generator
-- [ ] 5.1 Implement `src/coach/pseudoWords.ts` with unit tests
+- [x] 5. Drill generator
+- [x] 5.1 Implement `src/coach/pseudoWords.ts` with unit tests
   - `pseudoWord`. Unit tests: the exact length, only the given characters, `mustInclude` always present, and the same seed gives the same word.
   - _Requirements: R6_
-- [ ] 5.2 Implement `src/coach/drill.ts` with unit tests
+- [x] 5.2 Implement `src/coach/drill.ts` with unit tests
   - `generateDrill` as in the design.
   - Unit tests:
     - `'no-allowed-keys'` for an empty list, a list of only spaces, and a list of only non-ASCII characters.
@@ -93,13 +93,13 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
     - Every ok result passes `validateTarget`.
     - A fixed seed gives a known output (a snapshot test).
   - _Requirements: R5, R6. Design: decision 4_
-- [ ] 5.3 Property tests P1 to P4
+- [x] 5.3 Property tests P1 to P4
   - `tests/properties/coach/p01-drill-valid.test.ts`
   - `tests/properties/coach/p02-drill-characters.test.ts`
   - `tests/properties/coach/p03-drill-targets.test.ts`
   - `tests/properties/coach/p04-drill-deterministic.test.ts`
   - _Requirements: R5.1 to R5.6, R6.2. Properties: P1 to P4 (required)_
-- [ ] 5.4 Export the public API from `src/coach/index.ts` and run the final checks
+- [x] 5.4 Export the public API from `src/coach/index.ts` and run the final checks
   - Export `mergeResult`, `meanLatency`, `weaknessScores`, `pickTargets`, `generateDrill`, `WORDS` and the public types.
   - Add a unit test that the index exports exactly these names.
   - Run `npm run typecheck`, `npm test -- --run` and `npm run build`.
