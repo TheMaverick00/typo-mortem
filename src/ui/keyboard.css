@@ -1,0 +1,76 @@
+/* Virtual keyboard. Colours come only from the design tokens. */
+
+.vk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.vk-row {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-key {
+  position: relative;
+  flex: var(--key-width) 1 0;
+  min-width: 0;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--muted) 35%, var(--surface));
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+/* Weakness heatmap: one hue (--accent), stronger glow for a weaker key, plus a number label. */
+.vk-key.has-weakness {
+  border-color: color-mix(in srgb, var(--accent) calc(var(--weakness) * 100%), var(--surface));
+  box-shadow: 0 0 calc(var(--weakness) * 1.1rem) calc(var(--weakness) * 0.2rem)
+    color-mix(in srgb, var(--accent) calc(var(--weakness) * 100%), transparent);
+}
+
+.vk-number {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.1rem;
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+/* Next expected key: solid accent with a slow glow. --bg on --accent is about 6.5:1. */
+.vk-key.is-next {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  animation: vk-glow 2s ease-in-out infinite alternate;
+}
+
+.vk-key.is-next .vk-number {
+  color: var(--bg);
+}
+
+@keyframes vk-glow {
+  from {
+    box-shadow: 0 0 0.25rem 0 var(--accent);
+  }
+  to {
+    box-shadow: 0 0 1rem 0.2rem var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-key.is-next {
+    animation: none;
+    box-shadow: 0 0 0.6rem 0.1rem var(--accent);
+  }
+}
