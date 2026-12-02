@@ -49,11 +49,11 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - `tests/properties/coach/p07-merge-order.test.ts`. Also add `historyOf` and `historyArb` to `tests/properties/coach/arbitraries.ts`.
   - _Requirements: R2.4. Property: P7 (required)_
 
-- [ ] 4. Weakness and targets
-- [ ] 4.1 Implement `src/coach/robustStats.ts` with unit tests
+- [x] 4. Weakness and targets
+- [x] 4.1 Implement `src/coach/robustStats.ts` with unit tests
   - `median` and `mad`. Unit tests: odd and even counts, unsorted input, an empty list gives null, and a known MAD value.
   - _Requirements: R3.3_
-- [ ] 4.2 Implement `src/coach/weakness.ts` with unit tests
+- [x] 4.2 Implement `src/coach/weakness.ts` with unit tests
   - `weaknessScores` as in the design.
   - Unit tests:
     - A key with 0 attempts gets no score.
@@ -63,18 +63,18 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
     - A MAD of 0 uses 1.
     - Errors above attempts are clamped.
   - _Requirements: R3.1 to R3.7. Design: decision 2_
-- [ ] 4.3 Property tests P5 and P6
+- [x] 4.3 Property tests P5 and P6
   - `tests/properties/coach/p05-weakness-range.test.ts`: every score is in [0, 1].
   - `tests/properties/coach/p06-errors-monotonic.test.ts`: raising one key's errors, up to its attempts, never lowers its score.
   - _Requirements: R3.1, R3.6, R3.7. Properties: P5, P6 (required)_
-- [ ] 4.4 Implement `src/coach/targets.ts` with unit tests
+- [x] 4.4 Implement `src/coach/targets.ts` with unit tests
   - `pickTargets`. Unit tests:
     - The top 3 by weakness, with ties broken by attempts and then character code.
     - Space is never picked, and keys that are not allowed are skipped.
     - With fewer than 3 scored keys, the rest are filled with unattempted allowed keys in the given order, skipping duplicates.
     - With fewer than 3 allowed keys other than space, only those are returned.
   - _Requirements: R4. Design: decision 3_
-- [ ]* 4.5 Property test P8: `pickTargets` returns min(3, allowed keys other than space) distinct keys, scored keys first by weakness
+- [x]* 4.5 Property test P8: `pickTargets` returns min(3, allowed keys other than space) distinct keys, scored keys first by weakness
   - `tests/properties/coach/p08-pick-targets.test.ts`
   - _Requirements: R4. Property: P8 (optional)_
 
