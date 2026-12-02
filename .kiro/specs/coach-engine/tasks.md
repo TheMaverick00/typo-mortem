@@ -1,0 +1,106 @@
+# Implementation Plan: coach-engine
+
+Each task is one reviewable diff and one small commit. Unit tests go in `tests/unit/coach/` and property tests in `tests/properties/coach/`. Property tests import their generators from `tests/properties/coach/arbitraries.ts`. Tasks marked `*` are optional. Every task ends with `npm run typecheck` and `npm test -- --run` passing.
+
+- [ ] 1. Purity guards and foundations
+- [ ] 1.1 Extend the no-DOM typecheck to `src/coach`
+  - Set `"include": ["src/engine", "src/coach"]` in `tsconfig.engine.json`.
+  - Confirm by hand that a temporary `window` reference in `src/coach` fails `npm run typecheck`, then remove it.
+  - _Requirements: R7.1, R7.3. Design: Purity and determinism_
+- [ ] 1.2 Extend the source-scan purity test to `src/coach`
+  - Move `tests/unit/engine/purity.test.ts` to `tests/unit/purity.test.ts` and glob both `/src/engine/**/*.ts` and `/src/coach/**/*.ts`.
+  - Check that each folder has at least one file to scan.
+  - Add a rule for `src/coach` files: fail any import from `../engine/` other than the index. Add fixtures that flag `from '../engine/session'` and allow `from '../engine'`.
+  - _Requirements: R7.1, R7.2, R7.4. Design: Purity and determinism_
+- [ ] 1.3 Add `src/coach/constants.ts` and `src/coach/random.ts` with unit tests
+  - Constants exactly as listed in the design. A unit test checks that `MAX_DRILL_LENGTH` equals the engine's `MAX_TARGET_LENGTH`, and that `ERROR_WEIGHT + SLOW_WEIGHT` is 1.
+  - `createRng`, `randomInt`, `pick` and `shuffle`. Unit tests:
+    - The same seed gives the same sequence, and different seeds give different ones.
+    - Values are in [0, 1), and `randomInt` stays within its bounds.
+    - A non-finite seed behaves like seed 0.
+    - `shuffle` returns a permutation and leaves its input unchanged.
+  - _Requirements: R3.8, R5.5, R5.6_
+- [ ] 1.4 Add `tests/properties/coach/arbitraries.ts`
+  - Key stat, result, history and drill request generators as described in the design.
+  - _Design: Testing strategy_
+
+- [ ] 2. Word list
+- [ ] 2.1 Add `src/coach/words.ts` with unit tests
+  - About 600 common lowercase words of 3 to 8 letters, written for this project, sorted alphabetically.
+  - Unit tests: the count is 550 to 650, every word matches `^[a-z]{3,8}$`, there are no duplicates and the list is sorted. Also check that at least 20 words fit a mid-course key set such as `a s d f j k l e i r u`, so word mode is reachable.
+  - Review the whole list by hand for proper nouns, brand names, profanity and insults, and note the review in the commit message.
+  - _Requirements: R1_
+
+- [ ] 3. Long-term key stats
+- [ ] 3.1 Implement `src/coach/keyHistory.ts` with unit tests
+  - `KeyRecord`, `KeyHistory`, `mergeResult` and `meanLatency`.
+  - Unit tests:
+    - Merging into an empty history.
+    - Adding to an existing key.
+    - Keys not in the result are kept.
+    - A null mean adds counts but no latency.
+    - An incoming mean is weighted by that result's attempts.
+    - A mean above 2000 ms adds no latency but still adds attempts and errors; exactly 2000 ms is kept.
+    - `meanLatency` is null with no samples.
+    - A frozen input history is not mutated.
+    - `toString` is treated as an ordinary missing key.
+  - _Requirements: R2.1 to R2.6. Design: decisions 1 and 2_
+- [ ] 3.2 Property test P7: merging in any order gives the same counts
+  - `tests/properties/coach/p07-merge-order.test.ts`
+  - _Requirements: R2.4. Property: P7 (required)_
+
+- [ ] 4. Weakness and targets
+- [ ] 4.1 Implement `src/coach/robustStats.ts` with unit tests
+  - `median` and `mad`. Unit tests: odd and even counts, unsorted input, an empty list gives null, and a known MAD value.
+  - _Requirements: R3.3_
+- [ ] 4.2 Implement `src/coach/weakness.ts` with unit tests
+  - `weaknessScores` as in the design.
+  - Unit tests:
+    - A key with 0 attempts gets no score.
+    - With no latencies, weakness is `0.65 × (errors + 1) / (attempts + 4)`.
+    - A worked example with three keys and known median and MAD.
+    - A stored mean above 2000 ms (the guard) is left out of the median and gets 0 slowness.
+    - A MAD of 0 uses 1.
+    - Errors above attempts are clamped.
+  - _Requirements: R3.1 to R3.7. Design: decision 2_
+- [ ] 4.3 Property tests P5 and P6
+  - `tests/properties/coach/p05-weakness-range.test.ts`: every score is in [0, 1].
+  - `tests/properties/coach/p06-errors-monotonic.test.ts`: raising one key's errors, up to its attempts, never lowers its score.
+  - _Requirements: R3.1, R3.6, R3.7. Properties: P5, P6 (required)_
+- [ ] 4.4 Implement `src/coach/targets.ts` with unit tests
+  - `pickTargets`. Unit tests:
+    - The top 3 by weakness, with ties broken by attempts and then character code.
+    - Space is never picked, and keys that are not allowed are skipped.
+    - With fewer than 3 scored keys, the rest are filled with unattempted allowed keys in the given order, skipping duplicates.
+    - With fewer than 3 allowed keys other than space, only those are returned.
+  - _Requirements: R4. Design: decision 3_
+- [ ]* 4.5 Property test P8: `pickTargets` returns min(3, allowed keys other than space) distinct keys, scored keys first by weakness
+  - `tests/properties/coach/p08-pick-targets.test.ts`
+  - _Requirements: R4. Property: P8 (optional)_
+
+- [ ] 5. Drill generator
+- [ ] 5.1 Implement `src/coach/pseudoWords.ts` with unit tests
+  - `pseudoWord`. Unit tests: the exact length, only the given characters, `mustInclude` always present, and the same seed gives the same word.
+  - _Requirements: R6_
+- [ ] 5.2 Implement `src/coach/drill.ts` with unit tests
+  - `generateDrill` as in the design.
+  - Unit tests:
+    - `'no-allowed-keys'` for an empty list, a list of only spaces, and a list of only non-ASCII characters.
+    - `'invalid-length'` for 0, a negative length and NaN. A length above 1000 is capped.
+    - The home-row keys use pseudo-word mode, and many letters use word mode.
+    - `;` as a target appears 3 times through pseudo-words.
+    - A length of 1 gives a one-character drill.
+    - Every ok result passes `validateTarget`.
+    - A fixed seed gives a known output (a snapshot test).
+  - _Requirements: R5, R6. Design: decision 4_
+- [ ] 5.3 Property tests P1 to P4
+  - `tests/properties/coach/p01-drill-valid.test.ts`
+  - `tests/properties/coach/p02-drill-characters.test.ts`
+  - `tests/properties/coach/p03-drill-targets.test.ts`
+  - `tests/properties/coach/p04-drill-deterministic.test.ts`
+  - _Requirements: R5.1 to R5.6, R6.2. Properties: P1 to P4 (required)_
+- [ ] 5.4 Export the public API from `src/coach/index.ts` and run the final checks
+  - Export `mergeResult`, `meanLatency`, `weaknessScores`, `pickTargets`, `generateDrill`, `WORDS` and the public types.
+  - Add a unit test that the index exports exactly these names.
+  - Run `npm run typecheck`, `npm test -- --run` and `npm run build`.
+  - _Requirements: all_
