@@ -2,17 +2,17 @@
 
 Each task is one reviewable diff and one small commit. Unit tests go in `tests/unit/coach/` and property tests in `tests/properties/coach/`. Property tests import their generators from `tests/properties/coach/arbitraries.ts`. Tasks marked `*` are optional. Every task ends with `npm run typecheck` and `npm test -- --run` passing.
 
-- [ ] 1. Purity guards and foundations
-- [ ] 1.1 Extend the no-DOM typecheck to `src/coach`
+- [x] 1. Purity guards and foundations
+- [x] 1.1 Extend the no-DOM typecheck to `src/coach`
   - Set `"include": ["src/engine", "src/coach"]` in `tsconfig.engine.json`.
   - Confirm by hand that a temporary `window` reference in `src/coach` fails `npm run typecheck`, then remove it.
   - _Requirements: R7.1, R7.3. Design: Purity and determinism_
-- [ ] 1.2 Extend the source-scan purity test to `src/coach`
+- [x] 1.2 Extend the source-scan purity test to `src/coach`
   - Move `tests/unit/engine/purity.test.ts` to `tests/unit/purity.test.ts` and glob both `/src/engine/**/*.ts` and `/src/coach/**/*.ts`.
   - Check that each folder has at least one file to scan.
   - Add a rule for `src/coach` files: fail any import from `../engine/` other than the index. Add fixtures that flag `from '../engine/session'` and allow `from '../engine'`.
   - _Requirements: R7.1, R7.2, R7.4. Design: Purity and determinism_
-- [ ] 1.3 Add `src/coach/constants.ts` and `src/coach/random.ts` with unit tests
+- [x] 1.3 Add `src/coach/constants.ts` and `src/coach/random.ts` with unit tests
   - Constants exactly as listed in the design. A unit test checks that `MAX_DRILL_LENGTH` equals the engine's `MAX_TARGET_LENGTH`, and that `ERROR_WEIGHT + SLOW_WEIGHT` is 1.
   - `createRng`, `randomInt`, `pick` and `shuffle`. Unit tests:
     - The same seed gives the same sequence, and different seeds give different ones.
@@ -20,8 +20,8 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
     - A non-finite seed behaves like seed 0.
     - `shuffle` returns a permutation and leaves its input unchanged.
   - _Requirements: R3.8, R5.5, R5.6_
-- [ ] 1.4 Add `tests/properties/coach/arbitraries.ts`
-  - Key stat, result, history and drill request generators as described in the design.
+- [x] 1.4 Add `tests/properties/coach/arbitraries.ts`
+  - Key stat, result and drill request generators as described in the design. The history generator is added in task 3.2, because it needs `mergeResult`.
   - _Design: Testing strategy_
 
 - [ ] 2. Word list
