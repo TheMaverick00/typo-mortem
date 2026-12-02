@@ -7,6 +7,7 @@ inclusion: always
 Typo Mortem is a browser typing tutor, a revival of coach-led typing courses.
 
 A ghost coach called the Coroner performs an "autopsy" after every session. It finds the user's weakest keys, shows them on a keyboard heatmap and prescribes the next drill.
+The theme is functional: every spooky element explains the learner's typing.
 
 ## Audience
 Beginners and learners.

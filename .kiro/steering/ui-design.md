@@ -2,11 +2,8 @@
 inclusion: fileMatch
 fileMatchPattern: "src/ui/**"
 ---
-
 # UI design
-
 Use CSS variables only:
-
 | Variable | Value |
 | --- | --- |
 | `--bg` | `#0E0A18` |
@@ -17,5 +14,31 @@ Use CSS variables only:
 | `--good` | `#5CE6B0` |
 | `--error` | `#FF6B8A` |
 | `--warn` | `#FFC857` |
+| `--paper` | `#E9E2D0` |
+| `--ink` | `#1B1530` |
+
+`--paper` and `--ink` are for the Coroner's report surface only: `--ink` text on a `--paper` background.
 
 Heatmap is a one-hue scale with a number label on every key. Never rely on red versus green alone.
+
+## Direction
+A haunted morgue: polished and eerie, never gory.
+
+Atmosphere comes from texture, typography, glow and slow motion.
+
+Every spooky element must explain or support a function:
+| Spooky element | Function |
+| --- | --- |
+| Autopsy report | Session summary |
+| Toe tags | Stage cards |
+| Glowing keys | Weakness heatmap |
+| The Coroner | Coach |
+
+### Motion
+- Motion is slow: 1 second or longer.
+- Nothing flashes or flickers faster than once per second.
+- All motion stops under `prefers-reduced-motion`.
+
+### Typography
+- Headings may use one self-hosted display font under the SIL Open Font License, recorded in `CREDITS.md`.
+- Body text uses system fonts.
