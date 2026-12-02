@@ -1,6 +1,7 @@
 // Shared fast-check generators for the coach property tests.
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
+import { EMPTY_HISTORY, mergeResult, type KeyHistory } from '../../../src/coach/keyHistory';
 import type { KeyStat, Result } from '../../../src/engine';
 
 const printableChar: Arbitrary<string> = fc
@@ -38,6 +39,14 @@ export const resultArb: Arbitrary<Result> = fc
 
 /** 0 to 5 results, to fold into a key history. */
 export const resultListArb: Arbitrary<Result[]> = fc.array(resultArb, { maxLength: 5 });
+
+/** Merges results in order into an empty history. */
+export function historyOf(results: readonly Result[]): KeyHistory {
+  return results.reduce(mergeResult, EMPTY_HISTORY);
+}
+
+/** A key history built by merging 0 to 5 generated results. */
+export const historyArb: Arbitrary<KeyHistory> = resultListArb.map(historyOf);
 
 const HOME_ROW = ['a', 's', 'd', 'f', 'j', 'k', 'l', ';', ' '];
 const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];

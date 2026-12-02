@@ -31,8 +31,8 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - Review the whole list by hand for proper nouns, brand names, profanity and insults, and note the review in the commit message.
   - _Requirements: R1_
 
-- [ ] 3. Long-term key stats
-- [ ] 3.1 Implement `src/coach/keyHistory.ts` with unit tests
+- [x] 3. Long-term key stats
+- [x] 3.1 Implement `src/coach/keyHistory.ts` with unit tests
   - `KeyRecord`, `KeyHistory`, `mergeResult` and `meanLatency`.
   - Unit tests:
     - Merging into an empty history.
@@ -45,8 +45,8 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
     - A frozen input history is not mutated.
     - `toString` is treated as an ordinary missing key.
   - _Requirements: R2.1 to R2.6. Design: decisions 1 and 2_
-- [ ] 3.2 Property test P7: merging in any order gives the same counts
-  - `tests/properties/coach/p07-merge-order.test.ts`
+- [x] 3.2 Property test P7: merging in any order gives the same counts
+  - `tests/properties/coach/p07-merge-order.test.ts`. Also add `historyOf` and `historyArb` to `tests/properties/coach/arbitraries.ts`.
   - _Requirements: R2.4. Property: P7 (required)_
 
 - [ ] 4. Weakness and targets
