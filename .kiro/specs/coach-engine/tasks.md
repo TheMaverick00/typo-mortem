@@ -24,8 +24,8 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - Key stat, result and drill request generators as described in the design. The history generator is added in task 3.2, because it needs `mergeResult`.
   - _Design: Testing strategy_
 
-- [ ] 2. Word list
-- [ ] 2.1 Add `src/coach/words.ts` with unit tests
+- [x] 2. Word list
+- [x] 2.1 Add `src/coach/words.ts` with unit tests
   - About 600 common lowercase words of 3 to 8 letters, written for this project, sorted alphabetically.
   - Unit tests: the count is 550 to 650, every word matches `^[a-z]{3,8}$`, there are no duplicates and the list is sorted. Also check that at least 20 words fit a mid-course key set such as `a s d f j k l e i r u`, so word mode is reachable.
   - Review the whole list by hand for proper nouns, brand names, profanity and insults, and note the review in the commit message.
