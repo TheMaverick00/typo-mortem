@@ -1,0 +1,146 @@
+# Implementation Plan: autopsy-and-flow
+
+Each task is one reviewable diff and one small commit. Unit tests go in `tests/unit/coach/` and `tests/unit/ui/`, and property tests in `tests/properties/coach/`. Component render tests are `.test.ts` files that use `renderToStaticMarkup` and `createElement`. Tasks marked `*` are optional. Every task ends with `npm run typecheck` and `npm test -- --run` passing. Edit files only with the file tools, never with PowerShell, to keep the encoding intact.
+
+- [ ] 1. Autopsy calculations in the coach
+- [ ] 1.1 Add the autopsy constants to `src/coach/constants.ts`
+  - `SLICE_MS`, `PROGNOSIS_WINDOW`, `PROGNOSIS_MIN_RESULTS`, `PROGNOSIS_WPM_STEP`, `PROGNOSIS_ACCURACY_STEP` and `PRESCRIPTION_LENGTH`, with unit tests of the values.
+  - Test that `SLICE_MS` matches the engine: `errorTimeline` from `src/engine/errorTimeline.ts` gives 2 slices for 9999 ms and 3 for 10000 ms.
+  - Test that `PRESCRIPTION_LENGTH` is at least 27 × `TARGET_COUNT`.
+  - _Requirements: R9.6. Design: Constants, decision 4_
+- [ ] 1.2 Implement `timeOfDeath` and `causeOfDeath` in `src/coach/autopsy.ts` with unit tests
+  - `timeOfDeath` unit tests:
+    - `[0, 3, 1]` gives index 1, 5000 to 10000 ms, 3 errors.
+    - A tie gives the earliest slice.
+    - All zeros and `[]` give `null`.
+    - The last slice ends at `durationMs`.
+    - NaN, Infinity and negative counts count as 0.
+  - `causeOfDeath` unit tests:
+    - The key with the most misses wins.
+    - With equal misses, the slower key wins.
+    - Space loses to any other key, and is returned only when it is the only key.
+    - It returns that key's errors and attempts.
+    - Empty key stats give `null`.
+    - A frozen input is not mutated.
+  - _Requirements: R5.2, R5.3. Design: decisions 1 and 2_
+- [ ] 1.3 Implement `prognosis` with unit tests
+  - 0, 1 and 2 results give `'not-enough-data'` with `have` and `need`.
+  - Only the last 5 results are used.
+  - Rising WPM gives `'improving'`, and falling accuracy gives `'slipping'`.
+  - Both together give `'mixed'`, and flat results give `'steady'`.
+  - Changes of exactly 1 WPM and 2 points count as movement; smaller changes do not.
+  - Results with non-finite values are skipped.
+  - Drill results are dropped: 2 lessons and 3 drills give `'not-enough-data'`, and drills between lessons do not change the trend.
+  - _Requirements: R5.6. Design: decision 3_
+- [ ] 1.4 Implement `weakestKeys`, `prescribe` and `buildAutopsy` with unit tests
+  - `prescribe` passes the `pickTargets` result and `PRESCRIPTION_LENGTH` to `generateDrill`: compare with a direct call. It returns the seed and the targets.
+  - Coach errors pass through unchanged.
+  - The same seed gives the same text.
+  - `weakestKeys` returns at most 3 scored keys, never space and never an unattempted key.
+  - `buildAutopsy` copies the vital signs and fills every field from the functions above.
+  - _Requirements: R5.4, R5.5, R6.3. Design: decisions 4 to 6_
+- [ ] 1.5 Property tests P1, P2 and P3
+  - `tests/properties/coach/p09-time-of-death-index.test.ts`
+  - `tests/properties/coach/p10-cause-of-death-in-target.test.ts`
+  - `tests/properties/coach/p11-prescription-targets-allowed.test.ts`
+  - Break each function on purpose once to confirm its property fails, then restore it.
+  - _Requirements: R10.1 to R10.3. Properties: P1, P2, P3 (required)_
+- [ ]* 1.6 Property tests P4 and P5
+  - `tests/properties/coach/p12-autopsy-deterministic.test.ts`
+  - `tests/properties/coach/p13-prognosis-minimum.test.ts`
+  - _Requirements: R5.5, R5.6, R7.1. Properties: P4, P5 (optional)_
+- [ ] 1.7 Export `buildAutopsy` and the autopsy types from `src/coach/index.ts`
+  - Update `tests/unit/coach/index.test.ts` to the new exact export list.
+  - _Requirements: R9.5_
+
+- [ ] 2. UI flow logic and boundaries
+- [ ] 2.1 Extend the purity scan to `src/ui`
+  - Glob `/src/ui/**/*.{ts,tsx}`, and check that the glob finds files.
+  - Add the rules from the design: imports from engine, coach, curriculum and storage go through their index files, and no `localStorage`.
+  - Fixtures flag `from '../coach/autopsy'` and `from '../storage/codec'`, and allow `from '../coach'` and `from '../storage'`.
+  - _Requirements: R9.5. Design: Purity and boundaries_
+- [ ] 2.2 Add `src/ui/seed.ts`, `src/ui/stageCards.ts` and `toWeaknessMap` in `src/ui/weakness.ts`, with unit tests
+  - `freshSeed` with an injected source: 0 gives 0, and 0.999999 gives a whole number at most 2^31 − 1.
+  - `stageCards` for unlocked stages 1, 2 and 3:
+    - The statuses are correct, and exactly one card is current.
+    - Locked cards have requirement text built from the previous stage's thresholds; other cards have none.
+  - `toWeaknessMap` maps `'F'` and `'f'` to the `f` key and keeps the higher score. A character not on the layout is dropped.
+  - `hasWeakness` is true for a finite score (0 included), and false for a missing id, a non-finite value or an inherited name such as `toString`.
+  - _Requirements: R2.2, R2.3, R3.2, R6.1. Design: decision 7_
+- [ ] 2.3 Add `src/ui/notices.ts` and `src/ui/autopsyText.ts` with unit tests
+  - Every row of the design's text table, including the "No deaths recorded" case, both prognosis states, the sign on changes and "Space" as a key name.
+  - Every themed label includes its plain label.
+  - _Requirements: R1.2, R3.4, R4.3, R5.1 to R5.7, R7.3_
+- [ ] 2.4 Implement `src/ui/appReducer.ts` with unit tests
+  - `initialState`:
+    - It maps `'missing'` and `null` to no notice.
+    - It starts on `first-run` only when `firstRunAnswered` is false.
+  - `start-lesson`:
+    - The case target equals `generateLesson(stageId, seed)`.
+    - Any unlocked stage starts, including one below the current stage. A locked stage is ignored.
+    - An unknown stage sets `lessonError` and stays on the Morgue.
+  - `case-ended`:
+    - It records once with the right stage, kind and `finishedAt`, and builds the report from the new progress.
+    - A second `case-ended` is ignored.
+    - It sets `unlocked` only when the stage rose.
+  - `start-drill`:
+    - The target is exactly the stored prescription text, and the case is recorded as `'drill'` with the view's stage.
+    - It is ignored when the prescription is not ok.
+  - `leave-case` returns to the Morgue with the same progress object, so `runAction` does not save. It is ignored outside a case.
+  - The settings actions and `answer-first-run` update only the intended setting.
+  - `reset` keeps the settings and leaves the Autopsy screen.
+  - `runAction` calls `save` exactly once when progress changes, never when it does not, and sets `saveFailed` from the result.
+  - A frozen state is not mutated.
+  - _Requirements: R1, R3, R4, R7, R8.2, R8.4 to R8.6. Design: decisions 5, 8, 13 and 14_
+
+- [ ] 3. Screens
+- [ ] 3.1 Change `Lesson.tsx` to take a case, `onFinish` and `onLeave`, and delete `ResultsPanel.tsx`
+  - The session starts on mount, and `onFinish(getResult(session))` is called once when the phase becomes `ended`.
+  - Add the Leave case button, which calls `onLeave`.
+  - Remove the `HOME_ROW_PASSAGE` import. Add `useFocusHeading.ts`.
+  - Render tests:
+    - A lesson shows "Stage 1: Home row" and its allowed keys.
+    - A drill shows its prescription heading.
+    - The Leave case button is present.
+  - _Requirements: R3.3, R3.5, R4.1, R4.4, R4.5, R9.4. Design: decisions 9 and 14_
+- [ ] 3.2 Add `Heatmap.tsx`, `Autopsy.tsx` and `autopsy.css`
+  - Render tests:
+    - Each section heading holds both labels.
+    - A case with no errors shows "No deaths recorded".
+    - Prognosis shows the not-enough-data text with 2 results, and a trend with 3.
+    - The unlock line shows only when set.
+    - The Start prescribed drill button is absent when the prescription is not ok.
+    - The heatmap shows a number on every key with data, and a dash with "no data" in the accessible name on every character key without data.
+    - The heatmap has a hidden list of the 3 weakest keys.
+  - Update `VirtualKeyboard.tsx` for the dash.
+  - The paper card uses `--paper` and `--ink` only. The fade-in lasts 1.2 seconds and stops under reduced motion.
+  - _Requirements: R5, R6, R7.3, R7.4, R9.2, R9.3. Design: decision 7_
+- [ ] 3.3 Add `Notice.tsx`, `ToeTag.tsx`, `Morgue.tsx`, `FirstRun.tsx` and `app.css`
+  - Render tests:
+    - One toe tag per stage, with its status word.
+    - A Start lesson button on every unlocked and current card, and none on locked cards.
+    - Locked cards show their requirement.
+    - The corrupt notice shows; no notice shows for `'missing'`.
+    - FirstRun has both buttons with their descriptions.
+  - _Requirements: R1.2, R1.3, R2, R8.5, R9.1, R9.2_
+- [ ] 3.4 Add `Settings.tsx` and `ResetDialog.tsx`
+  - Render tests:
+    - The sound checkbox reflects the setting.
+    - The mode radios have Haunted and Nightmare with descriptions.
+    - The dialog states what is deleted and what stays, and Cancel has `autoFocus`.
+  - _Requirements: R8.1, R8.3, R8.4_
+
+- [ ] 4. Wiring and final checks
+- [ ] 4.1 Add `App.tsx`, export it from `src/ui/index.ts`, and render it from `src/main.tsx`
+  - The adapter is built once. The initial state comes from `loadProgress`. Actions go through `runAction` with `saveProgress`. Seeds come from `freshSeed()` and `finishedAt` from `Date.now()`. The case screen is keyed by `caseCount`. Focus moves to each screen's heading.
+  - _Requirements: R1.1, R1.4, R3.1, R4.1, R4.2, R9.4_
+- [ ] 4.2 Run the final checks
+  - `npm run typecheck`, `npm test -- --run` and `npm run build`.
+  - Manual checklist in `npm run dev`, reported back with the results:
+    - The full loop works by keyboard only: first-run, Morgue, lesson, Autopsy, prescribed drill, Autopsy, Settings, Reset, Cancel and confirm.
+    - Leave case returns to the Morgue, and the case does not count in the next prognosis.
+    - Focus is visible at every step and lands on each new heading.
+    - A reload keeps progress, and the first-run question does not return.
+    - Corrupt data under `typo-mortem:progress` shows the notice once. Blocked storage shows the unavailable notice.
+    - With reduced motion on, nothing moves.
+  - _Requirements: all_
