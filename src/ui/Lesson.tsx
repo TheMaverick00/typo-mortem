@@ -19,6 +19,7 @@ import { TargetText } from './TargetText';
 import { useFocusHeading } from './useFocusHeading';
 import { useLessonInput } from './useLessonInput';
 import { useLiveSnapshot } from './useLiveSnapshot';
+import { possessedKeys } from './possessedKeys';
 import { textSeed } from './seed';
 import { useSound } from './SoundContext';
 import { VirtualKeyboard } from './VirtualKeyboard';
@@ -59,6 +60,8 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
   const started = hasStarted(session);
   const errorCount = snapshot?.errorCount ?? 0;
   const eyes = useMemo(() => eyeLayout(textSeed(spec.target)), [spec.target]);
+  // Nightmare: keys with an error this case crack and bleed until it ends.
+  const possessed = useMemo(() => (mode === 'nightmare' && session !== null ? possessedKeys(session) : undefined), [mode, session]);
 
   // Nightmare mode: a heartbeat during the lesson that races as live accuracy falls. It stops
   // when the case ends. The engine suspends everything on window blur.
@@ -100,7 +103,7 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
       {session !== null && <TargetText session={session} rot={mode === 'nightmare'} />}
       <CoronerWaits waiting={waiting} />
       <LiveStats started={started} snapshot={snapshot} />
-      <VirtualKeyboard nextChar={nextChar} />
+      <VirtualKeyboard nextChar={nextChar} possessed={possessed} />
       <div className="actions">
         <button type="button" className="button button-secondary" onClick={onLeave}>
           Leave case

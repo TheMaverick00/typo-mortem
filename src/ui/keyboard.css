@@ -81,6 +81,76 @@
   color: var(--muted);
 }
 
+/*
+ * Possessed keys (Nightmare mode, during a lesson): a key with an error this case (session)
+ * darkens with --blood, cracks in its top corners and bleeds along its bottom edge. The cracks
+ * and blood stay out of the label's middle band and sit under the label; --text and --muted on
+ * the darkened key keep 4.5:1 (contrast.test.ts). They creep in over 1.5 to 4 seconds and then
+ * stay still; under reduced motion they appear at once. These rules come before .is-next, so
+ * the next-key highlight still wins.
+ */
+.vk-key.is-possessed {
+  background: color-mix(in srgb, var(--blood) var(--key-blood), var(--surface));
+  border-color: color-mix(in srgb, var(--blood) 70%, var(--surface));
+  transition: background-color 2s ease-in;
+}
+
+.vk-key > .vk-label,
+.vk-key > .vk-number {
+  z-index: 1;
+}
+
+.vk-key > .vk-label {
+  position: relative;
+}
+
+.vk-cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.vk-crack {
+  fill: none;
+  stroke: var(--shadow);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  animation: vk-crack-in 1.5s ease-out backwards;
+}
+
+.vk-blood,
+.vk-drip {
+  fill: var(--blood);
+}
+
+.vk-blood {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: vk-bleed 3s ease-in backwards;
+}
+
+.vk-drip {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: vk-bleed 4s ease-in 1s backwards;
+}
+
+@keyframes vk-crack-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vk-bleed {
+  from {
+    transform: scaleY(0);
+  }
+}
 /* Next expected key: solid accent with a slow glow. --bg on --accent is about 6.5:1. */
 .vk-key.is-next {
   background: var(--accent);

@@ -48,7 +48,8 @@ describe('Lesson (render)', () => {
     expect(html).not.toContain('class="fog');
   });
 
-  it('never shows blood, smoke or fog while typing, even in Nightmare mode', () => {
+  // Blood may appear on possessed keys once errors happen; a fresh Nightmare lesson has none.
+  it('starts a Nightmare lesson with no blood, smoke, fog or scare', () => {
     const html = render(Lesson, {
       spec: { kind: 'lesson', stageId: 1, target: 'asdf jkl;', targetKeys: [] },
       mode: 'nightmare',

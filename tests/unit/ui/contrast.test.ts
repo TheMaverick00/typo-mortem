@@ -116,6 +116,13 @@ describe('text contrast with the atmosphere layered in', () => {
     }
   });
 
+  // Possessed keys (keyboard.css): the label and number on the bloodied key, and on the blood itself.
+  it.each(['text', 'muted'])('--%s on a possessed key and on its blood is at least 4.5:1', (name) => {
+    const key = over(color('blood'), strength('key-blood'), color('surface'));
+    expect(contrastRatio(color(name), key)).toBeGreaterThanOrEqual(MIN);
+    expect(contrastRatio(color(name), color('blood'))).toBeGreaterThanOrEqual(MIN);
+  });
+
   it('--bg on --accent is at least 4.5:1', () => {
     expect(contrastRatio(color('bg'), color('accent'))).toBeGreaterThanOrEqual(MIN);
   });

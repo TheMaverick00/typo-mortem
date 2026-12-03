@@ -40,6 +40,8 @@
   /* Rotting text (lesson.css, Nightmare): the rot colour is --error with this much --blood mixed in.
      Every step from --text to it keeps 4.5:1 on --surface (contrast.test.ts). */
   --rot-blood: 25%;
+  /* Possessed keys (keyboard.css, Nightmare): this much --blood mixed into the key's --surface. */
+  --key-blood: 30%;
   --paper-grain-opacity: 0.1;
   /* Metal plate (buttons.css): share of --text mixed into --muted at the top and bottom. */
   --plate-light: 85%;

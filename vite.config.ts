@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     // Vitest blanks CSS by default. Tests read these files as raw text (contrast and motion checks).
-    css: { include: [/tokens\.css/, /eyes\.css/] },
+    css: { include: [/tokens\.css/, /eyes\.css/, /keyboard\.css/] },
     include: ['tests/**/*.test.ts'],
   },
 });
