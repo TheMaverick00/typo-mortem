@@ -37,7 +37,7 @@ describe('App (render)', () => {
     const html = render(App, {});
     expect(html).toContain('>Typo Mortem</h1>');
     expect(text(html)).toContain('The Morgue ( home )');
-    expect(html).not.toContain('role="status"');
+    expect(html).toContain('<div class="notice-area" role="status"></div>');
   });
 
   it('falls back to defaults, and so to the first-run question, for a corrupt save', () => {

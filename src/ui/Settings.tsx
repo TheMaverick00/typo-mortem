@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Mode, Settings as SettingsValue } from '../curriculum';
 import { MODE_OPTIONS } from './modeText';
-import { Notice } from './Notice';
+import { Notice, NoticeArea } from './Notice';
 import { SAVE_FAILED_TEXT } from './notices';
 import { ResetDialog } from './ResetDialog';
 import { useFocusHeading } from './useFocusHeading';
@@ -37,7 +37,7 @@ export function Settings({ settings, saveFailed, onSetSound, onSetMode, onReset,
       <p className="lede">
         <span className="coroner-voice">The Coroner (coach):</span> {DATA_NOTE_TEXT}
       </p>
-      {saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
+      <NoticeArea>{saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}</NoticeArea>
 
       <div className="setting">
         <label>

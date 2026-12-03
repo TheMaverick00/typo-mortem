@@ -62,7 +62,9 @@ describe('Morgue (render)', () => {
     expect(text(corrupt)).toContain('Your saved progress could not be read, so you are starting fresh.');
     expect(corrupt).toContain('>Dismiss</button>');
     expect(text(show(1, 'unavailable'))).toContain('This browser is not letting the app save.');
-    expect(show(1)).not.toContain('role="status"');
+    // The live region is always there, empty, so a notice that appears in it is announced.
+    expect(show(1)).toContain('<div class="notice-area" role="status"></div>');
+    expect(corrupt).toMatch(/<div class="notice-area" role="status"><div class="notice">/);
   });
 
   it('has a hidden drawer wall, and one hidden drawer with a handle per stage', () => {

@@ -24,7 +24,7 @@ import type { ShriekHandle } from './scareSound';
 import { useSound } from './SoundContext';
 import shriekUrl from './audio/shriek.mp3';
 import { Heatmap } from './Heatmap';
-import { Notice } from './Notice';
+import { Notice, NoticeArea } from './Notice';
 import { SAVE_FAILED_TEXT } from './notices';
 import { freshSeed } from './seed';
 import './autopsy.css';
@@ -123,7 +123,7 @@ export function Autopsy({ view, saveFailed, mode, scareAllowed, onStartDrill, on
         <h1 ref={headingRef} tabIndex={-1}>
           <HeadingText label={AUTOPSY_LABELS.heading} />
         </h1>
-        {saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
+        <NoticeArea>{saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}</NoticeArea>
 
         <div className="autopsy-body">
           <article className="report" aria-label={AUTOPSY_LABELS.heading}>

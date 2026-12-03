@@ -8,7 +8,7 @@ import { Fog } from './Fog';
 import { HeadingText } from './HeadingText';
 import { MorgueWall } from './MorgueWall';
 import { lastFailedStage } from './nightmare';
-import { Notice } from './Notice';
+import { Notice, NoticeArea } from './Notice';
 import { LESSON_ERROR_TEXT, loadNoticeText, SAVE_FAILED_TEXT, type ShownLoadNotice } from './notices';
 import { freshSeed } from './seed';
 import { stageCards } from './stageCards';
@@ -49,11 +49,21 @@ export function Morgue(props: Props) {
         </h2>
         <p className="lede">Pick a stage. Each toe tag (stage card) shows where you stand.</p>
       </header>
-      {props.loadNotice !== null && (
-        <Notice onDismiss={props.onDismissNotice}>{loadNoticeText(props.loadNotice)}</Notice>
-      )}
-      {props.lessonError && <Notice>{LESSON_ERROR_TEXT}</Notice>}
-      {props.saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
+      <NoticeArea>
+        {props.loadNotice !== null && (
+          <Notice
+            onDismiss={() => {
+              props.onDismissNotice();
+              // The Dismiss button goes away with the notice, so focus would fall to the page.
+              headingRef.current?.focus();
+            }}
+          >
+            {loadNoticeText(props.loadNotice)}
+          </Notice>
+        )}
+        {props.lessonError && <Notice>{LESSON_ERROR_TEXT}</Notice>}
+        {props.saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
+      </NoticeArea>
       <div className="morgue-scene">
         {bloodied !== null && <BloodFilter />}
         <MorgueWall />
