@@ -37,15 +37,17 @@ Nightmare mode is the opt-in scary mode. It was built after autopsy-and-flow in 
 5. A small Coroner SHALL sit beside the live stats and decay through four faces as live accuracy drops: normal at 95% and up, then below 95%, below 90% and below 80%.
 6. A new lesson SHALL start clean.
 
-### R4 Mid-lesson scare
+### R4 Mid-lesson pop-ups and peek-ins
 **User story:** As a learner, I want sloppy typing to be punished with a fright, without it costing me my stats.
-1. WHEN a Nightmare lesson reaches 3 wrong keystrokes since it began or since the last scare, THE app SHALL show the mid-lesson scare. Correct keys in between SHALL not reset the count; a scare SHALL.
-2. THE mid-lesson scare SHALL never happen in Haunted mode, within 15 seconds of the last scare of either kind, or more than twice per lesson.
+1. Every 2 seconds of active typing in a Nightmare lesson, THE app SHALL roll a seeded chance for a pop-up: 3%, plus 4% for each wrong key in the last 10 seconds of active typing, capped at 40%. More recent errors SHALL never lower the chance.
+2. A pop-up SHALL never happen in Haunted mode, in the first 5 seconds of active typing, within 20 seconds of the last scare of any kind, or more than 3 times per lesson.
 3. WHEN it starts, THE app SHALL send the engine a blur event; WHEN it ends, a focus event (if the window has focus), so its time is left out of the clock. No key SHALL reach the engine while it shows.
 4. "The Coroner waits..." and the pause fog SHALL not show during it.
-5. THE first scare of a lesson SHALL be picked from the lesson's seed: a pale hand bursts out of a morgue drawer, slams against the screen and the screen shakes; or spiders pour out of the drawers and skitter along the edges and across the keyboard, never over the passage. THE second SHALL be the other one.
-6. THE shriek SHALL play with it, under reduced motion too. Under reduced motion it SHALL be a still image.
+5. Each pop-up SHALL be picked from the lesson's seed from the pool: the hand (bursts from a drawer, slams, the screen shakes), the spiders (skitter along the edges and across the keyboard, never over the passage), the corpse, the glass, the crawler and the mannequin (each bursts at the screen with a shake; black backgrounds blended away). It SHALL never be the same as the last one.
+6. THE slam and the shriek SHALL play with it, under reduced motion too. Under reduced motion it SHALL be a still image.
 7. It SHALL dismiss after 1.5 seconds or on Esc, Enter or a click, then return focus to the lesson heading. A polite live region SHALL announce it.
+8. Peek-ins: at seeded times every 15 to 35 seconds of active typing, and on a new error with a seeded 15% chance, at least 8 seconds apart, a peek-in image (a decayed face or a hand in a drawer) SHALL slide into a side margin, stay about 1 second and retreat, with a breath in the error-sound slot. It SHALL not pause the clock, block keys or count towards any cooldown, and SHALL never cover the passage, the current character, the next-key highlight or any text.
+9. Peek-ins SHALL never show during a pop-up or in the 3 seconds of active typing after one, and SHALL not show where the side margins are too narrow.
 
 ### R5 End-of-case scare
 **User story:** As a learner, I want a failed case to end with a fright.

@@ -29,7 +29,9 @@ Every themed term is shown next to its plain term, and each spooky element expla
 | Cracked, bleeding keys (Nightmare) | Keys you missed this case |
 | The Coroner's decaying face (Nightmare) | Live accuracy dropping |
 | Heartbeat, whispers and creaks (Nightmare) | Live accuracy, and each new error |
-| The scares (Nightmare) | Too many wrong keys, or a case under 100% |
+| The pop-ups (Nightmare) | Random, but more likely after recent errors |
+| Peek-ins (Nightmare) | Atmosphere while you type, sometimes after an error |
+| The end-of-case scare (Nightmare) | A case under 100% |
 
 ## Two modes
 
@@ -42,7 +44,8 @@ You choose a mode the first time you open the app, and you can change it in Sett
   On top of Haunted, Nightmare adds:
   - stylized blood (drips, splatters and smears, never over text);
   - effects during typing, driven by your errors and live accuracy;
-  - a mid-lesson scare every 3 wrong keys (a pale hand bursting from a morgue drawer, or spiders pouring out of one), at most twice per lesson and never within 15 seconds of another scare. The clock pauses for it, and keys pressed in shock are not recorded;
+  - mid-lesson pop-ups at random but seeded moments, more likely the more wrong keys you made in the last 10 seconds: a pale hand bursting from a morgue drawer, spiders pouring out of one, a corpse sitting up, a face screaming behind glass, a crawling figure or a cracked doll, never the same one twice in a row. None in the first 5 seconds, at most 3 per lesson, and at least 20 seconds after any scare. The clock pauses for them, and keys pressed in shock are not recorded;
+  - peek-ins: every 15 to 35 seconds of typing, and sometimes after an error, a face or a hand slides into the screen's side margin for about a second, with a breath. They never cover what you are typing, don't pause the clock, and don't show on narrow screens;
   - an end-of-case scare when a case is under 100% accuracy, at least 30 seconds after the last scare.
 
 Sound is on by default in both modes and starts with your first click, as browsers require. Settings can turn it off.
@@ -77,7 +80,7 @@ tests/
 
 ## How Kiro was used
 
-- **[Specs](.kiro/specs)**: each part was planned as requirements, design and tasks before it was built: [typing-engine](.kiro/specs/typing-engine), [coach-engine](.kiro/specs/coach-engine), [progress-and-curriculum](.kiro/specs/progress-and-curriculum), [autopsy-and-flow](.kiro/specs/autopsy-and-flow) and [nightmare-mode](.kiro/specs/nightmare-mode). The designs name the invariants that matter, and those became property-based tests with fast-check: for example, accuracy stays between 0 and 100, a perfect run has no errors, saved progress loads back unchanged, loading corrupt data never throws, drills only use allowed keys, and the mid-lesson scare never fires in Haunted mode, within its cooldown or more than twice a lesson. At the time of writing there are 1,086 tests in 136 files, 59 of them property-test files.
+- **[Specs](.kiro/specs)**: each part was planned as requirements, design and tasks before it was built: [typing-engine](.kiro/specs/typing-engine), [coach-engine](.kiro/specs/coach-engine), [progress-and-curriculum](.kiro/specs/progress-and-curriculum), [autopsy-and-flow](.kiro/specs/autopsy-and-flow) and [nightmare-mode](.kiro/specs/nightmare-mode). The designs name the invariants that matter, and those became property-based tests with fast-check: for example, accuracy stays between 0 and 100, a perfect run has no errors, saved progress loads back unchanged, loading corrupt data never throws, drills only use allowed keys, and mid-lesson pop-ups never come in Haunted mode, in the first 5 seconds, within their cooldown or more than 3 times a lesson, and more recent errors never lower their chance. At the time of writing there are 1,100 tests in 136 files, 59 of them property-test files.
 - **[Steering](.kiro/steering)**: the rules Kiro follows on every change. They cover the product and its themed vocabulary, the tech stack, folder structure, quality bar, branding and IP, the UI design tokens, the Coroner's voice, and [scare-safety.md](.kiro/steering/scare-safety.md), which sets the limits for every scare.
 - **[Hooks](.kiro/hooks)**: saving an engine, coach, curriculum or storage file runs only the tests related to it and reports failures in chat. Saving course content (stages, words or the Coroner's lines) runs content checks for duplicate words and lines and for stage thresholds that go the wrong way.
 

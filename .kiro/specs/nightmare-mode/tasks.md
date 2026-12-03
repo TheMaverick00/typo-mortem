@@ -28,9 +28,13 @@ Each task was one commit, made after `npm run typecheck` and `npm test -- --run`
   - The trigger counts 3 wrong keys in total, not in a row.
   - The Nightmare description says it is scary and that scares come during lessons.
   - _Requirements: R1.1, R4.1, R4.5_
+- [x] 11. Random pop-ups and peek-ins
+  - Steering allows stylized horror figures. Four pop-up images and two peek-in images converted to WebP and credited; the breath and slam WAVs credited (CC0).
+  - A seeded random trigger replaces the wrong-key count, with property tests: never in Haunted, never in the cooldown, at most 3 per lesson, never in the first 5 seconds, more recent errors never lower the chance, never the same pop-up twice in a row; peek-ins at least 8 s apart on a 15 to 35 s schedule.
+  - _Requirements: R4_
 - [ ] 10. Manual checklist, in `npm run dev`
   - Nightmare from the first-run screen plays sound at once; Haunted stays silent.
   - In a Nightmare lesson, errors bring the darkness, eyes, rot, cracked keys, whispers and creaks, and the Coroner decays.
-  - Every 3 wrong keys bring the hand or the spiders; the second scare is the other one; the clock does not count scare time; typing carries on after Esc, Enter, a click or 1.5 s.
+  - Pop-ups come at random, more often after errors, from all six, never the same twice in a row; peek-ins slide into the side margins with a breath; the clock does not count scare time; typing carries on after Esc, Enter, a click or 1.5 s.
   - With reduced motion on, everything shows still and nothing moves.
   - _Requirements: all_

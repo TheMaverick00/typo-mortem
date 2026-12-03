@@ -6,7 +6,7 @@ Everything lives in `src/ui`. The logic behind each effect is a pure module with
 ## Decisions
 1. **One sound chain.** `createSoundEngine` builds sounds, then a `DynamicsCompressor` (threshold -3 dB, knee 6, ratio 8), then a `WaveShaper` hard limiter (identity curve from -1 to 1, oversampling off so it cannot overshoot), then the 0.25 master gain. The compressor's knee starts above the drone's level, so everyday sounds pass almost untouched. The shriek is boosted 3 times before the compressor; the limiter, not the mix, guarantees the cap (R2.1, R2.2).
 2. **Sound on from the Nightmare click.** The engine is normally built on the first gesture after sound is turned on, which would miss the click that turns it on. `useSoundEngine` returns a `prime` function; App calls it inside the Nightmare click, creating the `AudioContext` during the gesture (R1.3).
-3. **Errors from the snapshot, keystrokes from the session.** The lesson effects read the live snapshot's error count. The mid-lesson scare compares consecutive sessions: the cursor moving on is a correct key, a counted key that did not move it is a wrong one (R4.1).
+3. **Errors from the snapshot, keystrokes from the session.** The lesson effects read the live snapshot's error count. Pop-ups roll on the snapshot's active typing time (one seeded roll per 2-second mark, so repeated snapshots change nothing), with the active times of recent wrong keys; peek-ins also step on each new wrong key. To spot a wrong key, the hook compares consecutive sessions: the cursor moving on is a correct key, a counted key that did not move it is a wrong one (R4.1).
 4. **Fairness through the engine's own pause.** The mid-lesson scare reuses the engine's blur and focus events, so the clock and the stats need no new rule. Key listeners are off while it shows (R4.3).
 5. **One memory of the last scare.** App keeps when the last scare began, in memory only, and passes Lesson a `ScareClock`. The mid-lesson scare waits 15 seconds after any scare; the end-of-case scare waits 30 (R4.2, R5.1).
 6. **Seeded layouts.** Eyes, the scare's kind and the spiders' paths come from the lesson's seed (`textSeed` of the passage) and the coach's `createRng`, so they are the same for the same lesson and testable.
@@ -25,9 +25,10 @@ Everything lives in `src/ui`. The logic behind each effect is a pure module with
 | `src/ui/rot.ts`, `src/ui/TargetText.tsx` | Rotting text | R3.3 |
 | `src/ui/possessedKeys.ts`, `src/ui/VirtualKeyboard.tsx` | Cracked, bleeding keys | R3.4 |
 | `src/ui/coronerDecay.ts`, `src/ui/Coroner.tsx` | The Coroner's decay | R3.5 |
-| `src/ui/midScareTrigger.ts` | Wrong-key count, trigger, kind, spider paths | R4.1, R4.2, R4.5 |
-| `src/ui/useMidScare.ts` | The mid-lesson scare's life: pause, shriek, dismissal, focus | R4.3, R4.6, R4.7 |
-| `src/ui/MidScare.tsx`, `src/ui/midScare.css` | The hand and the spiders | R4.5, R4.6 |
+| `src/ui/midScareTrigger.ts` | Pop-up chance, trigger and pick; peek-in schedule; spider paths | R4.1, R4.2, R4.5, R4.8, R4.9 |
+| `src/ui/useMidScare.ts` | Pop-ups' life (pause, slam and shriek, dismissal, focus) and peek-ins' life (breath, removal) | R4.3, R4.6 to R4.9 |
+| `src/ui/MidScare.tsx`, `src/ui/midScare.css` | The six pop-ups | R4.5, R4.6 |
+| `src/ui/PeekIn.tsx`, `src/ui/peek.css` | Peek-ins in the side margins | R4.8, R4.9 |
 | `src/ui/scareState.ts`, `src/ui/NightmareScare.tsx`, `src/ui/nightmare.ts` | End-of-case scare and failed cases | R5 |
 | `src/ui/Blood.tsx`, `src/ui/BloodFilter.tsx` | Stylized blood | R6.1 |
 
