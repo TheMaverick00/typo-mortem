@@ -23,6 +23,31 @@ describe('Lesson (render)', () => {
     expect(html).toContain('Prescription (next drill): F, J, Semicolon');
   });
 
+  it('explains the space glyph under a passage with spaces, and only then', () => {
+    const spaced = render(Lesson, {
+      spec: { kind: 'lesson', stageId: 1, target: 'asdf jkl;', targetKeys: [] },
+      onFinish: noop,
+      onLeave: noop,
+    });
+    expect(spaced).toContain('<p class="space-hint">· marks a space. Press the space bar for it.</p>');
+    const solid = render(Lesson, {
+      spec: { kind: 'lesson', stageId: 1, target: 'asdf', targetKeys: [] },
+      onFinish: noop,
+      onLeave: noop,
+    });
+    expect(solid).not.toContain('space-hint');
+  });
+
+  it('keeps an empty Coroner status region and shows no fog while the window has focus', () => {
+    const html = render(Lesson, {
+      spec: { kind: 'lesson', stageId: 1, target: 'asdf', targetKeys: [] },
+      onFinish: noop,
+      onLeave: noop,
+    });
+    expect(html).toContain('<p class="coroner-waits" role="status"></p>');
+    expect(html).not.toContain('class="fog');
+  });
+
   it('has a Leave case button and no results panel', () => {
     const html = render(Lesson, {
       spec: { kind: 'lesson', stageId: 2, target: 'gh', targetKeys: [] },

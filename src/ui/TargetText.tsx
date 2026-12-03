@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import type { Session } from '../engine';
+import { SPACE_HINT_TEXT } from './caseText';
 import { charStates, type CharView } from './charStates';
 
 /** The passage, one span per character, styled by state: done, current, missed or pending. */
@@ -16,6 +17,7 @@ export function TargetText({ session }: { session: Session }) {
           </Fragment>
         ))}
       </p>
+      {session.target.includes(' ') && <p className="space-hint">{SPACE_HINT_TEXT}</p>}
     </div>
   );
 }

@@ -12,6 +12,12 @@ export function caseHeading(spec: CaseSpec): string {
   return stage === undefined ? 'Lesson' : `Stage ${stage.id}: ${stage.name}`;
 }
 
+/** Shown while the window is blurred mid-lesson, after "The Coroner (coach) waits...". */
+export const WAITING_TEXT = 'The clock (timer) is paused. Come back to this window to carry on.';
+
+/** Shown under a passage that has spaces, because spaces are drawn as "·". */
+export const SPACE_HINT_TEXT = '\u00B7 marks a space. Press the space bar for it.';
+
 /** The intro line: the keys the text uses, and how wrong keys count. */
 export function caseIntro(spec: CaseSpec): string {
   const stage = getStage(spec.stageId);

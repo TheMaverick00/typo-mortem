@@ -2,8 +2,11 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { getResult, type Result } from '../engine';
 import type { CaseSpec } from './appReducer';
 import { caseHeading, caseIntro } from './caseText';
+import { CoronerWaits } from './CoronerWaits';
+import { Fog } from './Fog';
 import { isTouchOnly } from './isTouchOnly';
 import { INITIAL_LESSON, lessonReducer, type LessonState } from './lessonReducer';
+import { isWaiting } from './lessonStatus';
 import { LiveStats } from './LiveStats';
 import { TargetText } from './TargetText';
 import { useFocusHeading } from './useFocusHeading';
@@ -37,6 +40,7 @@ export function Lesson({ spec, onFinish, onLeave }: Props) {
   const headingRef = useFocusHeading();
   const finished = useRef(false);
   const active = state.phase === 'active';
+  const waiting = isWaiting(state);
   const session = state.phase === 'idle' ? null : state.session;
   useLessonInput(active, dispatch);
   const snapshot = useLiveSnapshot(session, active);
@@ -62,7 +66,9 @@ export function Lesson({ spec, onFinish, onLeave }: Props) {
         </p>
       )}
       <p className="intro">{caseIntro(spec)}</p>
+      {waiting && <Fog variant="paused" />}
       {session !== null && <TargetText session={session} />}
+      <CoronerWaits waiting={waiting} />
       <LiveStats snapshot={snapshot} />
       <VirtualKeyboard nextChar={nextChar} />
       <div className="actions">

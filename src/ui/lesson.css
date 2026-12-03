@@ -82,6 +82,48 @@
   color: var(--muted);
 }
 
+/* Explains the "·" glyph. --muted on the page background. */
+.space-hint {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* "The Coroner waits..." while the window is blurred. The live region stays in the page when
+   empty, but out of the flow, so it leaves no gap. --text and --accent on --surface. */
+.coroner-waits {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.coroner-waits:empty {
+  position: absolute;
+  padding: 0;
+  border: 0;
+}
+
+.coroner-waits.is-waiting {
+  animation: waits-in 1.2s ease-out both;
+}
+
+.coroner-voice {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@keyframes waits-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Stats */
 .stats {
   display: flex;

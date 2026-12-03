@@ -91,6 +91,11 @@ describe('text contrast with the atmosphere layered in', () => {
     expect(contrastRatio(color('ink'), paper)).toBeGreaterThanOrEqual(MIN);
   });
 
+  // Surfaces are opaque, so the atmosphere never shows through them.
+  it.each(['text', 'muted', 'accent', 'error'])('--%s on --surface is at least 4.5:1', (name) => {
+    expect(contrastRatio(color(name), color('surface'))).toBeGreaterThanOrEqual(MIN);
+  });
+
   it('the primary button, --bg on --accent, is at least 4.5:1', () => {
     expect(contrastRatio(color('bg'), color('accent'))).toBeGreaterThanOrEqual(MIN);
   });
