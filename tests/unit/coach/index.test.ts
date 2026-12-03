@@ -5,7 +5,20 @@ import type { DrillRequest, DrillResult, KeyHistory, KeyRecord, WeaknessScores }
 describe('coach public API', () => {
   it('exports exactly the public names', () => {
     expect(Object.keys(coach).sort()).toEqual(
-      ['WORDS', 'buildAutopsy', 'generateDrill', 'meanLatency', 'mergeResult', 'pickTargets', 'weaknessScores'].sort(),
+      [
+        'AUTOPSY_SITUATIONS',
+        'HOME_SITUATIONS',
+        'LINES',
+        'WORDS',
+        'buildAutopsy',
+        'generateDrill',
+        'meanLatency',
+        'mergeResult',
+        'moodFor',
+        'pickLine',
+        'pickTargets',
+        'weaknessScores',
+      ].sort(),
     );
   });
 
