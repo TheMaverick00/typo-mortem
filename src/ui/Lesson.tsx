@@ -66,7 +66,7 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave, scareClock }
   const seed = useMemo(() => textSeed(spec.target), [spec.target]);
   const mainRef = useRef<HTMLElement>(null);
   const passage = useCallback(() => mainRef.current?.querySelector('.target-text') ?? null, []);
-  // Nightmare mode: 3 wrong keys in a row bring the mid-lesson scare. The clock is paused and
+  // Nightmare mode: every 3 wrong keys (not necessarily in a row) bring the mid-lesson scare. The clock is paused and
   // no keys reach the engine while it shows.
   const { scare, dismiss } = useMidScare({ mode, session, seed, dispatch, engine, clock: scareClock, returnFocus: headingRef, passage });
   useLessonInput(active && scare === null, dispatch);

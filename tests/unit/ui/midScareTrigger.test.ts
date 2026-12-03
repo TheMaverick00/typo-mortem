@@ -8,7 +8,7 @@ import {
   MID_SCARE_MAX,
   MID_SCARE_SHOW_MS,
   MID_SCARE_START,
-  MID_SCARE_STREAK,
+  MID_SCARE_MISSES,
   midScareCooldownOver,
   midScareKind,
   midScareStep,
@@ -63,15 +63,16 @@ describe('keystrokeOutcome', () => {
 });
 
 describe('midScareStep', () => {
-  it('triggers on the 3rd wrong key in a row, then resets the streak', () => {
-    expect(MID_SCARE_STREAK).toBe(3);
+  it('triggers on the 3rd wrong key, then resets the count', () => {
+    expect(MID_SCARE_MISSES).toBe(3);
     const { state, triggers } = run(['wrong', 'wrong', 'wrong']);
     expect(triggers).toEqual([2]);
-    expect(state).toEqual({ streak: 0, count: 1 });
+    expect(state).toEqual({ misses: 0, count: 1 });
   });
 
-  it('resets the streak on a correct key, and ignores ignored keys', () => {
-    expect(run(['wrong', 'wrong', 'correct', 'wrong', 'wrong']).triggers).toEqual([]);
+  it('counts wrong keys in total: correct and ignored keys in between never reset it', () => {
+    expect(run(['wrong', 'correct', 'wrong', 'correct', 'correct', 'wrong']).triggers).toEqual([5]);
+    expect(run(['wrong', 'wrong', 'correct', 'correct']).triggers).toEqual([]);
     expect(run(['wrong', 'ignored', 'wrong', 'ignored', 'wrong']).triggers).toEqual([4]);
   });
 

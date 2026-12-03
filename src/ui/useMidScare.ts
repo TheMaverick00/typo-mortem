@@ -53,7 +53,7 @@ export function useMidScare(options: Options): { readonly scare: ShowingMidScare
   const [scare, setScare] = useState<ShowingMidScare | null>(null);
   const showing = useRef(false);
   const previous = useRef<Session | null>(session);
-  const streak = useRef<MidScareState>(MID_SCARE_START);
+  const misses = useRef<MidScareState>(MID_SCARE_START);
   const shriek = useRef<ShriekHandle | null>(null);
 
   // Load and decode the art up front, so the hand is there for its 170 ms burst.
@@ -71,13 +71,13 @@ export function useMidScare(options: Options): { readonly scare: ShowingMidScare
     previous.current = session;
     if (before === null || session === null || showing.current || session.status !== 'active') return;
     const now = performance.now();
-    const step = midScareStep(streak.current, {
+    const step = midScareStep(misses.current, {
       mode,
       outcome: keystrokeOutcome(before, session),
       now,
       lastScareAt: clock?.lastScareAt() ?? null,
     });
-    streak.current = step.state;
+    misses.current = step.state;
     if (!step.trigger) return;
     clock?.markScare(now);
     showing.current = true;

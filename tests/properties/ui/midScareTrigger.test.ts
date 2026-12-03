@@ -14,7 +14,7 @@ import {
 
 const outcome = fc.constantFrom<Keystroke>('correct', 'wrong', 'ignored');
 const outcomes = fc.array(outcome, { maxLength: 80 });
-const state = fc.record({ streak: fc.nat(10), count: fc.nat(3) });
+const state = fc.record({ misses: fc.nat(10), count: fc.nat(3) });
 const time = fc.double({ min: 0, max: 1e7, noNaN: true });
 
 describe('mid-lesson scare trigger (property)', () => {
@@ -34,13 +34,28 @@ describe('mid-lesson scare trigger (property)', () => {
     );
   });
 
-  it('a correct key always resets the streak and never triggers', () => {
+  it('a correct key never resets the count and never triggers', () => {
     fc.assert(
       fc.property(state, fc.constantFrom('haunted' as const, 'nightmare' as const), time, fc.option(time), (s, mode, now, last) => {
         const step = midScareStep(s, { mode, outcome: 'correct', now, lastScareAt: last });
-        expect(step.state.streak).toBe(0);
+        expect(step.state.misses).toBe(s.misses);
         expect(step.trigger).toBe(false);
         expect(step.state.count).toBe(s.count);
+      }),
+    );
+  });
+
+  it('scares on exactly the 3rd and 6th wrong key, wherever the correct keys fall', () => {
+    fc.assert(
+      fc.property(outcomes, (os) => {
+        let s: MidScareState = MID_SCARE_START;
+        let wrong = 0;
+        os.forEach((o, i) => {
+          if (o === 'wrong') wrong++;
+          const step = midScareStep(s, { mode: 'nightmare', outcome: o, now: i * 60_000, lastScareAt: null });
+          s = step.state;
+          expect(step.trigger).toBe(o === 'wrong' && (wrong === 3 || wrong === 6));
+        });
       }),
     );
   });

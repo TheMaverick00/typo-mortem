@@ -3,13 +3,14 @@ import type { Mode } from '../curriculum';
 import type { Session } from '../engine';
 
 /**
- * The mid-lesson scare (Nightmare mode): 3 wrong keystrokes in a row trigger it, at most twice
+ * The mid-lesson scare (Nightmare mode): 3 wrong keystrokes trigger it (in total, not in a row:
+ * correct keys in between do not reset the count), at most twice
  * per lesson, and never within 15 seconds of the last scare of either kind. Pure logic only;
  * Lesson.tsx and MidScare.tsx do the rest.
  */
 
-/** Wrong keystrokes in a row that trigger a scare. */
-export const MID_SCARE_STREAK = 3;
+/** Wrong keystrokes since the lesson began or the last scare, in any order, that trigger a scare. */
+export const MID_SCARE_MISSES = 3;
 /** Scares per lesson, at most. */
 export const MID_SCARE_MAX = 2;
 /** No mid-lesson scare within this long of the last scare of either kind. */
@@ -30,13 +31,13 @@ export function keystrokeOutcome(before: Session, after: Session): Keystroke {
 }
 
 export type MidScareState = {
-  /** Wrong keystrokes in a row. */
-  readonly streak: number;
+  /** Wrong keystrokes since the lesson began or the last scare. Correct keys never reset it. */
+  readonly misses: number;
   /** Scares so far this lesson. */
   readonly count: number;
 };
 
-export const MID_SCARE_START: MidScareState = { streak: 0, count: 0 };
+export const MID_SCARE_START: MidScareState = { misses: 0, count: 0 };
 
 export type MidScareInput = {
   readonly mode: Mode;
@@ -54,20 +55,20 @@ export function midScareCooldownOver(lastScareAt: number | null, now: number): b
 }
 
 /**
- * One keystroke's step. A correct key resets the streak; a wrong one adds to it. The scare
- * triggers on a streak of MID_SCARE_STREAK or more in Nightmare mode, outside the cooldown and
- * under MID_SCARE_MAX, and then the streak resets. Ignored keystrokes change nothing.
+ * One keystroke's step. A wrong key adds to the misses; correct and ignored keys change nothing.
+ * The scare triggers at MID_SCARE_MISSES or more in Nightmare mode, outside the cooldown and under
+ * MID_SCARE_MAX, and then the misses reset. Inside the cooldown the misses keep counting, so the
+ * next wrong key after it triggers the scare.
  */
 export function midScareStep(state: MidScareState, input: MidScareInput): { readonly state: MidScareState; readonly trigger: boolean } {
-  if (input.outcome === 'ignored') return { state, trigger: false };
-  if (input.outcome === 'correct') return { state: { ...state, streak: 0 }, trigger: false };
-  const streak = state.streak + 1;
+  if (input.outcome !== 'wrong') return { state, trigger: false };
+  const misses = state.misses + 1;
   const trigger =
     input.mode === 'nightmare' &&
-    streak >= MID_SCARE_STREAK &&
+    misses >= MID_SCARE_MISSES &&
     state.count < MID_SCARE_MAX &&
     midScareCooldownOver(input.lastScareAt, input.now);
-  return trigger ? { state: { streak: 0, count: state.count + 1 }, trigger } : { state: { ...state, streak }, trigger };
+  return trigger ? { state: { misses: 0, count: state.count + 1 }, trigger } : { state: { ...state, misses }, trigger };
 }
 
 export type MidScareKind = 'hand' | 'spiders';
