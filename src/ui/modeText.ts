@@ -6,6 +6,6 @@ export const MODE_OPTIONS: readonly { readonly mode: Mode; readonly name: string
   {
     mode: 'nightmare',
     name: 'Nightmare',
-    description: 'Adds a short opt-in scare on the autopsy report (summary). Never during a lesson.',
+    description: "Adds blood and a short scare when a case (session) isn't perfect. Never during a lesson.",
   },
 ];

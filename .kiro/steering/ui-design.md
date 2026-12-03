@@ -18,12 +18,15 @@ Use CSS variables only:
 | `--ink` | `#1B1530` |
 | `--cold-light` | `#CFE8F0` |
 | `--shadow` | `#05030A` |
+| `--blood` | `#6B0F1A` |
 
 `--paper` and `--ink` are for the Coroner's report surface only: `--ink` text on a `--paper` background.
 
 `--cold-light` is for light only (the overhead cone and the open drawer), always at low opacity, never as a text colour.
 
 `--shadow` is for the vignette edges only.
+
+`--blood` is for Nightmare mode blood decoration only (see scare-safety.md), never as a text or status colour.
 
 Heatmap is a one-hue scale with a number label on every key. Never rely on red versus green alone.
 
@@ -39,6 +42,8 @@ Every spooky element must explain or support a function:
 | Toe tags | Stage cards |
 | Glowing keys | Weakness heatmap |
 | The Coroner | Coach |
+| Blood (Nightmare mode) | Marks a failed case (session) |
+| The scare (Nightmare mode) | Announces a failed case (session) |
 
 ### Motion
 - Motion is slow: 1 second or longer.

@@ -100,7 +100,7 @@ describe('FirstRun (render)', () => {
     expect(html).toMatch(/aria-describedby="mode-nightmare-description"[^>]*>Nightmare<\/button>/);
     const t = text(html);
     expect(t).toContain('The spooky look, no scares.');
-    expect(t).toContain('Adds a short opt-in scare on the autopsy report (summary). Never during a lesson.');
+    expect(t).toContain("Adds blood and a short scare when a case (session) isn't perfect. Never during a lesson.");
     expect(t).toContain('You can change this later in Settings.');
   });
 });
