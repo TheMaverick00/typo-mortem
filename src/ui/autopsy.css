@@ -180,9 +180,12 @@
   height: 4rem;
 }
 
+/* A smaller smear, centred on the bottom edge: its visible blood (16 to 84% of its height)
+   reaches about 0.85rem below the report, well clear of the Heatmap heading under it. The
+   16rem version reached 1.34rem, within 0.16rem of that heading. */
 .report-smear {
-  bottom: -2rem;
+  bottom: -1.25rem;
   left: 3.5rem;
-  width: min(16rem, 60%);
+  width: min(10rem, 45%);
   aspect-ratio: 4;
 }
