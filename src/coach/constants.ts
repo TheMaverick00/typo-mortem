@@ -36,3 +36,14 @@ export const COVERAGE_WORD_MAX = 8;
 
 /** Share of real words among fill tokens in pseudo-word mode, when any real word fits. */
 export const REAL_WORD_SHARE = 0.3;
+/** Width of one error-timeline slice for the time of death (worst 5 seconds). Equals the engine's bucket width. */
+export const SLICE_MS = 5000;
+/** Prognosis (trend) uses at most this many of the latest lesson results... */
+export const PROGNOSIS_WINDOW = 5;
+/** ...and needs at least this many. */
+export const PROGNOSIS_MIN_RESULTS = 3;
+/** Fitted change across the window that counts as movement: WPM, and accuracy points. */
+export const PROGNOSIS_WPM_STEP = 1;
+export const PROGNOSIS_ACCURACY_STEP = 2;
+/** Prescription (next drill) length. At least 27 × TARGET_COUNT, so every target appears 3 times. */
+export const PRESCRIPTION_LENGTH = 120;

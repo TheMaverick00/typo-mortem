@@ -2,13 +2,13 @@
 
 Each task is one reviewable diff and one small commit. Unit tests go in `tests/unit/coach/` and `tests/unit/ui/`, and property tests in `tests/properties/coach/`. Component render tests are `.test.ts` files that use `renderToStaticMarkup` and `createElement`. Tasks marked `*` are optional. Every task ends with `npm run typecheck` and `npm test -- --run` passing. Edit files only with the file tools, never with PowerShell, to keep the encoding intact.
 
-- [ ] 1. Autopsy calculations in the coach
-- [ ] 1.1 Add the autopsy constants to `src/coach/constants.ts`
+- [x] 1. Autopsy calculations in the coach
+- [x] 1.1 Add the autopsy constants to `src/coach/constants.ts`
   - `SLICE_MS`, `PROGNOSIS_WINDOW`, `PROGNOSIS_MIN_RESULTS`, `PROGNOSIS_WPM_STEP`, `PROGNOSIS_ACCURACY_STEP` and `PRESCRIPTION_LENGTH`, with unit tests of the values.
   - Test that `SLICE_MS` matches the engine: `errorTimeline` from `src/engine/errorTimeline.ts` gives 2 slices for 9999 ms and 3 for 10000 ms.
   - Test that `PRESCRIPTION_LENGTH` is at least 27 × `TARGET_COUNT`.
   - _Requirements: R9.6. Design: Constants, decision 4_
-- [ ] 1.2 Implement `timeOfDeath` and `causeOfDeath` in `src/coach/autopsy.ts` with unit tests
+- [x] 1.2 Implement `timeOfDeath` and `causeOfDeath` in `src/coach/autopsy.ts` with unit tests
   - `timeOfDeath` unit tests:
     - `[0, 3, 1]` gives index 1, 5000 to 10000 ms, 3 errors.
     - A tie gives the earliest slice.
@@ -23,7 +23,7 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
     - Empty key stats give `null`.
     - A frozen input is not mutated.
   - _Requirements: R5.2, R5.3. Design: decisions 1 and 2_
-- [ ] 1.3 Implement `prognosis` with unit tests
+- [x] 1.3 Implement `prognosis` with unit tests
   - 0, 1 and 2 results give `'not-enough-data'` with `have` and `need`.
   - Only the last 5 results are used.
   - Rising WPM gives `'improving'`, and falling accuracy gives `'slipping'`.
@@ -32,24 +32,24 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - Results with non-finite values are skipped.
   - Drill results are dropped: 2 lessons and 3 drills give `'not-enough-data'`, and drills between lessons do not change the trend.
   - _Requirements: R5.6. Design: decision 3_
-- [ ] 1.4 Implement `weakestKeys`, `prescribe` and `buildAutopsy` with unit tests
+- [x] 1.4 Implement `weakestKeys`, `prescribe` and `buildAutopsy` with unit tests
   - `prescribe` passes the `pickTargets` result and `PRESCRIPTION_LENGTH` to `generateDrill`: compare with a direct call. It returns the seed and the targets.
   - Coach errors pass through unchanged.
   - The same seed gives the same text.
   - `weakestKeys` returns at most 3 scored keys, never space and never an unattempted key.
   - `buildAutopsy` copies the vital signs and fills every field from the functions above.
   - _Requirements: R5.4, R5.5, R6.3. Design: decisions 4 to 6_
-- [ ] 1.5 Property tests P1, P2 and P3
+- [x] 1.5 Property tests P1, P2 and P3
   - `tests/properties/coach/p09-time-of-death-index.test.ts`
   - `tests/properties/coach/p10-cause-of-death-in-target.test.ts`
   - `tests/properties/coach/p11-prescription-targets-allowed.test.ts`
   - Break each function on purpose once to confirm its property fails, then restore it.
   - _Requirements: R10.1 to R10.3. Properties: P1, P2, P3 (required)_
-- [ ]* 1.6 Property tests P4 and P5
+- [x]* 1.6 Property tests P4 and P5
   - `tests/properties/coach/p12-autopsy-deterministic.test.ts`
   - `tests/properties/coach/p13-prognosis-minimum.test.ts`
   - _Requirements: R5.5, R5.6, R7.1. Properties: P4, P5 (optional)_
-- [ ] 1.7 Export `buildAutopsy` and the autopsy types from `src/coach/index.ts`
+- [x] 1.7 Export `buildAutopsy` and the autopsy types from `src/coach/index.ts`
   - Update `tests/unit/coach/index.test.ts` to the new exact export list.
   - _Requirements: R9.5_
 

@@ -3,7 +3,19 @@ export { mergeResult, meanLatency } from './keyHistory';
 export { weaknessScores } from './weakness';
 export { pickTargets } from './targets';
 export { generateDrill } from './drill';
+export { buildAutopsy } from './autopsy';
 export { WORDS } from './words';
 export type { KeyRecord, KeyHistory } from './keyHistory';
 export type { WeaknessScores } from './weakness';
 export type { DrillRequest, DrillResult } from './drill';
+export type {
+  AutopsyInput,
+  AutopsyReport,
+  CauseOfDeath,
+  Prescription,
+  Prognosis,
+  TimeOfDeath,
+  Trend,
+  TrendPoint,
+  Vitals,
+} from './autopsy';
