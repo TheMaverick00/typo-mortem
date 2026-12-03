@@ -147,8 +147,9 @@
   height: var(--size);
   filter: drop-shadow(0 0 2px color-mix(in srgb, var(--muted) 80%, transparent));
   user-select: none;
-  /* Resting style: still, at its first stop out of the drawer. */
-  transform: translate(var(--x1), var(--y1)) rotate(var(--a1));
+  /* Resting style: still, at its last stop, where the skitter ends (so reduced motion shows the
+     final state). */
+  transform: translate(var(--x3), var(--y3)) rotate(var(--a3));
   animation: mid-scare-skitter 1300ms cubic-bezier(0.5, 0, 0.5, 1) var(--delay) both;
 }
 
