@@ -44,7 +44,7 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - Group 14 fixed them: events with non-finite timestamps are ignored, every timestamp is rounded to whole milliseconds, and targets are capped at 1000 characters. Kiro mutation-checked each fix, and design.md was brought back in line with the code.
 - Limits I accepted and will document: US/UK QWERTY only, AltGr and Option characters ignored, Android virtual keyboards not supported, idle time while the window is focused still counts, and the purity scan has blind spots.
 - I wrote one test myself, for the walkthrough example "hi", to check my own understanding.
-- State: (fill in) tests passing. Credits: about 205 in total. Group 14 alone cost about 43, because the chat had grown long. 
+- Credits: about 205 in total. Group 14 alone cost about 43, because the chat had grown long. 
 
 ## Decision: Costume Contest
 
@@ -73,3 +73,22 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - Two more lean specs. Progress uses a storage adapter so loading and saving stay testable; corrupt or blocked storage falls back to defaults instead of crashing. Only lessons unlock stages; drills count for the coach but not for unlocks.
 - The app flow runs on a pure reducer: App.tsx reads the clock and draws seeds, then passes them in as data, so the whole flow is unit-tested without a browser.
 - From testing it myself: the autopsy named Semicolon as the cause of death with 0 misses. The weakness score includes slowness, so I had Kiro make the line say so ("No misses, but slow: 422 ms against a typical 250 ms").
+
+## Phase E: making it haunting (Costume Contest)
+
+- First design pass: vignette, grain, fog, toe-tag stage cards, a paper "coroner's report" for the autopsy, and "The Coroner waits..." while the window loses focus (it explains why the clock paused). I looked at the screenshots honestly: it still read as a plain dark app.
+- Second pass, after that critique: a Home scene with a wall of steel morgue drawers, each stage's toe tag hanging from a drawer handle and the current drawer open with cold light spilling out; an overhead light cone and stronger vignette; engraved-plate buttons; the Coroner as an original SVG ghost with 60 lines; and IM Fell English (OFL) for headings, downloaded by Kiro from the official google/fonts repository with its license.
+- Kiro's contrast test reads the real colour tokens and checks text over every atmosphere layer at full strength. It forced a trade-off: the accent colour was lightened so the lighting could be stronger.
+- Images: 9 images I generated with Google Gemini, converted to WebP (4.5 MB down to 1.2 MB) and credited in CREDITS.md.
+
+## Nightmare mode
+
+- Two modes chosen on first run: Haunted (atmosphere, calm enough to practise) and Nightmare (scary). I updated the steering first: stylized blood is allowed in Nightmare only, with no wounds, bodies or body parts, and never behind text.
+- My product decision: in Nightmare mode, any case under 100% accuracy counts as failed and triggers the scare (the ghost face with a shriek), with a 30-second cooldown so scares never fire back to back.
+- Shriek: (fill in: a Pixabay recording or synthesized with Web Audio). The volume is capped at 0.25 with a 20 ms attack, so it startles without hurting ears.
+- Dread before the scare: the vignette closes in with each error, a random silent pause comes before the face appears, and the Coroner gets a sinister line set. A synthesized ambient drone plays in both modes and a heartbeat in Nightmare, both with no audio files.
+- User test: I let someone who hadn't seen the app try it without warning. It wasn't scary. The likely cause: sound was off by default, so the scares were mostly silent. Next: Nightmare turns sound on with a warning, plus scares during typing (eyes in the dark, rotting typed text, a cracked keyboard).
+
+## Kiro hooks
+
+- related-tests-on-save: saving a file in the engine, coach, curriculum or storage folders runs only the tests that depend on it (for metrics.ts, 32 of 125 test files in about 4 seconds) and reports failures in chat. It stays quiet when everything passes.
