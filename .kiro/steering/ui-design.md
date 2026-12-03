@@ -31,7 +31,7 @@ Use CSS variables only:
 Heatmap is a one-hue scale with a number label on every key. Never rely on red versus green alone.
 
 ## Direction
-A haunted morgue: polished and eerie. Haunted mode is never gory. Nightmare mode may be genuinely scary, with stylized blood and decay, but never realistic gore, wounds, bodies or body parts.
+A haunted morgue: polished and eerie. Haunted mode is never gory. Nightmare mode may be genuinely scary, with stylized blood, decay and horror figures (see scare-safety.md), but never wounds, body parts or realistic gore.
 
 Atmosphere comes from texture, typography, glow and slow motion.
 
@@ -49,11 +49,12 @@ Every spooky element must explain or support a function:
 | The Coroner's decay (Nightmare mode) | Live accuracy dropping |
 | Whispers, creaks and the heartbeat (Nightmare mode) | A new error, and live accuracy |
 | The end-of-case scare (Nightmare mode) | Announces a failed case (session) |
-| The mid-lesson scare (Nightmare mode) | Three wrong keys: slow down |
+| Mid-lesson pop-ups (Nightmare mode) | More likely after recent errors: slow down |
+| Peek-ins (Nightmare mode) | Atmosphere while typing; more likely after an error |
 
 ### Motion
 - Motion is slow: 1 second or longer. Slow creeping effects may last as long as they like.
-- One exception: in Nightmare mode the scares may move fast (the scare face's lunge, the hand's slam, the spiders' skitter) with a short screen shake, as long as nothing flashes.
+- One exception: in Nightmare mode the scares may move fast (the scare face's lunge, the pop-ups' burst and slam, the spiders' skitter) with a short screen shake, as long as nothing flashes.
 - Nothing flashes or strobes: no more than 3 flashes in any second, and no rapid light/dark alternation.
 - Under `prefers-reduced-motion` all motion stops, but every effect still appears at its final state.
 

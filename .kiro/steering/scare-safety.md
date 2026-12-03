@@ -10,8 +10,8 @@ Everything under "Nightmare design" describes how the app works today and may be
   - The hard limiter is what guarantees the cap, so a sound may be boosted before the compressor.
 - Nightmare is opt-in only, and the first-run screen warns: "Best with headphones. Contains sudden loud sounds, blood and spiders."
 - While typing is live during a lesson, the passage, the current character and the next-key highlight stay fully readable.
-  - A mid-lesson scare may cover them, because it pauses the clock and blocks keys for as long as it shows (see below).
-  - Outside a mid-lesson scare they are never covered.
+  - A mid-lesson pop-up may cover them, because it pauses the clock and blocks keys for as long as it shows (see below).
+  - Outside a pop-up they are never covered. Peek-ins never cover them.
 - All text keeps 4.5:1 contrast against whatever is behind it, blood included.
 - Under `prefers-reduced-motion` everything still appears, but without motion: each effect shows at its final state.
   - Sound is not motion, so sounds still play under reduced motion, except the end-of-case scare's shriek (see below).
@@ -23,15 +23,19 @@ Everything under "Nightmare design" describes how the app works today and may be
 
 ### Timing
 - No animation length cap. Slow creeping effects may last as long as they like.
-- The scares may move fast, as long as nothing flashes: the scare face's lunge (about 150 ms), the hand's burst and slam (about 170 ms) with a short screen shake, and the spiders' skitter.
+- The scares may move fast, as long as nothing flashes: the scare face's lunge (about 150 ms), the hand's burst and slam (about 170 ms) with a short screen shake, the other pop-ups' burst (about 150 ms), and the spiders' skitter.
 
 ### Where
-- Effects may happen during a lesson: creeping darkness, the dimming light, eyes in the dark, rotting typed text, cracked and bleeding keys, whispers, creaks, the heartbeat and the Coroner's decay.
-- The end-of-case scare happens on the Autopsy screen. A shorter mid-lesson scare may also happen during a lesson (see below).
+- Effects may happen during a lesson: creeping darkness, the dimming light, eyes in the dark, rotting typed text, cracked and bleeding keys, whispers, creaks, the heartbeat, the Coroner's decay and peek-ins.
+- The end-of-case scare happens on the Autopsy screen. Shorter mid-lesson pop-ups may also happen during a lesson (see below).
 
 ### Blood
 - Stylized blood (drips, splatters, smears) may appear anywhere except behind or over text: the keyboard, the screen edges, the Coroner, the drawers, headings' surroundings, the autopsy report (summary) and toe tags (stage cards).
-- Stylized only: no wounds, bodies, body parts or realistic gore.
+- Stylized only: no wounds, body parts or realistic gore.
+
+### Horror figures
+- Nightmare scares may show horror figures: a pale hand, spiders, a corpse sitting up under a sheet, a decayed face, a cracked doll, a crawling figure, a face screaming behind glass.
+- No wounds, injuries, dismemberment or realistic gore. Decay and pallor are allowed; open flesh and blood on the figures are not.
 - Decoration only, hidden from screen readers, and it never carries text or meaning.
 
 ### Failed case (session)
@@ -46,14 +50,21 @@ Everything under "Nightmare design" describes how the app works today and may be
 - Dismiss with Esc, Enter or click. Auto-dismiss 2.5 seconds after the scare appears. Focus returns to the Autopsy heading. The text is announced via `aria-live="polite"`.
 - Under reduced motion the end-of-case scare is a static card with no shriek.
 
-### Mid-lesson scare
-- Trigger: 3 wrong keystrokes, not necessarily in a row. Correct keys in between do not reset the count; a scare does.
-- At most 2 per lesson, and none within 15 seconds of the last scare of either kind. The end-of-case scare keeps its own 30-second cooldown, timed from the last scare of either kind.
+### Mid-lesson pop-ups (full scares during a lesson)
+- Trigger: random but seeded. Every 2 seconds of active typing there is a small chance, raised by each wrong key in the last 10 seconds of active typing, so sloppy typing makes pop-ups more likely but never predictable. More recent errors never lower the chance.
+- Never in the first 5 seconds of active typing, never within 20 seconds of the last scare of any kind, and at most 3 per lesson. The end-of-case scare keeps its own 30-second cooldown, timed from the last scare of any kind.
 - Fairness: it sends the engine a blur when it starts and a focus when it ends, so its time is left out of the clock. No keys reach the engine while it shows, and "The Coroner waits..." and the pause fog stay hidden.
-- One of two: the first is picked from the lesson's seed and the second is always the other one, so a lesson with two scares shows both: a pale hand bursts out of a morgue drawer, slams against the screen and shakes; or spiders pour out of a drawer and skitter across the edges and the keyboard, never over the passage.
-- Fast motion is allowed; nothing flashes. The shriek plays with it.
+- Each one is picked from the pool (the hand, the spiders, the corpse, the glass, the crawler and the mannequin), from the lesson's seed, never the same one twice in a row. The spiders never run over the passage.
+- Fast motion is allowed; nothing flashes. The slam and the shriek play with it.
 - It dismisses after about 1.5 seconds, or on Esc, Enter or a click, then focus returns to the lesson so typing carries on.
-- Under reduced motion it is a still image, with the shriek.
+- Under reduced motion it is a still image, with the sounds.
+
+### Peek-ins (during a lesson)
+- A peek-in image slides into a side margin, stays about 1 second and retreats, with a breath. It is atmosphere, not a scare: it does not pause the clock, block keys or count towards any cooldown.
+- When: at seeded times every 15 to 35 seconds of active typing, and sometimes on a single new error. At least 8 seconds apart.
+- Only in the side margins outside the content column, so it never covers the passage, the current character, the next-key highlight or any other text. Where the margins are too narrow (phones), there are none.
+- Never during a pop-up, and not in the 3 seconds after one. A pop-up sends a showing peek-in away at once.
+- Under reduced motion it appears still, then goes.
 
 ### During a lesson
 - Creeping darkness: each error darkens the side edges, in the side margins only. The overhead light dims and narrows with it.
@@ -65,5 +76,5 @@ Everything under "Nightmare design" describes how the app works today and may be
 
 ### Sound
 - On by default, in both modes, and it can be turned off in Settings. It only starts after a user gesture: the first-run click counts. Choosing Nightmare always turns it on.
-- Ambient drone (both modes), heartbeat (Nightmare lessons, faster as accuracy falls), a whisper or a creak on each new error (alternating), and the shriek (both scares, boosted before the compressor).
+- Ambient drone (both modes), heartbeat (Nightmare lessons, faster as accuracy falls), a whisper or a creak on each new error (alternating), a breath with each peek-in, and the slam and the shriek (the scares, boosted before the compressor).
 - Each sound has a fade-in. Everything stops when the window loses focus and carries on when it returns.
