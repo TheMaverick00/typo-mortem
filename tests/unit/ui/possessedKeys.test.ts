@@ -76,6 +76,14 @@ describe('possessed keys CSS', () => {
     expect(css.indexOf('.vk-key.is-possessed {')).toBeLessThan(css.indexOf('.vk-key.is-next {'));
   });
 
+  it('never transitions the key background, and hides the tint on the next key, so the highlight switches at once', () => {
+    const possessed = /\.vk-key\.is-possessed \{([^}]*)\}/.exec(css)![1]!;
+    expect(possessed).not.toContain('transition');
+    expect(possessed).not.toContain('background');
+    expect(css).toMatch(/\.vk-key\.is-possessed\.is-next::before \{\s*display: none;/);
+    expect(css).not.toMatch(/transition:[^;]*background/);
+  });
+
   it('creeps in over at least a second', () => {
     for (const m of css.matchAll(/animation: vk-(?:crack-in|bleed) ([\d.]+)s/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(1);
   });

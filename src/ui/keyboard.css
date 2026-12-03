@@ -88,11 +88,34 @@
  * the darkened key keep 4.5:1 (contrast.test.ts). They creep in over 1.5 to 4 seconds and then
  * stay still; under reduced motion they appear at once. These rules come before .is-next, so
  * the next-key highlight still wins.
+ *
+ * The blood tint is its own layer (::before) that fades in once, never a transition on the
+ * key's background. A background transition would also run when the key gains or loses
+ * .is-next, leaving the next-key label unreadable for up to 2 seconds. The tint is hidden on
+ * the next key, so the highlight switches instantly.
  */
 .vk-key.is-possessed {
-  background: color-mix(in srgb, var(--blood) var(--key-blood), var(--surface));
   border-color: color-mix(in srgb, var(--blood) 70%, var(--surface));
-  transition: background-color 2s ease-in;
+}
+
+.vk-key.is-possessed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--blood) var(--key-blood), var(--surface));
+  pointer-events: none;
+  animation: vk-tint-in 2s ease-in backwards;
+}
+
+.vk-key.is-possessed.is-next::before {
+  display: none;
+}
+
+@keyframes vk-tint-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .vk-key > .vk-label,
