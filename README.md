@@ -10,8 +10,6 @@ Built with Kiro for the Kiroween 2026 hackathon.
 | --- | --- | --- |
 | ![The Morgue (home): stage toe tags hanging from morgue drawers](docs/screenshots/home.png) | ![A lesson in Nightmare mode](docs/screenshots/lesson.png) | ![The autopsy report (summary) with the weakness heatmap](docs/screenshots/autopsy.png) |
 
-<!-- Screenshot placeholders: add docs/screenshots/home.png, lesson.png and autopsy.png. -->
-
 ## The core loop
 
 1. Pick a stage on the Morgue (home).
