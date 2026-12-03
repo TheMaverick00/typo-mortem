@@ -32,7 +32,7 @@ There is one module per responsibility, as structure.md requires.
 
 | File | Responsibility | Requirements |
 | --- | --- | --- |
-| `src/curriculum/constants.ts` | `LESSON_LENGTH`, `MAX_RESULTS` | R7.5 |
+| `src/curriculum/constants.ts` | `LESSON_LENGTH`, `PASSES_TO_UNLOCK`, `MAX_RESULTS` | R7.5 |
 | `src/curriculum/stages.ts` | `STAGES`, `getStage`, `allowedKeys`, `lastStageId` | R1 |
 | `src/curriculum/results.ts` | `SavedResult`, `toSavedResult` | R2 |
 | `src/curriculum/unlock.ts` | `meetsThresholds`, `nextUnlockedStage` | R3 |
@@ -54,6 +54,7 @@ There is one module per responsibility, as structure.md requires.
 ```ts
 // src/curriculum/constants.ts
 export const LESSON_LENGTH = 120;
+export const PASSES_TO_UNLOCK = 2;   // last two lesson results of a stage (R3.2)
 export const MAX_RESULTS = 200;
 
 // src/storage/constants.ts

@@ -25,11 +25,11 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
   - Stage id, near-threshold value and engine result generators as described in the design. The saved-result generator is added in task 2.1 and the progress generator in task 3.1, next to their types. The corrupt-input generator is added in task 4.4.
   - _Design: Testing strategy_
 
-- [ ] 2. Saved results, unlocking and lessons
-- [ ] 2.1 Implement `src/curriculum/results.ts` with unit tests
+- [x] 2. Saved results, unlocking and lessons
+- [x] 2.1 Implement `src/curriculum/results.ts` with unit tests
   - `SavedResult` and `toSavedResult`. Unit tests: every listed field is copied, `totalKeystrokes` is dropped, meta fields are added, and a frozen input is not mutated.
   - _Requirements: R2_
-- [ ] 2.2 Implement `src/curriculum/unlock.ts` with unit tests
+- [x] 2.2 Implement `src/curriculum/unlock.ts` with unit tests
   - `meetsThresholds` and `nextUnlockedStage`.
   - Unit tests:
     - Exactly 95 and exactly the minimum WPM meet; 94.9 or 0.1 WPM below do not; NaN does not.
@@ -41,11 +41,11 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
     - Stage 1 and stage 2 passes unlock stage 3 in one call.
     - The stage never goes down, never passes the last stage, and a non-finite or out-of-range input is clamped.
   - _Requirements: R3. Design: decisions 1 and 2_
-- [ ] 2.3 Property tests P3 and P4
+- [x] 2.3 Property tests P3 and P4
   - `tests/properties/curriculum/p03-no-unlock-below-threshold.test.ts`
   - `tests/properties/curriculum/p04-drills-never-unlock.test.ts`
   - _Requirements: R3.1 to R3.4. Properties: P3, P4 (required)_
-- [ ] 2.4 Implement `src/curriculum/lesson.ts` with unit tests
+- [x] 2.4 Implement `src/curriculum/lesson.ts` with unit tests
   - `rotateTargets` and `generateLesson`. Unit tests:
     - `rotateTargets` rotates left by `seed mod n`: seed 0 and seed n keep the order, seed 1 on stage 1 gives `s d f j k l ; a`, seed -1 gives `; a s d f j k l`, a fractional seed uses its whole part, and NaN or Infinity gives rotation 0. The input is not mutated.
     - `generateLesson` passes the rotated own keys as targets, the stage's allowed keys and a length of 120 to the coach. Check this by comparing with a direct `generateDrill` call with those inputs.
@@ -54,7 +54,7 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
     - The same seed gives the same text, and different seeds usually give different text.
     - Stage 2 text contains `g` and `h` at least 3 times each.
   - _Requirements: R4. Design: decision 4_
-- [ ] 2.5 Property test P5: a lesson only uses the stage's allowed characters
+- [x] 2.5 Property test P5: a lesson only uses the stage's allowed characters
   - `tests/properties/curriculum/p05-lesson-characters.test.ts`
   - _Requirements: R4.1, R4.3, R4.4. Property: P5 (required)_
 

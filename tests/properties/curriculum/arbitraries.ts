@@ -3,7 +3,8 @@
 // and the corrupt-input generator in task 4.4.
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
-import { STAGES } from '../../../src/curriculum/stages';
+import type { ResultKind, SavedResult } from '../../../src/curriculum/results';
+import { getStage, STAGES } from '../../../src/curriculum/stages';
 import type { Result } from '../../../src/engine';
 import { keyStatArb } from '../coach/arbitraries';
 
@@ -35,3 +36,33 @@ export const engineResultArb: Arbitrary<Result> = fc
     errorTimeline: fc.array(fc.nat({ max: 50 }), { minLength: 1, maxLength: 12 }),
   })
   .map((r): Result => ({ ...r, errorCount: r.keyStats.reduce((n, s) => n + s.errors, 0) }));
+
+export const kindArb: Arbitrary<ResultKind> = fc.constantFrom('lesson', 'drill');
+
+/** A saved result whose accuracy and WPM often sit on, just above or just below its stage's thresholds. */
+export function savedResultFor(stageId: number, kind: Arbitrary<ResultKind> = kindArb): Arbitrary<SavedResult> {
+  const stage = getStage(stageId)!;
+  return fc.record({
+    stageId: fc.constant(stageId),
+    kind,
+    finishedAt: fc.nat(),
+    wpm: aroundArb(stage.minWpm, 0, 150),
+    accuracy: aroundArb(stage.minAccuracy, 0, 100),
+    errorCount: fc.nat({ max: 500 }),
+    durationMs: fc.nat({ max: 600_000 }),
+    keyStats: fc.uniqueArray(keyStatArb, { selector: (s) => s.char, maxLength: 6 }),
+    errorTimeline: fc.array(fc.nat({ max: 50 }), { minLength: 1, maxLength: 6 }),
+  });
+}
+
+/** A saved result for any stage. */
+export const savedResultArb: Arbitrary<SavedResult> = stageIdArb.chain((id) => savedResultFor(id));
+
+/** 0 to 30 saved results across all stages, oldest first. */
+export const savedResultsArb: Arbitrary<SavedResult[]> = fc.array(savedResultArb, { maxLength: 30 });
+
+/** A start stage, including out-of-range values that nextUnlockedStage clamps. */
+export const unlockedStageArb: Arbitrary<number> = fc.oneof(
+  fc.integer({ min: 1, max: STAGES.length }),
+  fc.integer({ min: -2, max: STAGES.length + 2 }),
+);
