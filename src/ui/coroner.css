@@ -1,0 +1,84 @@
+/*
+ * The Coroner (coach) and his speech bubble. He floats 4px over 4s; the global
+ * prefers-reduced-motion rule in tokens.css stops it. The bubble is --text on --surface.
+ */
+.coroner {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.coroner-figure {
+  flex: none;
+  width: 6.5rem;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--cold-light) 35%, transparent));
+  animation: coroner-float 4s ease-in-out infinite alternate;
+}
+
+.coroner-body {
+  fill: color-mix(in srgb, var(--text) 85%, var(--cold-light));
+  stroke: color-mix(in srgb, var(--cold-light) 60%, var(--muted));
+  stroke-width: 1.5;
+}
+
+.coroner-arm,
+.coroner-brow,
+.coroner-mouth,
+.coroner-frame {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.coroner-arm {
+  stroke: color-mix(in srgb, var(--cold-light) 60%, var(--muted));
+}
+
+.coroner-eye,
+.coroner-mouth-o {
+  fill: var(--bg);
+}
+
+.coroner-lens {
+  fill: color-mix(in srgb, var(--cold-light) 30%, transparent);
+  stroke: var(--bg);
+  stroke-width: 2.5;
+}
+
+.coroner-bubble {
+  position: relative;
+  max-width: 22rem;
+  margin-bottom: 3.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--surface));
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* The bubble's tail, pointing back at the Coroner. */
+.coroner-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: 0.9rem;
+  left: -0.5rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 45%, var(--surface));
+  border-left: 1px solid color-mix(in srgb, var(--muted) 45%, var(--surface));
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+@keyframes coroner-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
