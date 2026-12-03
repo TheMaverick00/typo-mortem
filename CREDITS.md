@@ -43,10 +43,10 @@ Third-party assets used by Typo Mortem.
 | `spider.webp` | The spiders that pour out of the drawers |
 ## Audio
 
-### Evil Shreik (sound effect)
+### Horror Scream (sound effect)
 
-- File: `src/ui/audio/shriek.mp3` (about 3 seconds, 160 kbps).
-- Source: Pixabay, <https://pixabay.com/sound-effects/film-special-effects-evil-shreik-45560/>
-- Uploader: freesounds_community (Pixabay).
-- License: Pixabay Content License (<https://pixabay.com/service/license-summary/>). Free to use without attribution; it may not be sold or redistributed on its own.
+- File: `src/ui/audio/shriek.mp3` (about 7.5 seconds, 256 kbps, mono).
+- Source: Freesound, <https://freesound.org/people/DavidJohnson2019/sounds/851828/>
+- Author: DavidJohnson2019 (Freesound).
+- License: Creative Commons 0 (CC0 1.0 Universal, public domain dedication, <https://creativecommons.org/publicdomain/zero/1.0/>). It may be copied, modified and redistributed, even commercially, without permission or attribution; it is credited here anyway.
 - Use: Nightmare mode scare sound.
