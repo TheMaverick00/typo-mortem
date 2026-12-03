@@ -48,7 +48,7 @@ Every spooky element must explain or support a function:
 | Cracked, bleeding keys (Nightmare mode) | Keys missed this case (session) |
 | The Coroner's decay (Nightmare mode) | Live accuracy dropping |
 | Whispers, creaks and the heartbeat (Nightmare mode) | A new error, and live accuracy |
-| The scare (Nightmare mode) | Announces a failed case (session) |
+| The end-of-case scare (Nightmare mode) | Announces a failed case (session) |
 | The mid-lesson scare (Nightmare mode) | Three wrong keys: slow down |
 
 ### Motion

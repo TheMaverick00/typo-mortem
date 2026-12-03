@@ -11,7 +11,8 @@ Everything under "Nightmare design" describes how the app works today and may be
 - Nightmare is opt-in only, and the first-run screen warns: "Best with headphones. Contains sudden loud sounds, blood and spiders."
 - While typing is live during a lesson, the passage, the current character and the next-key highlight stay fully readable.
   - A mid-lesson scare may cover them, because it pauses the clock and blocks keys for as long as it shows (see below).
-  - They never get covered, and all text keeps 4.5:1 contrast against whatever is behind it, blood included.
+  - Outside a mid-lesson scare they are never covered.
+- All text keeps 4.5:1 contrast against whatever is behind it, blood included.
 - Under `prefers-reduced-motion` everything still appears, but without motion: each effect shows at its final state.
   - Sound is not motion, so sounds still play under reduced motion, except the end-of-case scare's shriek (see below).
 
@@ -22,7 +23,7 @@ Everything under "Nightmare design" describes how the app works today and may be
 
 ### Timing
 - No animation length cap. Slow creeping effects may last as long as they like.
-- The scare face may lunge in fast (about 150 ms) with a short screen shake, as long as nothing flashes.
+- The scares may move fast, as long as nothing flashes: the scare face's lunge (about 150 ms), the hand's burst and slam (about 170 ms) with a short screen shake, and the spiders' skitter.
 
 ### Where
 - Effects may happen during a lesson: creeping darkness, the dimming light, eyes in the dark, rotting typed text, cracked and bleeding keys, whispers, creaks, the heartbeat and the Coroner's decay.
@@ -37,8 +38,8 @@ Everything under "Nightmare design" describes how the app works today and may be
 - A failed case is any lesson or drill under 100% accuracy.
 - It drives the blood and the scare only. Stage unlocking keeps its own rule (95% accuracy and 10 WPM) in both modes.
 
-### The scare
-- At least 30 seconds between two scares, timed from when the last one began. The cooldown lives in memory only.
+### End-of-case scare
+- At least 30 seconds after the last scare of either kind, timed from when it began. The cooldown lives in memory only.
   - A failed case inside the cooldown still shows its blood, but no scare.
 - On a failed case outside the cooldown, the Autopsy screen dims and stays silent for 800 to 1500 ms (from the screen's seed), then the scare, then the autopsy report (summary).
 - Esc, Enter or a click during the pause skips both the pause and the scare.
@@ -64,5 +65,5 @@ Everything under "Nightmare design" describes how the app works today and may be
 
 ### Sound
 - Off by default. Choosing Nightmare on the first-run screen turns it on, and that click is the user gesture. Haunted keeps it off.
-- Ambient drone (both modes), heartbeat (Nightmare lessons, faster as accuracy falls), a whisper or a creak on each new error (alternating), and the shriek (the scare, boosted before the compressor).
+- Ambient drone (both modes), heartbeat (Nightmare lessons, faster as accuracy falls), a whisper or a creak on each new error (alternating), and the shriek (both scares, boosted before the compressor).
 - Each sound has a fade-in. Everything stops when the window loses focus and carries on when it returns.

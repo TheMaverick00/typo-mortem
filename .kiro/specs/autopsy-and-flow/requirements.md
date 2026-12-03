@@ -6,6 +6,8 @@ This spec joins the finished pieces into the core loop from product.md: pick a s
 
 The jumpscare is out of scope. This spec stores the sound and mode settings that a later scare spec will read, but nothing on screen changes with them yet.
 
+> Update: Nightmare mode, its scares and its sound were built later. See the nightmare-mode spec and scare-safety.md, which take precedence over this spec wherever they differ.
+
 ## Glossary
 
 - **Case:** one finished lesson or drill (a session).
@@ -105,7 +107,7 @@ The jumpscare is out of scope. This spec stores the sound and mode settings that
 
 1. Every control SHALL be reachable and usable by keyboard and show a visible focus ring.
 2. Text SHALL meet 4.5:1 contrast against its background.
-3. Any motion SHALL take 1 second or longer, never flash faster than once per second, and stop under `prefers-reduced-motion`.
+3. Any motion SHALL take 1 second or longer, never flash faster than once per second, and stop under `prefers-reduced-motion`. (Nightmare mode's scares are the one exception to the 1-second rule; see scare-safety.md.)
 4. WHEN the screen changes, focus SHALL move to the new screen's main heading.
 5. Code in `src/ui` SHALL import from `src/engine`, `src/coach`, `src/curriculum` and `src/storage` only through their index files, and SHALL NOT mention `localStorage`. The purity source scan SHALL check this.
 6. `src/coach/autopsy.ts` SHALL be pure TypeScript under the existing coach purity rules: no React, no DOM, no clock reads, no `Math.random`. Its constants SHALL live in `src/coach/constants.ts`.
