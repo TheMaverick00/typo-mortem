@@ -49,6 +49,7 @@ export function App() {
       return (
         <Morgue
           unlockedStage={progress.unlockedStage}
+          results={progress.results}
           loadNotice={state.loadNotice}
           lessonError={state.lessonError}
           saveFailed={state.saveFailed}

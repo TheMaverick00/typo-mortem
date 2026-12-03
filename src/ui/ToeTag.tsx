@@ -12,6 +12,7 @@ export function ToeTag({ card, onStart }: Props) {
   const headingId = `stage-${stage.id}-heading`;
   return (
     <li className={`toe-tag is-${status}`}>
+      <Drawer />
       <article aria-labelledby={headingId}>
         <span className="toe-tag-hole" aria-hidden="true" />
         <TagString />
@@ -39,11 +40,25 @@ export function ToeTag({ card, onStart }: Props) {
   );
 }
 
-/** The string looped through the tag's hole, so the card reads as a toe tag. Decorative. */
+/**
+ * The stage's drawer front, with the handle the tag hangs from. The current stage's drawer is
+ * drawn slightly open with cold light spilling out (CSS, from the li's status class); the
+ * others are shut. Decorative: the tag's written status carries the meaning.
+ */
+function Drawer() {
+  return (
+    <div className="drawer" aria-hidden="true">
+      <span className="drawer-slot" />
+      <span className="drawer-handle" />
+    </div>
+  );
+}
+
+/** The string from the drawer handle down through the tag's hole. Decorative. */
 function TagString() {
   return (
-    <svg className="toe-tag-string" viewBox="0 0 40 42" aria-hidden="true" focusable="false">
-      <path d="M20 39 C 6 30, 32 18, 17 0" />
+    <svg className="toe-tag-string" viewBox="0 0 40 56" aria-hidden="true" focusable="false">
+      <path d="M20 53 C 8 40, 31 22, 20 0" />
     </svg>
   );
 }

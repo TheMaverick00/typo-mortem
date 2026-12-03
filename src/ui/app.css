@@ -66,14 +66,20 @@
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: 1.25rem;
   margin: 0;
-  /* Room for the tag strings above the first row. */
-  padding: 1.25rem 0 0;
+  padding: 0;
   list-style: none;
+}
+
+/* Each stage: its drawer front, then the tag hanging 1.25rem below the drawer handle. */
+.toe-tag {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .toe-tag article {
   position: relative;
-  height: 100%;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -129,7 +135,7 @@
 
 .toe-tag.is-current article {
   border-color: var(--accent);
-  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--accent) 25%, transparent);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--cold-light) 22%, transparent);
   /* A slow 3 s breath that points to the stage to take next. Under reduced motion the
      global rule stops it and the static shadow above stays. */
   animation: tag-breathe 3s ease-in-out infinite alternate;
@@ -137,21 +143,22 @@
 
 @keyframes tag-breathe {
   from {
-    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--accent) 18%, transparent);
+    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--cold-light) 15%, transparent);
   }
   to {
-    box-shadow: 0 0 1.75rem color-mix(in srgb, var(--accent) 35%, transparent);
+    box-shadow: 0 0 1.75rem color-mix(in srgb, var(--cold-light) 30%, transparent);
   }
 }
 
 /* The string through the hole. Decorative SVG, drawn in --muted. */
+/* From the drawer handle (2.2rem above the tag) down to the hole. */
 .toe-tag-string {
   position: absolute;
-  top: -1.25rem;
+  top: -2.2rem;
   left: 50%;
-  width: 2.5rem;
-  height: 2.625rem;
-  margin-left: -1.25rem;
+  width: 2.43rem;
+  height: 3.4rem;
+  margin-left: -1.215rem;
   overflow: visible;
   fill: none;
   stroke: var(--muted);

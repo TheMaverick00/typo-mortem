@@ -1,0 +1,148 @@
+/*
+ * Home scene: a wall of steel morgue drawers behind the drawer row, one drawer per stage with
+ * its toe tag (stage card) hanging from the handle, and the Coroner (coach) beside them.
+ * Steel tones are mixes of --muted, --surface and --bg. The wall sits only behind the scene,
+ * where every piece of text is on an opaque --surface (tags, bubble), so it never lowers
+ * text contrast. Nothing here moves; the open drawer and its light are static.
+ */
+.screen.morgue {
+  max-width: 70rem;
+}
+
+.morgue-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.morgue-scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.5rem 2rem;
+  align-items: start;
+  padding: 1.75rem 0;
+}
+
+@media (max-width: 56rem) {
+  .morgue-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On narrow screens the Coroner stands above the drawers. */
+  .morgue-scene .coroner {
+    order: -1;
+  }
+}
+
+/* The wall: full-bleed behind the scene, fading out at the top and bottom. */
+.morgue-wall {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: 100%;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  pointer-events: none;
+}
+
+.wall-face {
+  fill: color-mix(in srgb, var(--muted) 9%, transparent);
+  stroke: color-mix(in srgb, var(--muted) 18%, transparent);
+  stroke-width: 1;
+}
+
+.wall-slot,
+.wall-handle {
+  fill: color-mix(in srgb, var(--muted) 16%, transparent);
+}
+
+/* A stage's drawer front. */
+.drawer {
+  position: relative;
+  height: 4rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 40%, var(--surface));
+  border-radius: 0.35rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--muted) 28%, var(--surface)),
+    color-mix(in srgb, var(--muted) 14%, var(--surface))
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 25%, transparent),
+    0 3px 8px color-mix(in srgb, var(--shadow) 70%, transparent);
+}
+
+.drawer-slot {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1rem;
+  margin-left: -1.75rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 50%, var(--surface));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 50%, var(--surface));
+}
+
+/* The handle the tag's string hangs from. Its centre is 0.95rem above the drawer's bottom. */
+.drawer-handle {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 50%;
+  width: 3.6rem;
+  height: 0.5rem;
+  margin-left: -1.8rem;
+  border-radius: 0.25rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--text) 70%, var(--muted)),
+    color-mix(in srgb, var(--muted) 70%, var(--bg))
+  );
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--shadow) 80%, transparent);
+}
+
+/* Current stage: the drawer is pulled slightly open. A thin slit of cold light shows above it
+   and light spills down towards its tag (into the gap, not under the tag's text). */
+.toe-tag.is-current .drawer {
+  transform: translateY(0.3rem) scale(1.02);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 35%, transparent),
+    0 6px 14px color-mix(in srgb, var(--shadow) 80%, transparent);
+}
+
+.toe-tag.is-current .drawer::before {
+  content: '';
+  position: absolute;
+  top: -0.35rem;
+  right: 4%;
+  left: 4%;
+  height: 0.3rem;
+  border-radius: 0.15rem;
+  background: color-mix(in srgb, var(--cold-light) 60%, var(--shadow));
+  box-shadow: 0 0 0.8rem 0.15rem color-mix(in srgb, var(--cold-light) 35%, transparent);
+}
+
+.toe-tag.is-current .drawer::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: -8%;
+  left: -8%;
+  height: 1.6rem;
+  background: radial-gradient(
+    ellipse at 50% 0,
+    color-mix(in srgb, var(--cold-light) 30%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Locked: the drawer is shut and dimmer. The tag still says "Locked" in words. */
+.toe-tag.is-locked .drawer {
+  opacity: 0.7;
+}

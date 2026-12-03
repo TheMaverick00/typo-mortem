@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { FirstRun } from '../../../src/ui/FirstRun';
+import { LINES } from '../../../src/coach';
 import { Morgue } from '../../../src/ui/Morgue';
 import type { ShownLoadNotice } from '../../../src/ui/notices';
 import { captioned, count, noop, render, text } from './render';
 
-function show(unlockedStage: number, loadNotice: ShownLoadNotice | null = null, lessonError = false) {
+type Results = readonly { stageId: number; kind: 'lesson' | 'drill' }[];
+
+function show(unlockedStage: number, loadNotice: ShownLoadNotice | null = null, lessonError = false, results: Results = []) {
   return render(Morgue, {
     unlockedStage,
+    results,
     loadNotice,
     lessonError,
     saveFailed: false,
@@ -54,13 +58,29 @@ describe('Morgue (render)', () => {
     expect(show(1)).not.toContain('role="status"');
   });
 
+  it('has a hidden drawer wall, and one hidden drawer with a handle per stage', () => {
+    const html = show(2);
+    expect(count(html, '<svg class="morgue-wall" aria-hidden="true"')).toBe(1);
+    expect(count(html, '<div class="drawer" aria-hidden="true"><span class="drawer-slot"></span><span class="drawer-handle"></span></div>')).toBe(3);
+    expect(html).toMatch(/<li class="toe-tag is-current"><div class="drawer"/);
+  });
+
+  it('shows the Coroner beside the drawers, with a line for the situation', () => {
+    const first = show(1);
+    expect(first).toMatch(/<div class="morgue-scene">.*<ul class="toe-tags">.*<\/ul><figure class="coroner">/s);
+    expect(first).toContain('<svg class="coroner-figure is-calm"');
+    const line = (html: string) => /<span class="coroner-voice">The Coroner \(coach\):<\/span> ([^<]*)<\/figcaption>/.exec(html)![1]!;
+    expect(LINES['home-first-visit']).toContain(line(first).replace(/&#x27;/g, "'"));
+    expect(LINES['home-returning']).toContain(line(show(1, null, false, [{ stageId: 1, kind: 'lesson' }])).replace(/&#x27;/g, "'"));
+  });
+
   it('has a hidden ambient fog layer', () => {
     expect(count(show(1), '<div class="fog fog-home" aria-hidden="true"></div>')).toBe(1);
   });
 
   it('gives every tag a hidden string, and a hidden padlock only beside "Locked"', () => {
     const html = show(2);
-    expect(count(html, '<svg class="toe-tag-string" viewBox="0 0 40 42" aria-hidden="true"')).toBe(3);
+    expect(count(html, '<svg class="toe-tag-string" viewBox="0 0 40 56" aria-hidden="true"')).toBe(3);
     expect(count(html, 'class="toe-tag-lock"')).toBe(1);
     expect(html).toMatch(/<p class="toe-tag-status"><svg class="toe-tag-lock"[^>]*aria-hidden="true"[\s\S]*?<\/svg>Locked<\/p>/);
     expect(show(3)).not.toContain('toe-tag-lock');
