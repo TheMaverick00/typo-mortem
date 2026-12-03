@@ -1,68 +1,58 @@
----
-inclusion: auto
-name: scare-safety
-description: Rules for jumpscare effects covering accessibility, sound, flashing and timing
----
-
 # Scare safety
 
-## Where and when
-- Scares only on the Autopsy screen, never during a lesson.
-- In Nightmare mode, gradual edge darkening and the heartbeat are allowed during a lesson. They are atmosphere, not scares: slow, edge-only or audio-only, and never covering the passage. The scare itself still never happens during a lesson.
-- Opt-in only.
-- At least 30 seconds between two scares, timed from when the last one began.
-  - A failed case (session) inside the cooldown still shows its blood, but no scare.
-  - The cooldown lives in memory only, so reloading the app resets it.
+Nightmare mode should be genuinely scary. Only the rules under "Non-negotiable" are fixed.
+Everything under "Nightmare design" describes how the app works today and may be pushed further.
 
-## Visual
-- Max animation 1.2 seconds.
-- No more than 3 flashes in any second, and no strobing.
+## Non-negotiable (both modes)
+- Nothing flashes or strobes: no more than 3 flashes in any second, and no rapid light/dark alternation.
+- Output volume never exceeds the 0.25 master cap.
+  - All sound goes through one chain: sounds → compressor → hard limiter (clips at ±1) → master gain 0.25 → output.
+  - The hard limiter is what guarantees the cap, so a sound may be boosted before the compressor.
+- Nightmare is opt-in only, and the first-run screen warns: "Best with headphones. Contains sudden loud sounds and blood."
+- During a lesson, the passage, the current character and the next-key highlight stay fully readable.
+  - They never get covered, and all text keeps 4.5:1 contrast against whatever is behind it, blood included.
+- Under `prefers-reduced-motion` everything still appears, but without motion: each effect shows at its final state.
+  - Sound is not motion, so sounds still play under reduced motion, the shriek excepted (see below).
 
-## Failed case (session)
-- In Nightmare mode, a failed case is any lesson or drill under 100% accuracy.
-- Haunted mode never fails a case.
-- A failed case only drives the blood and the scare. Stage unlocking keeps its own rule (95% accuracy and 10 WPM) in both modes.
-- On a failed case outside the cooldown, the Autopsy screen opens with a pause, then the scare, before the autopsy report (summary) shows.
-## The pause before the scare
-- The screen dims and stays silent for 800 to 1500 ms, picked from the screen's seed. The dim fades in over 1 second.
+## Haunted mode
+- The spooky look and the ambient drone. No scares, no blood, no failed cases (sessions).
+
+## Nightmare design
+
+### Timing
+- No animation length cap. Slow creeping effects may last as long as they like.
+- The scare face may lunge in fast (about 150 ms) with a short screen shake, as long as nothing flashes.
+
+### Where
+- Effects may happen during a lesson: creeping darkness, the dimming light, eyes in the dark, rotting typed text, cracked and bleeding keys, whispers, creaks, the heartbeat and the Coroner's decay.
+- The full-screen scare happens only at the end of a case (session), on the Autopsy screen, never during a lesson, because it would wreck the typing.
+
+### Blood
+- Stylized blood (drips, splatters, smears) may appear anywhere except behind or over text: the keyboard, the screen edges, the Coroner, the drawers, headings' surroundings, the autopsy report (summary) and toe tags (stage cards).
+- Stylized only: no wounds, bodies, body parts or realistic gore.
+- Decoration only, hidden from screen readers, and it never carries text or meaning.
+
+### Failed case (session)
+- A failed case is any lesson or drill under 100% accuracy.
+- It drives the blood and the scare only. Stage unlocking keeps its own rule (95% accuracy and 10 WPM) in both modes.
+
+### The scare
+- At least 30 seconds between two scares, timed from when the last one began. The cooldown lives in memory only.
+  - A failed case inside the cooldown still shows its blood, but no scare.
+- On a failed case outside the cooldown, the Autopsy screen dims and stays silent for 800 to 1500 ms (from the screen's seed), then the scare, then the autopsy report (summary).
 - Esc, Enter or a click during the pause skips both the pause and the scare.
-- Under reduced motion the dim appears at once and the pause still happens, because a wait is not motion.
-- The 2.5-second auto-dismiss starts when the scare appears.
-## Creeping darkness (Nightmare mode, during a lesson)
-- Each error darkens the side edges by one step, over 1.2 seconds per step. 8 errors reach full strength.
-- Full strength is the vignette corner the contrast test checks (`--shadow` at `--vignette-edge`). It only darkens.
-- The side bands grow only in the side margins outside the content column, so they never cover the passage.
-- The overhead light goes out with it: each step dims the light cone (down to 15% of its brightness) and narrows it (down to 40% of its width).
-  - This is the one allowed exception to "nothing moves behind the passage while typing". The passage sits on an opaque panel, so its text and background never change; only the light around and behind the panel dims.
-  - The light only ever gets dimmer, so page text only gains contrast. It comes back when the lesson ends.
-- Under reduced motion each step appears at its final state. A new lesson starts with none.
-## Blood (Nightmare mode only)
-- Nightmare mode may use stylized blood as a visual effect: drips, splatters and smears.
-- It may appear on headings, the autopsy report (summary) and toe tags (stage cards), most of all on a failed case (session).
-- Haunted mode never shows blood.
-- Stylized only. No wounds, bodies, body parts or realistic gore.
-- Nothing appears behind the passage while typing.
-- Blood is decoration only and hidden from screen readers.
-  - It never carries text or meaning.
-  - All text still meets 4.5:1 contrast against whatever is behind it, blood included.
-- Blood is decoration, not a scare, so the Where and when rules for scares still apply to scares only.
-- Any blood motion follows the Visual and Reduced motion rules above.
-## Sound
-- Separate from the visual.
-- Off by default.
-- Gain at most 0.25, with a fade-in.
-- Only after a user gesture.
-- All sounds share one master gain capped at 0.25. Their levels are shares of it, and the loudest mixes add up to at most 1, so the output never passes the cap.
-- Ambient drone (both modes): on Home, in lessons and on the Autopsy screen. Low, slightly detuned oscillators (40 to 80 Hz) with overtones, so small speakers can play them, and low-passed noise with a slow 8-second swell. Fades in over 2 seconds. Ducks while the shriek plays.
-- Heartbeat (Nightmare mode, during a lesson only): a lub-dub of two low thumps (a sine that drops fast from about 145 Hz to a 50 to 60 Hz body, plus a soft knock), from 60 bpm towards 120 bpm as live accuracy falls, easing tempo beat by beat. It stops when the case (session) ends.
-- Shriek (the scare): the bundled clip, faded in, ducking the drone, faded out when the scare closes. Silent under reduced motion.
-- Everything stops when the window loses focus, and carries on when it returns.
+- Dismiss with Esc, Enter or click. Auto-dismiss 2.5 seconds after the scare appears. Focus returns to the Autopsy heading. The text is announced via `aria-live="polite"`.
+- Under reduced motion the scare is a static card with no shriek.
 
-## Reduced motion
-Under `prefers-reduced-motion`, use a static card with no sound.
+### During a lesson
+- Creeping darkness: each error darkens the side edges, in the side margins only. The overhead light dims and narrows with it.
+- Eyes in the dark: pairs of eyes open in the side margins as errors build, blink slowly and stay. Never near the passage or the keyboard.
+- Rotting text: typed characters decay towards a blood-red tint behind the cursor. The current character and pending text never change.
+- Possessed keyboard: every key with an error in this lesson cracks and bleeds until the case ends. Its label stays readable.
+- The Coroner decays: in four faces (normal and three decayed stages) as live accuracy drops.
+- A new lesson starts clean.
 
-## Dismissal
-- Dismiss with Esc, Enter or click.
-- Auto-dismiss at 2.5 seconds.
-- Return focus to the Autopsy heading.
-- Announce the text via `aria-live="polite"`.
+### Sound
+- Off by default. Choosing Nightmare on the first-run screen turns it on, and that click is the user gesture. Haunted keeps it off.
+- Ambient drone (both modes), heartbeat (Nightmare lessons, faster as accuracy falls), a whisper or a creak on each new error (alternating), and the shriek (the scare, boosted before the compressor).
+- Each sound has a fade-in. Everything stops when the window loses focus and carries on when it returns.
