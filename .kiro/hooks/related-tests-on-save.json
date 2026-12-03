@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run related tests on save",
+      "trigger": "PostFileSave",
+      "description": "When a file in src/engine, src/coach, src/curriculum or src/storage is saved, runs only the Vitest tests related to it and reports failures in chat. Stays quiet when they pass.",
+      "matcher": "src[\\\\/](engine|coach|curriculum|storage)[\\\\/].+\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A source file in src/engine, src/coach, src/curriculum or src/storage was just saved. From the workspace root, run `npx vitest related --run <path of the saved file>` to run only the tests related to it. If every test passes, stay quiet: send no message about it and carry on with whatever you were doing. If any test fails, or the run errors, report it in chat briefly: each failing test's file and name, and its assertion or error message. Do not change any code to fix a failure unless the user asks."
+      }
+    }
+  ]
+}
