@@ -13,6 +13,8 @@ export type KeyDef = {
   readonly upper: string | null;
   /** Relative width; a letter key is 1. */
   readonly width: number;
+  /** A shorter label for narrow screens, where the full one would not fit the key. */
+  readonly shortLabel?: string;
 };
 
 const SYMBOL_NAMES: Readonly<Record<string, string>> = {
@@ -45,7 +47,7 @@ function row(lowers: string, uppers: string): KeyDef[] {
 }
 
 export const QWERTY_ROWS: readonly (readonly KeyDef[])[] = [
-  [...row('`1234567890-=', '~!@#$%^&*()_+'), controlKey('Backspace', 'Backspace', 2)],
+  [...row('`1234567890-=', '~!@#$%^&*()_+'), { ...controlKey('Backspace', 'Backspace', 2), shortLabel: '\u232B' }],
   [controlKey('Tab', 'Tab', 1.5), ...row('qwertyuiop[]\\', 'QWERTYUIOP{}|')],
   [controlKey('CapsLock', 'Caps', 1.75, 'Caps Lock'), ...row("asdfghjkl;'", 'ASDFGHJKL:"'), controlKey('Enter', 'Enter', 2.25)],
   [controlKey('ShiftLeft', 'Shift', 2.25, 'Left Shift'), ...row('zxcvbnm,./', 'ZXCVBNM<>?'), controlKey('ShiftRight', 'Shift', 2.75, 'Right Shift')],

@@ -66,7 +66,16 @@ function Key({ def, isNext, isCause, isPossessed, weakness }: KeyProps) {
   return (
     <li className={className} style={style} aria-label={label}>
       {isPossessed && <Cracks />}
-      <span className="vk-label" aria-hidden="true">{def.label}</span>
+      <span className="vk-label" aria-hidden="true">
+        {def.shortLabel === undefined ? (
+          def.label
+        ) : (
+          <>
+            <span className="vk-label-full">{def.label}</span>
+            <span className="vk-label-short">{def.shortLabel}</span>
+          </>
+        )}
+      </span>
       {showsWeakness && (
         <span className="vk-number" aria-hidden="true">
           {number}

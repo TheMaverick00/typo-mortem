@@ -95,3 +95,11 @@ describe('Lesson possessed keys', () => {
     expect(render(Lesson, { spec, mode: 'haunted', onFinish: noop, onLeave: noop })).not.toContain('is-possessed');
   });
 });
+
+describe('narrow keyboard labels', () => {
+  it('gives Backspace a short label for narrow screens, keeping its full name for screen readers', () => {
+    const html = render(VirtualKeyboard, {});
+    expect(html).toMatch(/aria-label="Backspace"><span class="vk-label" aria-hidden="true"><span class="vk-label-full">Backspace<\/span><span class="vk-label-short">\u232B<\/span><\/span>/);
+    expect(css).toMatch(/@media \(max-width: 30rem\) \{\s*\.vk-label-full \{\s*display: none;/);
+  });
+});
