@@ -24,7 +24,7 @@ Use CSS variables only:
 
 `--cold-light` is for light only (the overhead cone and the open drawer), always at low opacity, never as a text colour.
 
-`--shadow` is for the vignette edges only.
+`--shadow` is for the vignette edges only, including Nightmare mode's creeping darkness, never stronger than `--vignette-edge`.
 
 `--blood` is for Nightmare mode blood decoration only (see scare-safety.md), never as a text or status colour.
 

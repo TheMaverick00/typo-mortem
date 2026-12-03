@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FirstRun } from '../../../src/ui/FirstRun';
-import { LINES } from '../../../src/coach';
+import { LINES, NIGHTMARE_LINES } from '../../../src/coach';
 import { Morgue } from '../../../src/ui/Morgue';
 import type { ShownLoadNotice } from '../../../src/ui/notices';
 import { captioned, count, noop, render, text } from './render';
@@ -95,6 +95,12 @@ describe('Morgue (render)', () => {
     const failed = [{ stageId: 2, kind: 'lesson' as const, accuracy: 50 }];
     expect(show(2, null, false, failed, 'haunted')).not.toContain('blood');
     expect(show(2, null, false, [...failed, { stageId: 1, kind: 'lesson', accuracy: 100 }], 'nightmare')).not.toContain('blood');
+  });
+
+  it('gives the Coroner a Nightmare line in Nightmare mode', () => {
+    const html = show(1, null, false, [], 'nightmare');
+    const line = /<span class="coroner-voice">The Coroner \(coach\):<\/span> ([^<]*)<\/figcaption>/.exec(html)![1]!;
+    expect(NIGHTMARE_LINES['home-first-visit']).toContain(line.replace(/&#x27;/g, "'"));
   });
 
   it('swaps the fog for hidden smoke in Nightmare mode', () => {

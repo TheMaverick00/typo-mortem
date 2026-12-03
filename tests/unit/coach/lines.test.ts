@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { AUTOPSY_SITUATIONS, HOME_SITUATIONS, LINES, moodFor, pickLine, type Situation } from '../../../src/coach/lines';
+import {
+  AUTOPSY_SITUATIONS,
+  HOME_SITUATIONS,
+  LINES,
+  moodFor,
+  NIGHTMARE_LINES,
+  pickLine,
+  type Situation,
+} from '../../../src/coach/lines';
 
 const ALL: readonly Situation[] = [...HOME_SITUATIONS, ...AUTOPSY_SITUATIONS];
-const every = ALL.flatMap((s) => LINES[s]);
 
 /** Themed words and the plain words they must be paired with, in brackets right after. */
 const THEMED: ReadonlyArray<readonly [RegExp, string]> = [
@@ -17,10 +24,15 @@ const THEMED: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bcoroner\b/gi, 'coach'],
 ];
 
-describe('LINES', () => {
+describe.each([
+  ['LINES', LINES],
+  ['NIGHTMARE_LINES', NIGHTMARE_LINES],
+] as const)('%s', (_name, set) => {
+  const every = ALL.flatMap((s) => set[s]);
+
   it('has 10 situations with 6 lines each, 60 in all, none repeated', () => {
-    expect(Object.keys(LINES).sort()).toEqual([...ALL].sort());
-    for (const s of ALL) expect(LINES[s]).toHaveLength(6);
+    expect(Object.keys(set).sort()).toEqual([...ALL].sort());
+    for (const s of ALL) expect(set[s]).toHaveLength(6);
     expect(every).toHaveLength(60);
     expect(new Set(every).size).toBe(60);
   });
@@ -49,6 +61,13 @@ describe('LINES', () => {
   });
 });
 
+describe('the two sets', () => {
+  it('share no lines', () => {
+    const haunted = new Set(ALL.flatMap((s) => LINES[s]));
+    for (const line of ALL.flatMap((s) => NIGHTMARE_LINES[s])) expect(haunted.has(line), line).toBe(false);
+  });
+});
+
 describe('moodFor', () => {
   it('is alarmed only for a case with many errors', () => {
     expect(moodFor('autopsy-heavy-errors')).toBe('alarmed');
@@ -65,6 +84,13 @@ describe('pickLine', () => {
   it('reaches every line of a situation across seeds', () => {
     const seen = new Set(Array.from({ length: 200 }, (_, seed) => pickLine('home-first-visit', seed)));
     expect(seen.size).toBe(6);
+  });
+
+  it('speaks from the Nightmare set in the Nightmare voice, and Haunted by default', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      expect(NIGHTMARE_LINES['autopsy-clean']).toContain(pickLine('autopsy-clean', seed, 'nightmare'));
+      expect(pickLine('home-returning', seed)).toBe(pickLine('home-returning', seed, 'haunted'));
+    }
   });
 
   it('treats a non-finite seed like 0', () => {

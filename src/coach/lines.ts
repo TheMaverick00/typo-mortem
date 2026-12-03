@@ -103,12 +103,102 @@ export const LINES: Readonly<Record<Situation, readonly string[]>> = {
   ],
 };
 
+/** Which line set the Coroner speaks from: Haunted (dry and warm) or Nightmare (sinister). */
+export type Voice = 'haunted' | 'nightmare';
+
+/**
+ * Nightmare mode's lines: creepy and cold, but never insulting. Same rules as LINES: short,
+ * themed words paired with plain words, no wounds or bodies, never shaming the learner.
+ */
+export const NIGHTMARE_LINES: Readonly<Record<Situation, readonly string[]>> = {
+  'home-first-visit': [
+    'Something has been waiting for you. Pick a stage.',
+    'A new arrival. Pick a toe tag (stage card) before the lights go.',
+    'So quiet down here. Your first case (session) breaks the silence.',
+    "I'm the Coroner (coach). I kept a light on for you.",
+    'Something stirs in the dark. Best start typing.',
+    "Welcome. Don't mind the cold; it follows me.",
+  ],
+  'home-returning': [
+    'You came back. They always come back.',
+    'The shadows whispered your name all night.',
+    'Back for another case (session)? The cold missed you.',
+    'I left the lights low. Pick a stage.',
+    'The keys remember your fingers. Shall we?',
+    'Something moved in the dark while you were gone.',
+  ],
+  'home-new-stage': [
+    'A new drawer (stage) creaked open on its own.',
+    'Fresh keys wait behind a new toe tag (stage card).',
+    'You unsealed a new stage. It has been waiting.',
+    'New keys stir in the dark. Go gently.',
+    "Another drawer (stage) slid open. I didn't touch it.",
+    'New stage unlocked. Something inside is listening.',
+  ],
+  'home-all-open': [
+    'Every drawer (stage) stands open. Nothing left to hide.',
+    'All stages unlocked. The morgue (home) is quiet for you.',
+    'No locks left. Only practice, and the cold.',
+    'All toe tags (stage cards) are open. Visit any, if you dare.',
+    'The whole morgue (home) answers to you now.',
+    'Every stage is open. The shadows bow to you.',
+  ],
+  'autopsy-unlocked': [
+    'Case (session) closed. A new drawer (stage) has opened.',
+    'Well typed. Something new stirs in the next stage.',
+    "A new stage unlocked. It knows you're coming.",
+    'Signed and sealed. The next stage is open.',
+    'You earned the next stage. It was getting restless.',
+    "Unlocked. I'll light a candle by the new toe tag (stage card).",
+  ],
+  'autopsy-clean': [
+    'Not a single miss. The shadows are disappointed.',
+    'A clean case (session). Even the cold is impressed.',
+    'Spotless. My notebook stays empty.',
+    'No errors. The lights stayed on for you.',
+    'Perfect. The silence down here is almost proud.',
+    "Nothing to find. I'll file this one in the dark.",
+  ],
+  'autopsy-slow-key': [
+    'No misses. One key lingered, like a cold draught.',
+    'Accurate, but one key crept along in the dark.',
+    'Right keys, one late. The cause of death (weakest key) is noted.',
+    'One key hesitated. Practice will light its way.',
+    'Clean, but one key took its time in the cold.',
+    'One slow key. The prescription (next drill) will wake it.',
+  ],
+  'autopsy-light-errors': [
+    "A few slips. The lights flickered, that's all.",
+    'Minor findings. Nothing the dark can keep.',
+    'Small errors. The prescription (next drill) will see to them.',
+    'A key or two went cold. Treatable.',
+    'A few misses. The shadows stirred, then settled.',
+    'A good case (session). Only a whisper of trouble.',
+  ],
+  'autopsy-heavy-errors': [
+    "The lights dimmed with every slip. Slow down; I'll wait.",
+    'So many slips. The cold got into the keys.',
+    'A busy case (session). Take a breath; the dark can wait.',
+    'Lots to note. The prescription (next drill) will steady you.',
+    'The shadows grew loud. Slower is safer here.',
+    "Accuracy first. The night is long, and I'm patient.",
+  ],
+  'autopsy-drill-done': [
+    "Prescription (next drill) taken. Let's see if it worked.",
+    'Drill done. The weak keys sleep a little easier.',
+    'Treatment complete. The prognosis (trend) waits in the dark.',
+    'Another dose of practice. The cold retreats a step.',
+    "Drill finished. If a key still lags, I'll be here.",
+    "That's the treatment. The stages are waiting.",
+  ],
+};
 /** The Coroner's mood for a situation: alarmed only for a case with many errors. */
 export function moodFor(situation: Situation): Mood {
   return situation === 'autopsy-heavy-errors' ? 'alarmed' : 'calm';
 }
 
-/** One line for the situation. The same seed always gives the same line. */
-export function pickLine(situation: Situation, seed: number): string {
-  return pick(createRng(seed), LINES[situation]);
+/** One line for the situation, from the voice's set. The same seed always gives the same line. */
+export function pickLine(situation: Situation, seed: number, voice: Voice = 'haunted'): string {
+  const set = voice === 'nightmare' ? NIGHTMARE_LINES : LINES;
+  return pick(createRng(seed), set[situation]);
 }

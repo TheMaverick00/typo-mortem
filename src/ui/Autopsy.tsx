@@ -191,7 +191,7 @@ export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDr
               </>
             )}
           </article>
-          <CoronerSays line={pickLine(situation, seed)} mood={moodFor(situation)} />
+          <CoronerSays line={pickLine(situation, seed, mode)} mood={moodFor(situation)} />
         </div>
 
         <Heatmap scores={report.heatmap} weakest={report.weakestKeys} cause={report.causeOfDeath?.char ?? null} />

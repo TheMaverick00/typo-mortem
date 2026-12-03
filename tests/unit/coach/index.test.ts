@@ -15,6 +15,7 @@ describe('coach public API', () => {
         'meanLatency',
         'mergeResult',
         'moodFor',
+        'NIGHTMARE_LINES',
         'pickLine',
         'pickTargets',
         'weaknessScores',

@@ -8,6 +8,7 @@ description: Rules for jumpscare effects covering accessibility, sound, flashing
 
 ## Where and when
 - Scares only on the Autopsy screen, never during a lesson.
+- In Nightmare mode, gradual edge darkening and the heartbeat are allowed during a lesson. They are atmosphere, not scares: slow, edge-only or audio-only, and never covering the passage. The scare itself still never happens during a lesson.
 - Opt-in only.
 - At least 30 seconds between two scares, timed from when the last one began.
   - A failed case (session) inside the cooldown still shows its blood, but no scare.
@@ -21,7 +22,17 @@ description: Rules for jumpscare effects covering accessibility, sound, flashing
 - In Nightmare mode, a failed case is any lesson or drill under 100% accuracy.
 - Haunted mode never fails a case.
 - A failed case only drives the blood and the scare. Stage unlocking keeps its own rule (95% accuracy and 10 WPM) in both modes.
-- The scare plays on every failed case, as the Autopsy screen opens and before the autopsy report (summary) shows.
+- On a failed case outside the cooldown, the Autopsy screen opens with a pause, then the scare, before the autopsy report (summary) shows.
+## The pause before the scare
+- The screen dims and stays silent for 800 to 1500 ms, picked from the screen's seed. The dim fades in over 1 second.
+- Esc, Enter or a click during the pause skips both the pause and the scare.
+- Under reduced motion the dim appears at once and the pause still happens, because a wait is not motion.
+- The 2.5-second auto-dismiss starts when the scare appears.
+## Creeping darkness (Nightmare mode, during a lesson)
+- Each error darkens the side edges by one step, over 1.2 seconds per step. 8 errors reach full strength.
+- Full strength is the vignette corner the contrast test checks (`--shadow` at `--vignette-edge`). It only darkens.
+- It grows only in the side margins outside the content column, so it never covers or goes behind the passage.
+- Under reduced motion each step appears at its final state. A new lesson starts with none.
 ## Blood (Nightmare mode only)
 - Nightmare mode may use stylized blood as a visual effect: drips, splatters and smears.
 - It may appear on headings, the autopsy report (summary) and toe tags (stage cards), most of all on a failed case (session).

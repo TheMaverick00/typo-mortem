@@ -67,7 +67,7 @@ export function Morgue(props: Props) {
             />
           ))}
         </ul>
-        <CoronerSays line={pickLine(situation, seed)} mood={moodFor(situation)} />
+        <CoronerSays line={pickLine(situation, seed, props.mode)} mood={moodFor(situation)} />
       </div>
       <div className="actions">
         <button type="button" className="button button-secondary" onClick={props.onOpenSettings}>

@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { AUTOPSY_SITUATIONS, HOME_SITUATIONS, LINES, pickLine } from '../../../src/coach/lines';
+import { AUTOPSY_SITUATIONS, HOME_SITUATIONS, LINES, NIGHTMARE_LINES, pickLine } from '../../../src/coach/lines';
 
 const situationArb = fc.constantFrom(...HOME_SITUATIONS, ...AUTOPSY_SITUATIONS);
 const seedArb = fc.oneof(fc.integer(), fc.double(), fc.constantFrom(Number.NaN, Infinity, -Infinity));
@@ -10,6 +10,14 @@ describe('pickLine (property)', () => {
     fc.assert(
       fc.property(situationArb, seedArb, (situation, seed) => {
         expect(LINES[situation]).toContain(pickLine(situation, seed));
+      }),
+    );
+  });
+
+  it('in the Nightmare voice, always returns a line from the Nightmare set', () => {
+    fc.assert(
+      fc.property(situationArb, seedArb, (situation, seed) => {
+        expect(NIGHTMARE_LINES[situation]).toContain(pickLine(situation, seed, 'nightmare'));
       }),
     );
   });
