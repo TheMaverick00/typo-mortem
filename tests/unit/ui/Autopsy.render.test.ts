@@ -5,6 +5,7 @@ import type { Result } from '../../../src/engine';
 import type { AutopsyView } from '../../../src/ui/appReducer';
 import { Autopsy } from '../../../src/ui/Autopsy';
 import { Heatmap } from '../../../src/ui/Heatmap';
+import { NightmareScare } from '../../../src/ui/NightmareScare';
 import { QWERTY_ROWS } from '../../../src/ui/keyboardLayout';
 import { captioned, count, noop, render, text } from './render';
 
@@ -134,15 +135,21 @@ describe('Autopsy (render): Nightmare scare', () => {
     return { ...v, report: { ...v.report, vitals: { ...v.report.vitals, accuracy: 99.5 } } };
   };
 
-  it('shows the scare over an inert report after a failed Nightmare case', () => {
+  it('opens with a dim, empty pause over an inert report after a failed Nightmare case', () => {
     const html = show(failedCase(), false, 'nightmare');
     expect(html).toMatch(/^<main class="screen autopsy is-failed" inert="">/);
+    expect(html).toContain('<div class="scare-pause" role="dialog" aria-label="The lights go down" tabindex="-1"></div>');
+    // The scare itself waits for the pause to end.
+    expect(html).not.toContain('class="scare"');
+    expect(html).toMatch(/<\/main>.*<p class="sr-only" role="status">/s);
+  });
+
+  it('renders the scare art hidden and its words on a panel', () => {
+    const html = render(NightmareScare, { onDismiss: noop });
     expect(html).toContain('<div class="scare" role="dialog" aria-label="The Coroner (coach) appears" tabindex="-1">');
     expect(html).toContain('<div class="scare-art" aria-hidden="true">');
     expect(html).toContain('<div class="scare-panel" aria-hidden="true">');
     expect(text(html)).toContain('Not every key made it. The autopsy report (summary) follows.');
-    // The live region is outside the inert main, so it can announce.
-    expect(html).toMatch(/<\/main>.*<p class="sr-only" role="status">/s);
   });
 
   it('marks a failed Nightmare case with hidden blood on edges and margins', () => {

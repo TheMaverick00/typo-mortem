@@ -100,3 +100,19 @@
     transform: scale(1);
   }
 }
+
+/* The pause before the scare: the screen dims (over 1s) and nothing happens for 800 to 1500 ms.
+   It stays under the scare while the scare fades in, so the report never shows through.
+   Under reduced motion the dim appears at once; the wait itself still happens. */
+.scare-pause {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  cursor: pointer;
+  animation: scare-fade 1s ease-out both;
+}
+
+.scare-pause:focus {
+  outline: none;
+}

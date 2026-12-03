@@ -19,7 +19,7 @@ import { formatAccuracy, formatDuration, formatWpm } from './format';
 import { HeadingText } from './HeadingText';
 import { isFailedCase } from './nightmare';
 import { NightmareScare, SCARE_TEXT } from './NightmareScare';
-import { initialScare, isDismissKey, SCARE_AUTO_DISMISS_MS, scareReducer } from './scareState';
+import { initialScare, isDismissKey, pauseMs, SCARE_AUTO_DISMISS_MS, scareReducer } from './scareState';
 import { playShriek, type ShriekHandle } from './scareSound';
 import shriekUrl from './audio/shriek.mp3';
 import { Heatmap } from './Heatmap';
@@ -47,18 +47,41 @@ export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDr
   const failed = isFailedCase(mode, vitals.accuracy);
   const [scare, dispatchScare] = useReducer(scareReducer, failed && scareAllowed, initialScare);
   const showing = scare === 'showing';
+  // The pause and the scare both block the report.
+  const blocking = scare === 'pause' || showing;
+  // One seed per visit: it keeps the Coroner's line put and picks the pause length.
+  const [seed] = useState(freshSeed);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const pauseRef = useRef<HTMLDivElement>(null);
   const scareRef = useRef<HTMLDivElement>(null);
   const played = useRef(false);
   const shriek = useRef<ShriekHandle | null>(null);
   // Filled in after the first render, so screen readers announce it as a change.
   const [announce, setAnnounce] = useState(false);
 
-  // Focus goes to the scare while it shows, then to the heading (scare-safety.md).
+  // Focus goes to the pause, then the scare, then the heading (scare-safety.md).
   useEffect(() => {
-    if (showing) scareRef.current?.focus();
+    if (scare === 'pause') pauseRef.current?.focus();
+    else if (scare === 'showing') scareRef.current?.focus();
     else headingRef.current?.focus();
-  }, [showing]);
+  }, [scare]);
+
+  // The dim, silent pause: the scare appears after 800 to 1500 ms. Esc, Enter or a click skips
+  // both the pause and the scare.
+  useEffect(() => {
+    if (scare !== 'pause') return;
+    const timer = window.setTimeout(() => dispatchScare('reveal'), pauseMs(seed));
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!isDismissKey(e.key, e.repeat)) return;
+      e.preventDefault();
+      dispatchScare('dismiss');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [scare, seed]);
 
   useEffect(() => {
     if (!showing) return;
@@ -85,13 +108,11 @@ export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDr
   useEffect(() => {
     if (!showing) shriek.current?.stop();
   }, [showing]);
-  // One seed per visit, so the Coroner's line stays put while you are on the screen.
-  const [seed] = useState(freshSeed);
   const situation = autopsySituation(view);
 
   return (
     <>
-      <main className={failed ? 'screen autopsy is-failed' : 'screen autopsy'} inert={showing}>
+      <main className={failed ? 'screen autopsy is-failed' : 'screen autopsy'} inert={blocking}>
         {failed && (
           <>
             <BloodFilter />
@@ -186,6 +207,16 @@ export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDr
           </button>
         </div>
       </main>
+      {blocking && (
+        <div
+          ref={pauseRef}
+          className="scare-pause"
+          role="dialog"
+          aria-label="The lights go down"
+          tabIndex={-1}
+          onClick={() => dispatchScare('dismiss')}
+        />
+      )}
       {showing && <NightmareScare ref={scareRef} onDismiss={() => dispatchScare('dismiss')} />}
       <p className="sr-only" role="status">
         {showing && announce ? `The Coroner (coach): ${SCARE_TEXT}` : ''}

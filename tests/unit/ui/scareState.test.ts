@@ -3,6 +3,7 @@ import {
   cooldownOver,
   initialScare,
   isDismissKey,
+  pauseMs,
   SCARE_ANIMATION_MS,
   SCARE_AUTO_DISMISS_MS,
   SCARE_COOLDOWN_MS,
@@ -27,9 +28,23 @@ describe('scareState', () => {
     expect(cooldownOver(5_000, Number.NaN)).toBe(false);
   });
 
-  it('starts showing only for a failed case', () => {
-    expect(initialScare(true)).toBe('showing');
+  it('starts with the pause only for a failed case', () => {
+    expect(initialScare(true)).toBe('pause');
     expect(initialScare(false)).toBe('none');
+  });
+
+  it('reveals the scare after the pause, or skips both on dismiss', () => {
+    expect(scareReducer('pause', 'reveal')).toBe('showing');
+    expect(scareReducer('pause', 'dismiss')).toBe('done');
+    expect(scareReducer('pause', 'timeout')).toBe('pause');
+    expect(scareReducer('showing', 'reveal')).toBe('showing');
+  });
+
+  it('picks an 800 to 1500 ms pause from the seed', () => {
+    expect(pauseMs(0)).toBe(800);
+    expect(pauseMs(700)).toBe(1500);
+    expect(pauseMs(701)).toBe(800);
+    expect(pauseMs(Number.NaN)).toBe(800);
   });
 
   it('ends on dismiss or timeout, and never restarts', () => {
