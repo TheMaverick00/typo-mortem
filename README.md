@@ -19,19 +19,20 @@ Built with Kiro for the Kiroween 2026 hackathon.
 
 Every themed term is shown next to its plain term, and each spooky element explains your typing:
 
-| Spooky element | What it tells you |
-| --- | --- |
-| Toe tags | Stage cards |
-| Glowing keys | Weakness heatmap |
-| The Coroner | Your coach |
-| Creeping darkness and eyes in the dark (Nightmare) | Errors building up |
-| Rotting typed text (Nightmare) | How far behind the cursor a letter is |
-| Cracked, bleeding keys (Nightmare) | Keys you missed this case |
-| The Coroner's decaying face (Nightmare) | Live accuracy dropping |
-| Heartbeat, whispers and creaks (Nightmare) | Live accuracy, and each new error |
-| The pop-ups (Nightmare) | Random, but more likely after recent errors |
-| Peek-ins (Nightmare) | Atmosphere while you type, sometimes after an error |
-| The end-of-case scare (Nightmare) | A case under 100% |
+Spooky element : What it tells you 
+---------------------------
+
+Toe tags : Stage cards\
+Glowing keys : Weakness heatmap\
+The Coroner : Your coach\
+Creeping darkness and eyes in the dark (Nightmare) : Errors building up\
+Rotting typed text (Nightmare) : How far behind the cursor a letter is\
+Cracked, bleeding keys (Nightmare) : Keys you missed this case\
+The Coroner's decaying face (Nightmare) : Live accuracy dropping\
+Heartbeat, whispers and creaks (Nightmare) : Live accuracy, and each new error\
+The pop-ups (Nightmare) : Random, but more likely after recent errors\
+Peek-ins (Nightmare) : Atmosphere while you type, sometimes after an error\
+The end-of-case scare (Nightmare) : A case under 100%
 
 ## Two modes
 
