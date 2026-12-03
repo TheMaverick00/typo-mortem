@@ -6,6 +6,9 @@ import { SAVE_FAILED_TEXT } from './notices';
 import { ResetDialog } from './ResetDialog';
 import { useFocusHeading } from './useFocusHeading';
 
+/** Where the data lives, said before the learner reaches Reset my data. */
+export const DATA_NOTE_TEXT = 'Your records (data) stay in this browser. Reset my data erases them for good.';
+
 type Props = {
   readonly settings: SettingsValue;
   readonly saveFailed: boolean;
@@ -31,6 +34,9 @@ export function Settings({ settings, saveFailed, onSetSound, onSetMode, onReset,
       <h1 ref={headingRef} tabIndex={-1}>
         Settings
       </h1>
+      <p className="lede">
+        <span className="coroner-voice">The Coroner (coach):</span> {DATA_NOTE_TEXT}
+      </p>
       {saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
 
       <div className="setting">

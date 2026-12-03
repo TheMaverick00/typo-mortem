@@ -16,6 +16,14 @@ function show(settings: SettingsValue) {
 }
 
 describe('Settings (render)', () => {
+  it('has the Coroner say where the data lives, before Reset my data', () => {
+    const t = text(show({ sound: false, mode: 'haunted', firstRunAnswered: true }));
+    const note =
+      'The Coroner (coach): Your records (data) stay in this browser. Reset my data erases them for good.';
+    expect(t).toContain(note);
+    expect(t.indexOf(note)).toBeLessThan(t.lastIndexOf('Reset my data'));
+  });
+
   it('reflects the sound setting in the checkbox', () => {
     expect(show({ sound: false, mode: 'haunted', firstRunAnswered: true })).toMatch(/<input type="checkbox"\/>/);
     expect(show({ sound: true, mode: 'haunted', firstRunAnswered: true })).toMatch(
