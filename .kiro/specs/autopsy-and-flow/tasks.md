@@ -53,13 +53,13 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - Update `tests/unit/coach/index.test.ts` to the new exact export list.
   - _Requirements: R9.5_
 
-- [ ] 2. UI flow logic and boundaries
-- [ ] 2.1 Extend the purity scan to `src/ui`
+- [x] 2. UI flow logic and boundaries
+- [x] 2.1 Extend the purity scan to `src/ui`
   - Glob `/src/ui/**/*.{ts,tsx}`, and check that the glob finds files.
   - Add the rules from the design: imports from engine, coach, curriculum and storage go through their index files, and no `localStorage`.
   - Fixtures flag `from '../coach/autopsy'` and `from '../storage/codec'`, and allow `from '../coach'` and `from '../storage'`.
   - _Requirements: R9.5. Design: Purity and boundaries_
-- [ ] 2.2 Add `src/ui/seed.ts`, `src/ui/stageCards.ts` and `toWeaknessMap` in `src/ui/weakness.ts`, with unit tests
+- [x] 2.2 Add `src/ui/seed.ts`, `src/ui/stageCards.ts` and `toWeaknessMap` in `src/ui/weakness.ts`, with unit tests
   - `freshSeed` with an injected source: 0 gives 0, and 0.999999 gives a whole number at most 2^31 − 1.
   - `stageCards` for unlocked stages 1, 2 and 3:
     - The statuses are correct, and exactly one card is current.
@@ -67,11 +67,11 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - `toWeaknessMap` maps `'F'` and `'f'` to the `f` key and keeps the higher score. A character not on the layout is dropped.
   - `hasWeakness` is true for a finite score (0 included), and false for a missing id, a non-finite value or an inherited name such as `toString`.
   - _Requirements: R2.2, R2.3, R3.2, R6.1. Design: decision 7_
-- [ ] 2.3 Add `src/ui/notices.ts` and `src/ui/autopsyText.ts` with unit tests
+- [x] 2.3 Add `src/ui/notices.ts`, `src/ui/autopsyText.ts`, `src/ui/caseText.ts` and `keyName` with unit tests
   - Every row of the design's text table, including the "No deaths recorded" case, both prognosis states, the sign on changes and "Space" as a key name.
   - Every themed label includes its plain label.
   - _Requirements: R1.2, R3.4, R4.3, R5.1 to R5.7, R7.3_
-- [ ] 2.4 Implement `src/ui/appReducer.ts` with unit tests
+- [x] 2.4 Implement `src/ui/appReducer.ts` with unit tests
   - `initialState`:
     - It maps `'missing'` and `null` to no notice.
     - It starts on `first-run` only when `firstRunAnswered` is false.

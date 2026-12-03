@@ -21,6 +21,11 @@ const storageSources = import.meta.glob<string>('/src/storage/**/*.ts', {
   import: 'default',
   eager: true,
 });
+const uiSources = import.meta.glob<string>('/src/ui/**/*.{ts,tsx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 type Rule = { readonly name: string; readonly pattern: RegExp };
 
@@ -59,6 +64,15 @@ const curriculumIndexOnly: Rule = {
 const noLocalStorage: Rule = { name: 'localStorage outside the adapter', pattern: /\blocalStorage\b/ };
 const LOCAL_STORAGE_ADAPTER = '/src/storage/localStorageAdapter.ts';
 
+/** UI code reaches the engine, coach, curriculum and storage only through their index files. */
+const layerIndexOnly: Rule = {
+  name: 'deep layer import',
+  pattern:
+    /\b(?:from|import)\s*\(?\s*['"](?:\.\.\/)+(?:engine|coach|curriculum|storage)\/(?!index(?:\.ts)?['"])[^'"]*['"]/,
+};
+
+const uiRules: readonly Rule[] = [layerIndexOnly, noLocalStorage];
+
 function curriculumRules(): readonly Rule[] {
   return [...forbidden, engineCoachIndexOnly, noLocalStorage];
 }
@@ -84,6 +98,12 @@ describe('purity scan', () => {
     expect(Object.keys(coachSources).length).toBeGreaterThan(0);
     expect(Object.keys(curriculumSources).length).toBeGreaterThan(0);
     expect(Object.keys(storageSources).length).toBeGreaterThan(0);
+    expect(Object.keys(uiSources).length).toBeGreaterThan(0);
+    expect(Object.keys(uiSources).some((p) => p.endsWith('.tsx'))).toBe(true);
+  });
+
+  it.each(Object.entries(uiSources))('%s uses only index imports and no localStorage', (_path, source) => {
+    expect(violations(source, uiRules)).toEqual([]);
   });
 
   it.each(Object.entries(engineSources))('%s has no React, DOM clock or randomness', (_path, source) => {
@@ -189,6 +209,28 @@ describe('curriculum and storage rule fixtures', () => {
       'localStorage outside the adapter',
     ]);
     expect(violations('// never call localStorage here', [noLocalStorage])).toEqual([]);
+  });
+
+  it.each([
+    "import { buildAutopsy } from '../coach/autopsy';",
+    "import { decodeProgress } from '../storage/codec';",
+    "import { STAGES } from '../curriculum/stages';",
+    'import type { Session } from "../engine/types";',
+  ])('flags a deep layer import in the UI: %s', (source) => {
+    expect(violations(source, uiRules)).toEqual(['deep layer import']);
+  });
+
+  it.each([
+    "import { buildAutopsy } from '../coach';",
+    "import { loadProgress } from '../storage';",
+    "import { STAGES } from '../curriculum/index';",
+    "import { keyFor } from './keyboardLayout';",
+  ])('allows an index or local import in the UI: %s', (source) => {
+    expect(violations(source, uiRules)).toEqual([]);
+  });
+
+  it('flags localStorage in UI code', () => {
+    expect(violations('localStorage.setItem("k", "v");', uiRules)).toEqual(['localStorage outside the adapter']);
   });
 
   it('allows localStorage only in the adapter file', () => {

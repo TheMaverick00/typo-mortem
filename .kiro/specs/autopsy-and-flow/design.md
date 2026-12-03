@@ -42,6 +42,8 @@ Data flow for one loop:
 | `src/ui/stageCards.ts` | `stageCards(unlockedStage)`: status and requirement text per stage | R2.2, R2.3 |
 | `src/ui/notices.ts` | Text for the load, save and lesson-error notices | R1.2, R3.4, R4.3 |
 | `src/ui/autopsyText.ts` | Text for each Autopsy section and the Coroner's line | R5 |
+| `src/ui/caseText.ts` | The case screen's heading and intro line | R3.5 |
+| `src/ui/keyboardLayout.ts` | Adds `keyName(char)`: "F", "Semicolon", "Space" | R5.3, R6.4 |
 | `src/ui/weakness.ts` | Adds `toWeaknessMap(scores)` and `hasWeakness(map, id)` | R6.1, R6.3 |
 | `src/ui/VirtualKeyboard.tsx` | Changed: a key with no data shows a dash and "no data" | R6.3 |
 | `src/ui/appReducer.ts` | `AppState`, `AppAction`, `initialState`, `appReducer`, `runAction` | R1, R3, R4, R7, R8 |

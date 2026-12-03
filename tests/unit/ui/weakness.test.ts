@@ -1,5 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { weaknessLabel, weaknessLevel } from '../../../src/ui/weakness';
+import { hasWeakness, toWeaknessMap, weaknessLabel, weaknessLevel } from '../../../src/ui/weakness';
+
+describe('hasWeakness', () => {
+  it('is true for any finite score, 0 included', () => {
+    expect(hasWeakness({ a: 0, s: 0.5 }, 'a')).toBe(true);
+    expect(hasWeakness({ a: 0, s: 0.5 }, 's')).toBe(true);
+  });
+
+  it('is false for a missing id, a non-finite value or an inherited name', () => {
+    expect(hasWeakness({}, 'a')).toBe(false);
+    expect(hasWeakness({ a: Number.NaN, s: Infinity }, 'a')).toBe(false);
+    expect(hasWeakness({ s: Infinity }, 's')).toBe(false);
+    expect(hasWeakness({}, 'toString')).toBe(false);
+  });
+});
+
+describe('toWeaknessMap', () => {
+  it('keys scores by keyboard key id', () => {
+    expect(toWeaknessMap({ f: 0.3, ' ': 0.1, ';': 0.2 })).toEqual({ f: 0.3, ' ': 0.1, ';': 0.2 });
+  });
+
+  it('puts an upper-case character on its key and keeps the higher score', () => {
+    expect(toWeaknessMap({ f: 0.2, F: 0.6 })).toEqual({ f: 0.6 });
+    expect(toWeaknessMap({ F: 0.2, f: 0.6, ':': 0.9 })).toEqual({ f: 0.6, ';': 0.9 });
+  });
+
+  it('drops characters not on the layout and non-finite scores', () => {
+    expect(toWeaknessMap({ 'é': 0.5, a: Number.NaN, s: 0.4 })).toEqual({ s: 0.4 });
+  });
+
+  it('treats __proto__ as an ordinary character that is not on the layout', () => {
+    const scores = JSON.parse('{"__proto__": 0.5, "a": 0.1}') as Record<string, number>;
+    expect(toWeaknessMap(scores)).toEqual({ a: 0.1 });
+  });
+});
 
 describe('weaknessLevel', () => {
   it('returns the value when it is within 0..1', () => {

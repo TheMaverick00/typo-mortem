@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { highlightedKeys, keyFor, QWERTY_ROWS } from '../../../src/ui/keyboardLayout';
+import { highlightedKeys, keyFor, keyName, QWERTY_ROWS } from '../../../src/ui/keyboardLayout';
 
 describe('QWERTY_ROWS', () => {
   it('has five rows in US order', () => {
@@ -40,6 +40,25 @@ describe('keyFor', () => {
   it('returns null for characters not on the layout', () => {
     expect(keyFor('é')).toBeNull();
     expect(keyFor('')).toBeNull();
+  });
+});
+
+describe('keyName', () => {
+  it('names letters by their key in either case', () => {
+    expect(keyName('f')).toBe('F');
+    expect(keyName('F')).toBe('F');
+  });
+
+  it('names symbols and Space in words', () => {
+    expect(keyName(';')).toBe('Semicolon');
+    expect(keyName(' ')).toBe('Space');
+    expect(keyName('1')).toBe('1');
+  });
+
+  it('names other shifted characters and unknown characters by themselves', () => {
+    expect(keyName(':')).toBe(':');
+    expect(keyName('!')).toBe('!');
+    expect(keyName('é')).toBe('é');
   });
 });
 

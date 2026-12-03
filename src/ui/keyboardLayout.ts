@@ -66,6 +66,21 @@ export function keyFor(char: string): KeyTarget | null {
   return BY_CHAR.get(char) ?? null;
 }
 
+const BY_ID: ReadonlyMap<string, KeyDef> = new Map(QWERTY_ROWS.flat().map((k) => [k.id, k]));
+
+/**
+ * A character's name in words, for text and screen readers: "F", "Semicolon", "Space".
+ * A letter uses its key's name in either case. Other shifted characters and characters not on
+ * the layout are named by themselves.
+ */
+export function keyName(char: string): string {
+  const def = BY_ID.get(char);
+  if (def !== undefined) return def.name;
+  const target = keyFor(char);
+  const letter = target !== null && /^[a-z]$/.test(target.id) ? BY_ID.get(target.id) : undefined;
+  return letter?.name ?? char;
+}
+
 /** Ids of the keys to highlight for `char`: its key, plus both Shift keys if needed. */
 export function highlightedKeys(char: string | undefined): ReadonlySet<string> {
   const target = char === undefined ? null : keyFor(char);
