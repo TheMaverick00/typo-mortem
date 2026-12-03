@@ -92,3 +92,13 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 ## Kiro hooks
 
 - related-tests-on-save: saving a file in the engine, coach, curriculum or storage folders runs only the tests that depend on it (for metrics.ts, 32 of 125 test files in about 4 seconds) and reports failures in chat. It stays quiet when everything passes.
+
+## Nightmare mode, round two: scary during typing
+
+- Changes after the user test: choosing Nightmare on the first-run screen now turns sound on (the click counts as the user gesture browsers require), with the warning "Best with headphones. Contains sudden loud sounds, blood and spiders." Haunted mode still starts silent.
+- Loudness: the shriek is boosted, then passes through a compressor and a hard limiter before the 0.25 master gain, so it sounds much louder but the output can never exceed the cap. A property test checks that the limited signal never exceeds 1.
+- Scares during typing, in Nightmare only: eyes slowly open in the dark side margins as errors pile up; typed characters rot toward blood red behind the cursor (the text still to type is never touched); keys you miss crack and bleed on the on-screen keyboard; a synthesized whisper or creak plays on each error; and the Coroner decays through three stages as accuracy drops.
+- I rewrote scare-safety.md around five non-negotiable rules: nothing flashes, volume never exceeds the cap, Nightmare stays opt-in with a warning, the passage stays fully readable, and reduced motion is respected. Everything else was loosened for Nightmare mode.
+- Mid-lesson jumpscare: three wrong keys in a row trigger a pale hand bursting from a morgue drawer or spiders pouring out of it, chosen at random, with a shared 30-second cooldown and at most 2 per lesson. To keep the stats fair, the UI sends the engine a blur event when the scare starts and a focus event when it ends, so scare time is excluded from the clock, and keys pressed in shock are never recorded. This reused a rule the engine already had for leaving the window.
+- Images for the hand and the spiders: generated with Google Gemini, converted to WebP and credited in CREDITS.md.
+- Retested: much scarier now.
