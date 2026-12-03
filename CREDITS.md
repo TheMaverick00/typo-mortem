@@ -11,3 +11,23 @@ Third-party assets used by Typo Mortem.
 - Source: <https://github.com/google/fonts/tree/main/ofl/imfellenglish>
 - License: SIL Open Font License, Version 1.1. The full text is in `src/ui/fonts/OFL.txt`.
 - Use: the Home wordmark and h2 headings. Self-hosted and bundled with the app; no runtime requests.
+
+## Images
+
+### Nightmare mode artwork
+
+- Author: Joshua Onoja. Generated with Google Gemini.
+- Folder: `src/ui/images/nightmare/`. The app bundles the `.webp` files, converted from the author's PNG originals (the ghost face is scaled from 1024 to 768 pixels).
+- Use: Nightmare mode only. The blood images are shown through an SVG filter that makes them look illustrated.
+
+| File | Use |
+| --- | --- |
+| `01_ghost_face.webp` | The scare on a failed case (session) |
+| `02_blood_drip_strip.webp` | Drips above the Autopsy heading |
+| `03_blood_splatter_1_impact.webp` | Splatter on a toe tag (stage card) |
+| `04_blood_splatter_2_arc.webp` | Splatter at a corner of the autopsy report (summary) |
+| `05_blood_splatter_3_diagonal.webp` | Splatter in the report's punched margin |
+| `06_blood_splatter_4_tendrils.webp` | Splatter behind the scare |
+| `10_cracked_glass_overlay.webp` | Cracked lenses over the scare |
+| `11_smoke_wisps_tileable.webp` | Nightmare fog on Home and while a lesson is paused |
+| `13_smear_streak_isolated.webp` | Smears on the report edge and a drawer front |

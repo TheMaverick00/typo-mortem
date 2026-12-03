@@ -1,0 +1,49 @@
+/*
+ * Nightmare mode blood: images by Joshua Onoja, generated with Google Gemini (CREDITS.md),
+ * stylized by the #blood-stylize SVG filter. Decoration only. Never animated, never under
+ * text, never on the Lesson screen. Haunted mode never renders any of it.
+ */
+.blood-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.blood {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: url(#blood-stylize);
+  pointer-events: none;
+}
+
+.blood-drips {
+  background-image: url('./images/nightmare/02_blood_drip_strip.webp');
+  background-position: top left;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
+
+.blood-impact {
+  background-image: url('./images/nightmare/03_blood_splatter_1_impact.webp');
+}
+
+.blood-arc {
+  background-image: url('./images/nightmare/04_blood_splatter_2_arc.webp');
+}
+
+.blood-diagonal {
+  background-image: url('./images/nightmare/05_blood_splatter_3_diagonal.webp');
+}
+
+.blood-tendrils {
+  background-image: url('./images/nightmare/06_blood_splatter_4_tendrils.webp');
+}
+
+.blood-smear {
+  background-image: url('./images/nightmare/13_smear_streak_isolated.webp');
+}
