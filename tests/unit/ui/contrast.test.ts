@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import keyboardCss from '../../../src/ui/keyboard.css?raw';
 import tokens from '../../../src/ui/tokens.css?raw';
 import { contrastRatio, cssVar, luminance, over, parseHex, toFraction, type Rgb } from './contrast';
 
@@ -121,6 +122,18 @@ describe('text contrast with the atmosphere layered in', () => {
     const key = over(color('blood'), strength('key-blood'), color('surface'));
     expect(contrastRatio(color(name), key)).toBeGreaterThanOrEqual(MIN);
     expect(contrastRatio(color(name), color('blood'))).toBeGreaterThanOrEqual(MIN);
+  });
+
+  // Heatmap numbers (keyboard.css): a neighbouring key's --accent weakness glow paints over a
+  // key, behind its --muted number. Measured worst case: #413a6b behind the number, 4.11:1. So
+  // the number sits on an opaque --surface chip (an --accent one on the next key).
+  it('a heatmap number keeps 4.5:1 however strong the neighbouring glow is', () => {
+    const glowBehind = parseHex('#413a6b');
+    expect(contrastRatio(color('muted'), glowBehind), 'without the chip').toBeLessThan(MIN);
+    expect(keyboardCss).toMatch(/\.vk-number \{[^}]*background: var\(--surface\);/);
+    expect(keyboardCss).toMatch(/\.vk-key\.is-next \.vk-number \{[^}]*background: var\(--accent\);/);
+    expect(contrastRatio(color('muted'), color('surface'))).toBeGreaterThanOrEqual(MIN);
+    expect(contrastRatio(color('bg'), color('accent'))).toBeGreaterThanOrEqual(MIN);
   });
 
   it('--bg on --accent is at least 4.5:1', () => {

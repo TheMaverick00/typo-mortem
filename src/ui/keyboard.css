@@ -73,11 +73,19 @@
   border-style: dashed;
 }
 
+/*
+ * The number sits on its own opaque --surface chip. A neighbouring key's weakness glow paints
+ * over this key, and without the chip --muted on that glow measured 4.11:1 (contrast.test.ts).
+ */
 .vk-number {
   position: absolute;
-  right: 0.25rem;
+  right: 0.2rem;
   bottom: 0.1rem;
+  padding: 0 0.12rem;
+  border-radius: 0.2rem;
+  background: var(--surface);
   font-size: 0.65rem;
+  line-height: 1.2;
   color: var(--muted);
 }
 
@@ -183,6 +191,7 @@
 }
 
 .vk-key.is-next .vk-number {
+  background: var(--accent);
   color: var(--bg);
 }
 
