@@ -14,13 +14,13 @@
   width: 6.5rem;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--cold-light) 35%, transparent));
+  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--text) 30%, transparent));
   animation: coroner-float 4s ease-in-out infinite alternate;
 }
 
 .coroner-body {
-  fill: color-mix(in srgb, var(--text) 85%, var(--cold-light));
-  stroke: color-mix(in srgb, var(--cold-light) 60%, var(--muted));
+  fill: var(--text);
+  stroke: var(--muted);
   stroke-width: 1.5;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .coroner-arm {
-  stroke: color-mix(in srgb, var(--cold-light) 60%, var(--muted));
+  stroke: var(--muted);
 }
 
 .coroner-eye,
@@ -44,7 +44,7 @@
 }
 
 .coroner-lens {
-  fill: color-mix(in srgb, var(--cold-light) 30%, transparent);
+  fill: color-mix(in srgb, var(--muted) 25%, transparent);
   stroke: var(--bg);
   stroke-width: 2.5;
 }

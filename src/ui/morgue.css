@@ -74,7 +74,7 @@
   );
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--text) 25%, transparent),
-    0 3px 8px color-mix(in srgb, var(--shadow) 70%, transparent);
+    0 3px 8px color-mix(in srgb, var(--bg) 80%, transparent);
 }
 
 .drawer-slot {
@@ -103,7 +103,7 @@
     color-mix(in srgb, var(--text) 70%, var(--muted)),
     color-mix(in srgb, var(--muted) 70%, var(--bg))
   );
-  box-shadow: 0 2px 3px color-mix(in srgb, var(--shadow) 80%, transparent);
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--bg) 85%, transparent);
 }
 
 /* Current stage: the drawer is pulled slightly open. A thin slit of cold light shows above it
@@ -112,7 +112,7 @@
   transform: translateY(0.3rem) scale(1.02);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--text) 35%, transparent),
-    0 6px 14px color-mix(in srgb, var(--shadow) 80%, transparent);
+    0 6px 14px color-mix(in srgb, var(--bg) 90%, transparent);
 }
 
 .toe-tag.is-current .drawer::before {
@@ -123,8 +123,8 @@
   left: 4%;
   height: 0.3rem;
   border-radius: 0.15rem;
-  background: color-mix(in srgb, var(--cold-light) 60%, var(--shadow));
-  box-shadow: 0 0 0.8rem 0.15rem color-mix(in srgb, var(--cold-light) 35%, transparent);
+  background: color-mix(in srgb, var(--cold-light) 30%, transparent);
+  box-shadow: 0 0 0.8rem 0.15rem color-mix(in srgb, var(--cold-light) 25%, transparent);
 }
 
 .toe-tag.is-current .drawer::after {

@@ -16,12 +16,12 @@
   letter-spacing: 0.02em;
 }
 
-/* Home: the app name, large. A static cold-light glow, no motion. */
+/* Home: the app name, large, with a faint static glow. No motion. */
 .screen h1.wordmark {
   font-size: clamp(2.75rem, 9vw, 4.75rem);
   line-height: 1;
   letter-spacing: 0.03em;
-  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--cold-light) 25%, transparent);
+  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--text) 20%, transparent);
 }
 
 .screen-title {
@@ -135,7 +135,7 @@
 
 .toe-tag.is-current article {
   border-color: var(--accent);
-  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--cold-light) 22%, transparent);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--accent) 25%, transparent);
   /* A slow 3 s breath that points to the stage to take next. Under reduced motion the
      global rule stops it and the static shadow above stays. */
   animation: tag-breathe 3s ease-in-out infinite alternate;
@@ -143,10 +143,10 @@
 
 @keyframes tag-breathe {
   from {
-    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--cold-light) 15%, transparent);
+    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--accent) 18%, transparent);
   }
   to {
-    box-shadow: 0 0 1.75rem color-mix(in srgb, var(--cold-light) 30%, transparent);
+    box-shadow: 0 0 1.75rem color-mix(in srgb, var(--accent) 35%, transparent);
   }
 }
 
