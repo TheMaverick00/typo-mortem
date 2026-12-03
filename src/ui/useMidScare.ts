@@ -107,8 +107,10 @@ export function useMidScare(options: Options): { readonly scare: ShowingMidScare
     if (scare === null) return;
     const timer = window.setTimeout(dismiss, MID_SCARE_SHOW_MS);
     const onKeyDown = (e: KeyboardEvent) => {
-      // Every key is swallowed while it shows; only Esc and Enter end it.
+      // Every key is swallowed while it shows; only Esc and Enter end it. Stopping it here also
+      // keeps the dismissing key from reaching the lesson's listener once it is back.
       e.preventDefault();
+      e.stopPropagation();
       if (isDismissKey(e.key, e.repeat)) dismiss();
     };
     window.addEventListener('keydown', onKeyDown, true);

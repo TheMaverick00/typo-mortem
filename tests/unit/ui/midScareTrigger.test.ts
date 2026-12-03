@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyEvent, createSession, type EngineEvent, type Session } from '../../../src/engine';
 import { Lesson } from '../../../src/ui/Lesson';
-import { MidScare } from '../../../src/ui/MidScare';
+import { MID_SCARE_TEXT, MidScare } from '../../../src/ui/MidScare';
 import {
   keystrokeOutcome,
   MID_SCARE_COOLDOWN_MS,
@@ -147,6 +147,10 @@ describe('MidScare (render)', () => {
     expect(count(html, 'class="mid-scare-spider"')).toBe(spiders.length);
     expect(html).toContain('--x3:');
     expect(html).not.toContain('mid-scare-hand');
+  });
+
+  it('announces a short line that is still true after the scare has closed', () => {
+    expect(MID_SCARE_TEXT).toBe('Three wrong keys. Slow down.');
   });
 
   it('dismisses itself after about 1.5 seconds', () => {

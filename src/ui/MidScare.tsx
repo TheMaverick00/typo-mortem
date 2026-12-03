@@ -5,7 +5,7 @@ import type { MidScareKind, SpiderPath } from './midScareTrigger';
 import './midScare.css';
 
 /** Announced politely when the scare shows (Lesson's live region). */
-export const MID_SCARE_TEXT = 'Three wrong keys. The clock is paused. Press Esc or Enter, or click, to carry on.';
+export const MID_SCARE_TEXT = 'Three wrong keys. Slow down.';
 
 type Props = {
   readonly kind: MidScareKind;
