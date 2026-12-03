@@ -1,0 +1,106 @@
+# Implementation Plan: progress-and-curriculum
+
+Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and `tests/unit/storage/`, and property tests in `tests/properties/curriculum/` and `tests/properties/storage/`. Property tests import their generators from `tests/properties/curriculum/arbitraries.ts`. Tasks marked `*` are optional. Every task ends with `npm run typecheck` and `npm test -- --run` passing.
+
+- [ ] 1. Purity guards, constants and stages
+- [ ] 1.1 Extend the purity guards to `src/curriculum` and `src/storage`
+  - Set `"include": ["src/engine", "src/coach", "src/curriculum", "src/storage"]` in `tsconfig.engine.json`.
+  - In `tests/unit/purity.test.ts`, glob both new folders and run the existing forbidden rules on them. Check that each folder has at least one file to scan.
+  - Add the rules from the design: no deep engine or coach import from either folder, no deep curriculum import from `src/storage`, and no `localStorage` outside `src/storage/localStorageAdapter.ts`.
+  - Add fixtures that flag `from '../coach/drill'`, `from '../curriculum/stages'` and `localStorage.getItem`, and allow `from '../coach'` and `from '../curriculum'`.
+  - _Requirements: R7.1 to R7.4. Design: Purity and boundaries_
+- [ ] 1.2 Add `src/curriculum/constants.ts` and `src/storage/constants.ts`
+  - `LESSON_LENGTH = 120`, `MAX_RESULTS = 200` and `STORAGE_KEY = 'typo-mortem:progress'`, with a unit test of the values.
+  - _Requirements: R7.5_
+- [ ] 1.3 Implement `src/curriculum/stages.ts` with unit tests
+  - `STAGES`, `getStage`, `allowedKeys` and `lastStageId`.
+  - Unit tests:
+    - The three stages match the R1 table exactly.
+    - Ids are 1 to n in order, and no key is the own key of two stages.
+    - Allowed keys are cumulative, end with space and have no duplicates, for each stage.
+    - `getStage` returns `undefined` for 0, 4, 1.5, NaN, and does not read `toString` from the prototype.
+    - `STAGES` is frozen.
+  - _Requirements: R1_
+- [ ] 1.4 Add `tests/properties/curriculum/arbitraries.ts`
+  - Engine result, saved result and progress generators as described in the design. The corrupt-input generator is added in task 4.4.
+  - _Design: Testing strategy_
+
+- [ ] 2. Saved results, unlocking and lessons
+- [ ] 2.1 Implement `src/curriculum/results.ts` with unit tests
+  - `SavedResult` and `toSavedResult`. Unit tests: every listed field is copied, `totalKeystrokes` is dropped, meta fields are added, and a frozen input is not mutated.
+  - _Requirements: R2_
+- [ ] 2.2 Implement `src/curriculum/unlock.ts` with unit tests
+  - `meetsThresholds` and `nextUnlockedStage`.
+  - Unit tests:
+    - Exactly 95 and exactly the minimum WPM meet; 94.9 or 0.1 WPM below do not; NaN does not.
+    - Two passing lessons in stage 1 unlock stage 2; one is not enough.
+    - A failing lesson between or after passes blocks unlocking; an older failure before the last two does not.
+    - A drill between two passing lessons neither counts nor breaks them up.
+    - Lessons in other stages do not count for stage N.
+    - Passing stage 2 lessons do not unlock stage 3 while stage 2 is locked.
+    - Stage 1 and stage 2 passes unlock stage 3 in one call.
+    - The stage never goes down, never passes the last stage, and a non-finite or out-of-range input is clamped.
+  - _Requirements: R3. Design: decisions 1 and 2_
+- [ ] 2.3 Property tests P3 and P4
+  - `tests/properties/curriculum/p03-no-unlock-below-threshold.test.ts`
+  - `tests/properties/curriculum/p04-drills-never-unlock.test.ts`
+  - _Requirements: R3.1 to R3.4. Properties: P3, P4 (required)_
+- [ ] 2.4 Implement `src/curriculum/lesson.ts` with unit tests
+  - `rotateTargets` and `generateLesson`. Unit tests:
+    - `rotateTargets` rotates left by `seed mod n`: seed 0 and seed n keep the order, seed 1 on stage 1 gives `s d f j k l ; a`, seed -1 gives `; a s d f j k l`, a fractional seed uses its whole part, and NaN or Infinity gives rotation 0. The input is not mutated.
+    - `generateLesson` passes the rotated own keys as targets, the stage's allowed keys and a length of 120 to the coach. Check this by comparing with a direct `generateDrill` call with those inputs.
+    - Across seeds 0 to n - 1, a different own key comes last each time.
+    - An unknown stage id gives `'unknown-stage'`.
+    - The same seed gives the same text, and different seeds usually give different text.
+    - Stage 2 text contains `g` and `h` at least 3 times each.
+  - _Requirements: R4. Design: decision 4_
+- [ ] 2.5 Property test P5: a lesson only uses the stage's allowed characters
+  - `tests/properties/curriculum/p05-lesson-characters.test.ts`
+  - _Requirements: R4.1, R4.3, R4.4. Property: P5 (required)_
+
+- [ ] 3. Progress model
+- [ ] 3.1 Implement `src/curriculum/progress.ts` with unit tests
+  - `Progress`, `Settings`, `Mode`, `defaultProgress`, `recordResult` and `resetProgress`.
+  - Unit tests:
+    - The default values match R5.1, and each call returns a new object.
+    - Recording appends a saved result and merges key stats, for both lessons and drills.
+    - The 201st result drops the oldest.
+    - Recording a second passing lesson unlocks the next stage; recording a drill never does.
+    - Settings are kept, and a frozen input progress is not mutated.
+    - `resetProgress` keeps the given settings and otherwise equals `defaultProgress()`, and does not mutate its input.
+  - _Requirements: R5.1, R5.2, R6. Design: decisions 3 and 5_
+- [ ]* 3.2 Property test P6: `recordResult` keeps at most 200 results in order
+  - `tests/properties/curriculum/p06-results-window.test.ts`
+  - _Requirements: R5.2. Property: P6 (optional)_
+- [ ] 3.3 Export the curriculum public API from `src/curriculum/index.ts`
+  - Keep the existing `HOME_ROW_CHARS` and `HOME_ROW_PASSAGE` exports. Add the stage, unlock, lesson and progress functions, the constants and the public types.
+  - Add a unit test that the index exports exactly these names.
+  - _Requirements: all of R1 to R4 and R6_
+
+- [ ] 4. Storage
+- [ ] 4.1 Implement `src/storage/adapter.ts` and `src/storage/localStorageAdapter.ts` with unit tests
+  - `StorageAdapter`, `createMemoryAdapter` and `createLocalStorageAdapter`.
+  - Unit tests with `vi.stubGlobal`: a working store reads and writes; a missing `localStorage`, a getter that throws and a `setItem` that throws each give `{ ok: false }` and never throw. Restore globals after each test.
+  - _Requirements: R5.3, R5.4. Design: decisions 6 and 9_
+- [ ] 4.2 Implement `src/storage/codec.ts` with unit tests
+  - `encodeProgress` and `decodeProgress`.
+  - Unit tests:
+    - Default progress round-trips.
+    - Invalid JSON, `null`, an array, another schema version, an out-of-range `unlockedStage`, an unknown stage id or kind in a result, a negative or non-finite number, `errors` above `attempts`, a bad `mode` and a missing setting each fail.
+    - Unknown extra fields are dropped. A `__proto__` key in `keyHistory` stays ordinary data.
+    - More than 200 stored results keeps the latest 200.
+  - _Requirements: R5.1, R5.6. Design: decision 7_
+- [ ] 4.3 Implement `src/storage/progressStore.ts` with unit tests
+  - `loadProgress` and `saveProgress`.
+  - Unit tests: missing data gives `'missing'`; corrupt data gives `'corrupt'`; an adapter that throws or returns `{ ok: false }` gives `'unavailable'` for load and `{ ok: false }` for save; a valid save then load gives no notice. Every failure returns a new default progress.
+  - _Requirements: R5.3, R5.5 to R5.10. Design: decision 8_
+- [ ] 4.4 Property tests P1 and P2
+  - Add the corrupt-input generator to `tests/properties/curriculum/arbitraries.ts`.
+  - `tests/properties/storage/p01-save-load-roundtrip.test.ts`
+  - `tests/properties/storage/p02-load-never-throws.test.ts`
+  - _Requirements: R5.5 to R5.10. Properties: P1, P2 (required)_
+- [ ] 4.5 Export the storage public API from `src/storage/index.ts` and run the final checks
+  - Export `loadProgress`, `saveProgress`, `createLocalStorageAdapter`, `createMemoryAdapter`, `STORAGE_KEY` and the public types. The codec stays internal.
+  - Add a unit test that the index exports exactly these names.
+  - Run `npm run typecheck`, `npm test -- --run` and `npm run build`.
+  - _Requirements: all_
