@@ -70,7 +70,8 @@
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: 1.25rem;
   margin: 0;
-  padding: 0;
+  /* Room for the tag strings above the first row. */
+  padding: 1.25rem 0 0;
   list-style: none;
 }
 
@@ -133,6 +134,45 @@
 .toe-tag.is-current article {
   border-color: var(--accent);
   box-shadow: 0 0 1.25rem color-mix(in srgb, var(--accent) 25%, transparent);
+  /* A slow 3 s breath that points to the stage to take next. Under reduced motion the
+     global rule stops it and the static shadow above stays. */
+  animation: tag-breathe 3s ease-in-out infinite alternate;
+}
+
+@keyframes tag-breathe {
+  from {
+    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  to {
+    box-shadow: 0 0 1.75rem color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+
+/* The string through the hole. Decorative SVG, drawn in --muted. */
+.toe-tag-string {
+  position: absolute;
+  top: -1.25rem;
+  left: 50%;
+  width: 2.5rem;
+  height: 2.625rem;
+  margin-left: -1.25rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Padlock beside "Locked". It takes the status colour. */
+.toe-tag-lock {
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.35em;
+  vertical-align: -0.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
 }
 
 .toe-tag.is-current .toe-tag-status {

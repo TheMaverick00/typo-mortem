@@ -52,6 +52,18 @@ describe('Morgue (render)', () => {
     expect(show(1)).not.toContain('role="status"');
   });
 
+  it('has a hidden ambient fog layer', () => {
+    expect(count(show(1), '<div class="fog fog-home" aria-hidden="true"></div>')).toBe(1);
+  });
+
+  it('gives every tag a hidden string, and a hidden padlock only beside "Locked"', () => {
+    const html = show(2);
+    expect(count(html, '<svg class="toe-tag-string" viewBox="0 0 40 42" aria-hidden="true"')).toBe(3);
+    expect(count(html, 'class="toe-tag-lock"')).toBe(1);
+    expect(html).toMatch(/<p class="toe-tag-status"><svg class="toe-tag-lock"[^>]*aria-hidden="true"[\s\S]*?<\/svg>Locked<\/p>/);
+    expect(show(3)).not.toContain('toe-tag-lock');
+  });
+
   it('shows the lesson error and a Settings button', () => {
     expect(text(show(1, null, true))).toContain('That lesson could not be built. Please try again.');
     expect(show(1)).toContain('>Settings</button>');

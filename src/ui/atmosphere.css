@@ -1,0 +1,90 @@
+/*
+ * Page atmosphere: vignette, grain and fog. Every layer sits behind content (z-index -1, no
+ * pointer events), so text on --surface or --paper is never covered. Text on the page
+ * background is checked against all layers at full strength in tests/unit/ui/contrast.test.ts.
+ * Strengths live in tokens.css. Painting order: vignette, then fog, then grain.
+ */
+
+/* Vignette: the centre column is lifted towards --surface and the edges stay --bg, so the eye
+   goes to the passage and the report. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 45%,
+    color-mix(in srgb, var(--surface) var(--vignette-lift), transparent),
+    transparent 100%
+  );
+}
+
+/* Grain: white fractal noise from an inline SVG at very low opacity. Never animated. */
+body::after {
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Fog: two soft --muted clouds that drift sideways. On Home it sets the mood; on the Lesson
+   screen it appears only while the clock is paused. Under prefers-reduced-motion the global
+   rule in tokens.css stops both animations, leaving a static haze. */
+.fog {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fog::before {
+  content: '';
+  position: absolute;
+  inset: -10% -50%;
+  background:
+    radial-gradient(
+      ellipse 30% 35% at 35% 70%,
+      color-mix(in srgb, var(--muted) var(--fog-strength), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 25% 30% at 65% 35%,
+      color-mix(in srgb, var(--muted) var(--fog-strength), transparent),
+      transparent 70%
+    );
+  animation: fog-drift var(--fog-drift) ease-in-out infinite alternate;
+}
+
+.fog-home {
+  --fog-strength: var(--fog-home);
+  --fog-drift: 60s;
+}
+
+.fog-paused {
+  --fog-strength: var(--fog-paused);
+  --fog-drift: 12s;
+  animation: fog-in 1.5s ease-out both;
+}
+
+@keyframes fog-drift {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+@keyframes fog-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

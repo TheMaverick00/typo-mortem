@@ -12,6 +12,18 @@
   --paper: #e9e2d0;
   --ink: #1b1530;
 
+  /* Atmosphere strengths (atmosphere.css). tests/unit/ui/contrast.test.ts reads these and
+     checks text contrast with every layer at full strength, so change them with that test. */
+  --glow-top: 12%;
+  --vignette-lift: 35%;
+  --fog-home: 4%;
+  --fog-paused: 6%;
+  --grain-opacity: 0.02;
+  --paper-grain-opacity: 0.1;
+
+  /* Headings only. System serif fonts, nothing downloaded. Body text stays system-ui. */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+
   color-scheme: dark;
 }
 
@@ -26,11 +38,15 @@ body {
   min-height: 100vh;
   /* Faint glow from above for atmosphere; text always sits on --bg or --surface. */
   background:
-    radial-gradient(ellipse at 50% -20%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    radial-gradient(ellipse at 50% -20%, color-mix(in srgb, var(--accent) var(--glow-top), transparent), transparent 60%),
     var(--bg);
   color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
+}
+h1,
+h2 {
+  font-family: var(--font-display);
 }
 
 :focus-visible {

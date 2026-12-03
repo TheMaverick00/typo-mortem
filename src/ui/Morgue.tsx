@@ -1,3 +1,4 @@
+import { Fog } from './Fog';
 import { Notice } from './Notice';
 import { LESSON_ERROR_TEXT, loadNoticeText, SAVE_FAILED_TEXT, type ShownLoadNotice } from './notices';
 import { stageCards } from './stageCards';
@@ -19,6 +20,7 @@ export function Morgue(props: Props) {
   const headingRef = useFocusHeading();
   return (
     <main className="screen morgue">
+      <Fog variant="home" />
       <h1 ref={headingRef} tabIndex={-1}>
         The Morgue (home)
       </h1>

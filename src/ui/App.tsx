@@ -12,6 +12,7 @@ import { Settings } from './Settings';
 import './tokens.css';
 import './lesson.css';
 import './app.css';
+import './atmosphere.css';
 
 /**
  * Owns the app state and performs every side effect: loading, saving, reading the clock and
