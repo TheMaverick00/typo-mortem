@@ -30,7 +30,7 @@ describe('Settings (render)', () => {
       /<input type="checkbox" checked=""\/>/,
     );
     expect(text(show({ sound: false, mode: 'haunted', firstRunAnswered: true }))).toContain(
-      'Scare sound (off by default)',
+      'Sound (off by default)',
     );
   });
 

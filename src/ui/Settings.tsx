@@ -18,7 +18,7 @@ type Props = {
   readonly onHome: () => void;
 };
 
-/** Settings: scare sound, mode, and Reset my data behind a confirmation. */
+/** Settings: sound, mode, and Reset my data behind a confirmation. */
 export function Settings({ settings, saveFailed, onSetSound, onSetMode, onReset, onHome }: Props) {
   const headingRef = useFocusHeading();
   const resetRef = useRef<HTMLButtonElement>(null);
@@ -42,9 +42,12 @@ export function Settings({ settings, saveFailed, onSetSound, onSetMode, onReset,
       <div className="setting">
         <label>
           <input type="checkbox" checked={settings.sound} onChange={(e) => onSetSound(e.currentTarget.checked)} />{' '}
-          Scare sound (off by default)
+          Sound (off by default)
         </label>
-        <p className="setting-help">Used only by the opt-in scare in Nightmare mode, and never during a lesson.</p>
+        <p className="setting-help">
+          A low drone on Home, in lessons and on the autopsy report (summary), in both modes. Nightmare mode adds a
+          heartbeat during lessons and the scare's shriek.
+        </p>
       </div>
 
       <fieldset className="setting">

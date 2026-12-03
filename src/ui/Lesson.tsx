@@ -17,6 +17,7 @@ import { TargetText } from './TargetText';
 import { useFocusHeading } from './useFocusHeading';
 import { useLessonInput } from './useLessonInput';
 import { useLiveSnapshot } from './useLiveSnapshot';
+import { useSound } from './SoundContext';
 import { VirtualKeyboard } from './VirtualKeyboard';
 import './tokens.css';
 import './lesson.css';
@@ -52,6 +53,20 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
   const session = state.phase === 'idle' ? null : state.session;
   useLessonInput(active, dispatch);
   const snapshot = useLiveSnapshot(session, active);
+  const started = hasStarted(session);
+
+  // Nightmare mode: a heartbeat during the lesson that races as live accuracy falls. It stops
+  // when the case ends. The engine suspends everything on window blur.
+  const engine = useSound();
+  const heartbeat = engine !== null && mode === 'nightmare' && active;
+  useEffect(() => {
+    if (!heartbeat || engine === null) return;
+    engine.setHeartbeat(true);
+    return () => engine.setHeartbeat(false);
+  }, [engine, heartbeat]);
+  useEffect(() => {
+    if (heartbeat) engine?.setAccuracy(snapshot?.accuracy ?? 100, started);
+  }, [engine, heartbeat, snapshot, started]);
 
   useEffect(() => {
     if (state.phase !== 'ended' || finished.current) return;
@@ -78,7 +93,7 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
       {waiting && <Fog variant="paused" smoke={mode === 'nightmare'} />}
       {session !== null && <TargetText session={session} />}
       <CoronerWaits waiting={waiting} />
-      <LiveStats started={hasStarted(session)} snapshot={snapshot} />
+      <LiveStats started={started} snapshot={snapshot} />
       <VirtualKeyboard nextChar={nextChar} />
       <div className="actions">
         <button type="button" className="button button-secondary" onClick={onLeave}>

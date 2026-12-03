@@ -1,61 +1,314 @@
 /**
- * The scare sound: the bundled "Evil Shreik" clip (Pixabay, see CREDITS.md), played through
- * Web Audio so its volume is capped and shaped. scare-safety.md: off by default, gain at most
- * 0.25 with a fade-in, only after a user gesture. It fades out when the scare is dismissed.
+ * The app's sound, all through one Web Audio graph with one master gain capped at 0.25
+ * (scare-safety.md). Off by default, and only created after a user gesture.
+ *
+ * - Ambient drone (both modes): three low, slightly detuned oscillators plus low-passed noise,
+ *   with a slow swell every 8 seconds. Fades in over 2 seconds. Ducks while the shriek plays.
+ * - Heartbeat (Nightmare mode, during a lesson): a "lub-dub" of two low thumps, from 60 bpm
+ *   towards 120 bpm as live accuracy falls, easing tempo beat by beat.
+ * - Shriek (Nightmare scare): the bundled "Evil Shreik" clip (Pixabay, see CREDITS.md).
+ *
+ * Every bus level is a share of the master. The loudest mixes (drone plus heartbeat, and the
+ * ducked drone plus the shriek) add up to at most 1, so the output never passes the cap.
+ * Synthesized sounds need no audio files and make no network requests.
  */
 
-/** The gain never goes above this. */
-export const SHRIEK_MAX_GAIN = 0.25;
-/** Fade-in time, so the clip never starts at full volume. */
+/** The master gain. Nothing is ever louder than this. */
+export const MASTER_MAX_GAIN = 0.25;
+
+/** Drone bus level, as a share of the master. */
+export const DRONE_LEVEL = 0.4;
+/** Drone bus level while the shriek plays. */
+export const DRONE_DUCK_LEVEL = 0.1;
+export const DRONE_FADE_IN_S = 2;
+export const DRONE_FADE_OUT_S = 1;
+/** One slow swell (up and back down) takes this long. */
+export const DRONE_SWELL_PERIOD_S = 8;
+/** The swell moves the drone between 1 - 2 * depth and 1 of its level. */
+export const DRONE_SWELL_DEPTH = 0.15;
+
+/** Heartbeat bus level, as a share of the master. */
+export const HEARTBEAT_LEVEL = 0.5;
+export const HEARTBEAT_FADE_IN_S = 1;
+export const HEARTBEAT_MIN_BPM = 60;
+export const HEARTBEAT_MAX_BPM = 120;
+/** At or below this live accuracy (percent) the heart races at its fastest. */
+export const HEARTBEAT_PANIC_ACCURACY = 80;
+/** The "dub" follows the "lub" after this long. */
+export const HEARTBEAT_DUB_DELAY_S = 0.16;
+
+/** Shriek level, as a share of the master. */
+export const SHRIEK_LEVEL = 0.85;
+/** The shriek's fade-in, so it never starts at full volume. */
 export const SHRIEK_FADE_IN_S = 0.08;
-/** Fade-out time when the scare closes before the clip ends. */
+/** The shriek's fade-out when the scare closes before the clip ends. */
 export const SHRIEK_FADE_OUT_S = 0.3;
 
-/** A playing shriek. stop() fades it out, then releases the audio. Safe to call more than once. */
+/** The drone's voices: [type, frequency in Hz, share of the drone]. The noise takes the rest. */
+export const DRONE_VOICES: readonly (readonly [OscillatorType, number, number])[] = [
+  ['sine', 43.65, 0.3],
+  ['sine', 44.2, 0.3],
+  ['triangle', 65.4, 0.2],
+];
+export const DRONE_NOISE_LEVEL = 0.2;
+
+/** The loudest the two busy mixes can get, as a share of the master. Both must stay at or under 1. */
+export function peakMixes(): { readonly lesson: number; readonly scare: number } {
+  return { lesson: DRONE_LEVEL + HEARTBEAT_LEVEL, scare: DRONE_DUCK_LEVEL + SHRIEK_LEVEL };
+}
+
+/**
+ * The heartbeat tempo for a live accuracy: 60 bpm at 100%, rising evenly to 120 bpm at 80% or
+ * below. Before the first keystroke, or with a non-finite accuracy, it rests at 60.
+ */
+export function heartbeatBpm(accuracy: number, started: boolean): number {
+  if (!started || !Number.isFinite(accuracy)) return HEARTBEAT_MIN_BPM;
+  const span = 100 - HEARTBEAT_PANIC_ACCURACY;
+  const fear = Math.min(1, Math.max(0, (100 - accuracy) / span));
+  return HEARTBEAT_MIN_BPM + fear * (HEARTBEAT_MAX_BPM - HEARTBEAT_MIN_BPM);
+}
+
+/** One beat's step towards the target tempo, so the tempo changes smoothly. Stays in 60..120. */
+export function easeBpm(current: number, target: number): number {
+  const next = current + (target - current) * 0.25;
+  return Math.min(HEARTBEAT_MAX_BPM, Math.max(HEARTBEAT_MIN_BPM, next));
+}
+
+/** A playing shriek. stop() fades it out, then releases it. Safe to call more than once. */
 export type ShriekHandle = { readonly stop: () => void };
 
 /** The parts of an audio element the shriek needs, so tests can pass a stand-in. */
 export type ShriekMedia = Pick<HTMLMediaElement, 'play' | 'pause'>;
 
+export type SoundEngine = {
+  /** Drone on or off: fades in over 2 seconds, out over 1. */
+  readonly setDrone: (on: boolean) => void;
+  /** Heartbeat on or off (Nightmare lessons only; the caller decides). */
+  readonly setHeartbeat: (on: boolean) => void;
+  /** Live accuracy for the heartbeat tempo. */
+  readonly setAccuracy: (accuracy: number, started: boolean) => void;
+  /** Plays the shriek, ducking the drone until it stops. Null if it cannot play. */
+  readonly playShriek: (media: ShriekMedia) => ShriekHandle | null;
+  /** Window blur: everything stops. */
+  readonly suspend: () => void;
+  /** Window focus: everything carries on. */
+  readonly resume: () => void;
+  /** Sound turned off: everything stops for good. */
+  readonly close: () => void;
+};
+
+export type Timers = {
+  readonly setInterval: (fn: () => void, ms: number) => number;
+  readonly clearInterval: (id: number) => void;
+  readonly setTimeout: (fn: () => void, ms: number) => void;
+};
+
+const browserTimers: Timers = {
+  setInterval: (fn, ms) => window.setInterval(fn, ms),
+  clearInterval: (id) => window.clearInterval(id),
+  setTimeout: (fn, ms) => void window.setTimeout(fn, ms),
+};
+
+/** How often the heartbeat scheduler wakes, and how far ahead it schedules beats. */
+const TICK_MS = 100;
+const LOOKAHEAD_S = 0.3;
+
 /**
- * Starts the clip at gain 0, ramps to SHRIEK_MAX_GAIN, and returns a handle to stop it. Returns
- * null, without a sound, when the browser has not seen a user gesture, or if anything fails.
- * Never throws.
+ * Builds the sound graph on `ctx`. Call it from a user gesture. It never throws: if Web Audio
+ * misbehaves, the sounds just stay quiet.
  */
-export function playShriek(
-  ctx: AudioContext,
-  media: ShriekMedia,
-  hasUserGesture: boolean,
-  later: (fn: () => void, ms: number) => void = (fn, ms) => void setTimeout(fn, ms),
-): ShriekHandle | null {
-  if (!hasUserGesture) return null;
-  try {
-    const t0 = ctx.currentTime;
-    const source = ctx.createMediaElementSource(media as HTMLMediaElement);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, t0);
-    gain.gain.linearRampToValueAtTime(SHRIEK_MAX_GAIN, t0 + SHRIEK_FADE_IN_S);
-    source.connect(gain);
-    gain.connect(ctx.destination);
-    let stopped = false;
-    const release = () => {
-      media.pause();
-      void ctx.close().catch(() => {});
-    };
-    // A blocked play() (autoplay policy) just means no sound.
-    void media.play().catch(release);
-    return {
-      stop: () => {
-        if (stopped) return;
-        stopped = true;
-        const now = ctx.currentTime;
-        gain.gain.cancelScheduledValues(now);
-        gain.gain.setValueAtTime(Math.min(gain.gain.value, SHRIEK_MAX_GAIN), now);
-        gain.gain.linearRampToValueAtTime(0, now + SHRIEK_FADE_OUT_S);
-        later(release, SHRIEK_FADE_OUT_S * 1000 + 50);
-      },
-    };
-  } catch {
-    return null;
+export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTimers): SoundEngine {
+  const master = ctx.createGain();
+  master.gain.value = MASTER_MAX_GAIN;
+  master.connect(ctx.destination);
+
+  // Drone: voices and noise into a swell gain, then the drone bus.
+  const droneBus = ctx.createGain();
+  droneBus.gain.value = 0;
+  droneBus.connect(master);
+  const swell = ctx.createGain();
+  swell.gain.value = 1 - DRONE_SWELL_DEPTH;
+  swell.connect(droneBus);
+  let droneOn = false;
+  let ducked = false;
+  let droneStarted = false;
+
+  function startDroneSources(): void {
+    if (droneStarted) return;
+    droneStarted = true;
+    const t = ctx.currentTime;
+    for (const [type, freq, level] of DRONE_VOICES) {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.value = freq;
+      const g = ctx.createGain();
+      g.gain.value = level;
+      osc.connect(g);
+      g.connect(swell);
+      osc.start(t);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer(ctx, 2);
+    noise.loop = true;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 180;
+    const ng = ctx.createGain();
+    ng.gain.value = DRONE_NOISE_LEVEL;
+    noise.connect(low);
+    low.connect(ng);
+    ng.connect(swell);
+    noise.start(t);
+    // The swell: a very slow sine nudging the drone level up and down.
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 1 / DRONE_SWELL_PERIOD_S;
+    const depth = ctx.createGain();
+    depth.gain.value = DRONE_SWELL_DEPTH;
+    lfo.connect(depth);
+    depth.connect(swell.gain);
+    lfo.start(t);
   }
+
+  function rampDrone(to: number, seconds: number): void {
+    const t = ctx.currentTime;
+    droneBus.gain.cancelScheduledValues(t);
+    droneBus.gain.setValueAtTime(droneBus.gain.value, t);
+    droneBus.gain.linearRampToValueAtTime(to, t + seconds);
+  }
+
+  // Heartbeat: thumps into a low-pass, then the heartbeat bus.
+  const heartBus = ctx.createGain();
+  heartBus.gain.value = 0;
+  const heartLow = ctx.createBiquadFilter();
+  heartLow.type = 'lowpass';
+  heartLow.frequency.value = 120;
+  heartLow.connect(heartBus);
+  heartBus.connect(master);
+  let heartTimer: number | null = null;
+  let bpm = HEARTBEAT_MIN_BPM;
+  let targetBpm = HEARTBEAT_MIN_BPM;
+  let nextBeat = 0;
+
+  function thump(at: number, from: number, level: number): void {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(from, at);
+    osc.frequency.exponentialRampToValueAtTime(32, at + 0.12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(level, at + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+    osc.connect(g);
+    g.connect(heartLow);
+    osc.start(at);
+    osc.stop(at + 0.2);
+  }
+
+  function scheduleBeats(): void {
+    while (nextBeat < ctx.currentTime + LOOKAHEAD_S) {
+      thump(nextBeat, 58, 1);
+      thump(nextBeat + HEARTBEAT_DUB_DELAY_S, 52, 0.7);
+      bpm = easeBpm(bpm, targetBpm);
+      nextBeat += 60 / bpm;
+    }
+  }
+
+  const safe = (fn: () => void) => {
+    try {
+      fn();
+    } catch {
+      // Sound is optional: a Web Audio failure never breaks the app.
+    }
+  };
+
+  return {
+    setDrone: (on) =>
+      safe(() => {
+        if (on === droneOn) return;
+        droneOn = on;
+        if (on) startDroneSources();
+        rampDrone(on ? (ducked ? DRONE_DUCK_LEVEL : DRONE_LEVEL) : 0, on ? DRONE_FADE_IN_S : DRONE_FADE_OUT_S);
+      }),
+    setHeartbeat: (on) =>
+      safe(() => {
+        if (on === (heartTimer !== null)) return;
+        const t = ctx.currentTime;
+        heartBus.gain.cancelScheduledValues(t);
+        heartBus.gain.setValueAtTime(heartBus.gain.value, t);
+        if (on) {
+          bpm = HEARTBEAT_MIN_BPM;
+          targetBpm = HEARTBEAT_MIN_BPM;
+          nextBeat = t + 0.1;
+          heartBus.gain.linearRampToValueAtTime(HEARTBEAT_LEVEL, t + HEARTBEAT_FADE_IN_S);
+          scheduleBeats();
+          heartTimer = timers.setInterval(() => safe(scheduleBeats), TICK_MS);
+        } else {
+          heartBus.gain.linearRampToValueAtTime(0, t + 0.2);
+          if (heartTimer !== null) timers.clearInterval(heartTimer);
+          heartTimer = null;
+        }
+      }),
+    setAccuracy: (accuracy, started) => {
+      targetBpm = heartbeatBpm(accuracy, started);
+    },
+    playShriek: (media) => {
+      try {
+        const t0 = ctx.currentTime;
+        const source = ctx.createMediaElementSource(media as HTMLMediaElement);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0, t0);
+        gain.gain.linearRampToValueAtTime(SHRIEK_LEVEL, t0 + SHRIEK_FADE_IN_S);
+        source.connect(gain);
+        gain.connect(master);
+        ducked = true;
+        if (droneOn) rampDrone(DRONE_DUCK_LEVEL, 0.3);
+        let stopped = false;
+        const release = () => {
+          media.pause();
+          source.disconnect();
+          ducked = false;
+          if (droneOn) rampDrone(DRONE_LEVEL, 1.5);
+        };
+        // A blocked play() (autoplay policy) just means no shriek.
+        void media.play().catch(() => {
+          stopped = true;
+          release();
+        });
+        return {
+          stop: () => {
+            if (stopped) return;
+            stopped = true;
+            const now = ctx.currentTime;
+            gain.gain.cancelScheduledValues(now);
+            gain.gain.setValueAtTime(Math.min(gain.gain.value, SHRIEK_LEVEL), now);
+            gain.gain.linearRampToValueAtTime(0, now + SHRIEK_FADE_OUT_S);
+            timers.setTimeout(() => safe(release), SHRIEK_FADE_OUT_S * 1000 + 50);
+          },
+        };
+      } catch {
+        return null;
+      }
+    },
+    suspend: () => safe(() => void ctx.suspend().catch(() => {})),
+    resume: () => safe(() => void ctx.resume().catch(() => {})),
+    close: () =>
+      safe(() => {
+        if (heartTimer !== null) timers.clearInterval(heartTimer);
+        heartTimer = null;
+        void ctx.close().catch(() => {});
+      }),
+  };
+}
+
+/** A buffer of white noise from a fixed sequence, so it sounds the same every time. */
+function noiseBuffer(ctx: BaseAudioContext, seconds: number): AudioBuffer {
+  const frames = Math.ceil(ctx.sampleRate * seconds);
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let seed = 0x2545f491;
+  for (let i = 0; i < frames; i++) {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    data[i] = seed / 0x80000000 - 1;
+  }
+  return buffer;
 }

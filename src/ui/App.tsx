@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Mode } from '../curriculum';
 import type { Result } from '../engine';
 import { createLocalStorageAdapter, loadProgress, saveProgress } from '../storage';
@@ -11,6 +11,7 @@ import { isFailedCase } from './nightmare';
 import { cooldownOver } from './scareState';
 import { freshSeed } from './seed';
 import { Settings } from './Settings';
+import { SoundProvider, useSoundEngine } from './SoundContext';
 import './tokens.css';
 import './lesson.css';
 import './app.css';
@@ -56,53 +57,63 @@ export function App() {
   const goHome = () => act({ type: 'go-morgue' });
 
   const { screen, progress } = state;
-  switch (screen.name) {
-    case 'first-run':
-      return <FirstRun onAnswer={(mode: Mode) => act({ type: 'answer-first-run', mode })} />;
-    case 'morgue':
-      return (
-        <Morgue
-          unlockedStage={progress.unlockedStage}
-          results={progress.results}
-          mode={progress.settings.mode}
-          loadNotice={state.loadNotice}
-          lessonError={state.lessonError}
-          saveFailed={state.saveFailed}
-          onStartLesson={(stageId) => act({ type: 'start-lesson', stageId, seed: freshSeed() })}
-          onDismissNotice={() => act({ type: 'dismiss-load-notice' })}
-          onOpenSettings={() => act({ type: 'open-settings' })}
-        />
-      );
-    case 'case':
-      return <Lesson
-          key={state.caseCount}
-          spec={screen.spec}
-          mode={progress.settings.mode}
-          onFinish={onFinish}
-          onLeave={onLeave}
-        />;
-    case 'autopsy':
-      return (
-        <Autopsy
-          view={screen.view}
-          saveFailed={state.saveFailed}
-          mode={progress.settings.mode}
-          sound={progress.settings.sound}
-          scareAllowed={scareView === screen.view}
-          onStartDrill={() => act({ type: 'start-drill' })}
-          onHome={goHome}
-        />
-      );
-    case 'settings':
-      return (
-        <Settings
-          settings={progress.settings}
-          saveFailed={state.saveFailed}
-          onSetSound={(sound) => act({ type: 'set-sound', sound })}
-          onSetMode={(mode) => act({ type: 'set-mode', mode })}
-          onReset={() => act({ type: 'reset' })}
-          onHome={goHome}
-        />
-      );
+  // Sound is off by default. The engine exists only while it is on, after a user gesture.
+  const engine = useSoundEngine(progress.settings.sound);
+  // The drone plays on Home, during a case and on the Autopsy screen, in both modes.
+  const droneScreen = screen.name === 'morgue' || screen.name === 'case' || screen.name === 'autopsy';
+  useEffect(() => {
+    engine?.setDrone(droneScreen);
+  }, [engine, droneScreen]);
+  return <SoundProvider value={engine}>{renderScreen()}</SoundProvider>;
+
+  function renderScreen(): ReactNode {
+    switch (screen.name) {
+      case 'first-run':
+        return <FirstRun onAnswer={(mode: Mode) => act({ type: 'answer-first-run', mode })} />;
+      case 'morgue':
+        return (
+          <Morgue
+            unlockedStage={progress.unlockedStage}
+            results={progress.results}
+            mode={progress.settings.mode}
+            loadNotice={state.loadNotice}
+            lessonError={state.lessonError}
+            saveFailed={state.saveFailed}
+            onStartLesson={(stageId) => act({ type: 'start-lesson', stageId, seed: freshSeed() })}
+            onDismissNotice={() => act({ type: 'dismiss-load-notice' })}
+            onOpenSettings={() => act({ type: 'open-settings' })}
+          />
+        );
+      case 'case':
+        return <Lesson
+            key={state.caseCount}
+            spec={screen.spec}
+            mode={progress.settings.mode}
+            onFinish={onFinish}
+            onLeave={onLeave}
+          />;
+      case 'autopsy':
+        return (
+          <Autopsy
+            view={screen.view}
+            saveFailed={state.saveFailed}
+            mode={progress.settings.mode}
+            scareAllowed={scareView === screen.view}
+            onStartDrill={() => act({ type: 'start-drill' })}
+            onHome={goHome}
+          />
+        );
+      case 'settings':
+        return (
+          <Settings
+            settings={progress.settings}
+            saveFailed={state.saveFailed}
+            onSetSound={(sound) => act({ type: 'set-sound', sound })}
+            onSetMode={(mode) => act({ type: 'set-mode', mode })}
+            onReset={() => act({ type: 'reset' })}
+            onHome={goHome}
+          />
+        );
+    }
   }
 }

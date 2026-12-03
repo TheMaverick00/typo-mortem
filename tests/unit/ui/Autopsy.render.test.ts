@@ -44,7 +44,7 @@ function view(errors: number, recent: TrendPoint[], change: Partial<AutopsyView>
 }
 
 const show = (v: AutopsyView, saveFailed = false, mode: 'haunted' | 'nightmare' = 'haunted', scareAllowed = true) =>
-  render(Autopsy, { view: v, saveFailed, mode, sound: false, scareAllowed, onStartDrill: noop, onHome: noop });
+  render(Autopsy, { view: v, saveFailed, mode, scareAllowed, onStartDrill: noop, onHome: noop });
 
 describe('Autopsy (render)', () => {
   it('pairs every section heading with its plain label', () => {

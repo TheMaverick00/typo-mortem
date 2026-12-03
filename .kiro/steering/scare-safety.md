@@ -49,6 +49,11 @@ description: Rules for jumpscare effects covering accessibility, sound, flashing
 - Off by default.
 - Gain at most 0.25, with a fade-in.
 - Only after a user gesture.
+- All sounds share one master gain capped at 0.25. Their levels are shares of it, and the loudest mixes add up to at most 1, so the output never passes the cap.
+- Ambient drone (both modes): on Home, in lessons and on the Autopsy screen. Low, slightly detuned oscillators (40 to 80 Hz) and low-passed noise with a slow 8-second swell. Fades in over 2 seconds. Ducks while the shriek plays.
+- Heartbeat (Nightmare mode, during a lesson only): a lub-dub of two low thumps, from 60 bpm towards 120 bpm as live accuracy falls, easing tempo beat by beat. It stops when the case (session) ends.
+- Shriek (the scare): the bundled clip, faded in, ducking the drone, faded out when the scare closes. Silent under reduced motion.
+- Everything stops when the window loses focus, and carries on when it returns.
 
 ## Reduced motion
 Under `prefers-reduced-motion`, use a static card with no sound.

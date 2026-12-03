@@ -1,96 +1,191 @@
 import { describe, expect, it } from 'vitest';
 import shriekUrl from '../../../src/ui/audio/shriek.mp3';
 import {
-  playShriek,
+  createSoundEngine,
+  DRONE_DUCK_LEVEL,
+  DRONE_FADE_IN_S,
+  DRONE_LEVEL,
+  DRONE_NOISE_LEVEL,
+  DRONE_SWELL_DEPTH,
+  DRONE_SWELL_PERIOD_S,
+  DRONE_VOICES,
+  easeBpm,
+  HEARTBEAT_MAX_BPM,
+  HEARTBEAT_MIN_BPM,
+  heartbeatBpm,
+  MASTER_MAX_GAIN,
+  peakMixes,
   SHRIEK_FADE_IN_S,
   SHRIEK_FADE_OUT_S,
-  SHRIEK_MAX_GAIN,
+  SHRIEK_LEVEL,
   type ShriekMedia,
+  type Timers,
 } from '../../../src/ui/scareSound';
 
-/** Stand-ins for an AudioContext and an audio element that record what the shriek does. */
-function fakes(playResult: Promise<void> = Promise.resolve()) {
-  const ramps: [string, number, number][] = [];
+type Ramp = [kind: string, value: number, at: number];
+
+/** A stand-in AudioContext. Each gain records its ramps under the order it was created. */
+function fakeContext() {
+  const gains: { value: number; ramps: Ramp[] }[] = [];
   const log: string[] = [];
-  const gain = {
-    value: 0,
-    setValueAtTime: (v: number, t: number) => ramps.push(['set', v, t]),
-    linearRampToValueAtTime: (v: number, t: number) => ramps.push(['ramp', v, t]),
-    cancelScheduledValues: () => ramps.push(['cancel', 0, 0]),
-  };
+  const param = (rec?: { value: number; ramps: Ramp[] }) => ({
+    get value() {
+      return rec?.value ?? 0;
+    },
+    set value(v: number) {
+      if (rec) rec.value = v;
+    },
+    setValueAtTime: (v: number, t: number) => rec?.ramps.push(['set', v, t]),
+    linearRampToValueAtTime: (v: number, t: number) => rec?.ramps.push(['ramp', v, t]),
+    exponentialRampToValueAtTime: () => {},
+    cancelScheduledValues: () => {},
+  });
+  const node = () => ({ connect: () => {}, disconnect: () => {} });
   const ctx = {
-    currentTime: 10,
+    currentTime: 0,
+    sampleRate: 100,
     destination: {},
-    createMediaElementSource: () => ({ connect: () => log.push('source→gain') }),
-    createGain: () => ({ gain, connect: () => log.push('gain→out') }),
-    close: () => {
-      log.push('close');
-      return Promise.resolve();
+    createGain: () => {
+      const rec = { value: 1, ramps: [] as Ramp[] };
+      gains.push(rec);
+      return { ...node(), gain: param(rec) };
     },
-  } as unknown as AudioContext;
-  const media: ShriekMedia = {
-    play: () => {
-      log.push('play');
-      return playResult;
-    },
-    pause: () => log.push('pause'),
+    createOscillator: () => ({ ...node(), type: '', frequency: param(), start: () => log.push('osc'), stop: () => {} }),
+    createBiquadFilter: () => ({ ...node(), type: '', frequency: param(), Q: param() }),
+    createBuffer: (_c: number, frames: number) => ({ getChannelData: () => new Float32Array(frames) }),
+    createBufferSource: () => ({ ...node(), buffer: null, loop: false, start: () => log.push('noise') }),
+    createMediaElementSource: () => node(),
+    suspend: () => (log.push('suspend'), Promise.resolve()),
+    resume: () => (log.push('resume'), Promise.resolve()),
+    close: () => (log.push('close'), Promise.resolve()),
   };
-  const timers: (() => void)[] = [];
-  const later = (fn: () => void) => void timers.push(fn);
-  return { ctx, media, ramps, log, timers, later, gain };
+  const intervals = new Map<number, () => void>();
+  const timeouts: (() => void)[] = [];
+  let id = 0;
+  const timers: Timers = {
+    setInterval: (fn) => (intervals.set(++id, fn), id),
+    clearInterval: (i) => void intervals.delete(i),
+    setTimeout: (fn) => void timeouts.push(fn),
+  };
+  const engine = createSoundEngine(ctx as unknown as AudioContext, timers);
+  // Created in this order: master, drone bus, swell, heartbeat bus.
+  const [master, droneBus, , heartBus] = gains;
+  return { engine, ctx, gains, master: master!, droneBus: droneBus!, heartBus: heartBus!, log, intervals, timeouts };
 }
+
+const media = (log: string[], play: Promise<void> = Promise.resolve()): ShriekMedia => ({
+  play: () => (log.push('play'), play),
+  pause: () => void log.push('pause'),
+});
+
+describe('levels', () => {
+  it('caps the master at 0.25, and the busiest mixes never pass it', () => {
+    expect(MASTER_MAX_GAIN).toBe(0.25);
+    const { lesson, scare } = peakMixes();
+    expect(lesson).toBeLessThanOrEqual(1);
+    expect(scare).toBeLessThanOrEqual(1);
+    expect(DRONE_DUCK_LEVEL).toBeLessThan(DRONE_LEVEL);
+  });
+
+  it('builds the drone from low, slightly detuned voices plus noise that add up to 1', () => {
+    const freqs = DRONE_VOICES.map(([, f]) => f);
+    expect(DRONE_VOICES.length).toBeGreaterThanOrEqual(2);
+    expect(DRONE_VOICES.length).toBeLessThanOrEqual(3);
+    for (const f of freqs) {
+      expect(f).toBeGreaterThanOrEqual(40);
+      expect(f).toBeLessThanOrEqual(80);
+    }
+    expect(Math.abs(freqs[0]! - freqs[1]!)).toBeLessThan(2);
+    const shares = DRONE_VOICES.reduce((s, [, , l]) => s + l, 0) + DRONE_NOISE_LEVEL;
+    expect(shares).toBeCloseTo(1, 10);
+    expect(DRONE_SWELL_PERIOD_S).toBe(8);
+    expect(1 - 2 * DRONE_SWELL_DEPTH).toBeGreaterThan(0);
+  });
+});
+
+describe('heartbeatBpm and easeBpm', () => {
+  it('rests at 60 bpm and races to 120 as accuracy falls to 80%', () => {
+    expect(heartbeatBpm(100, true)).toBe(60);
+    expect(heartbeatBpm(90, true)).toBe(90);
+    expect(heartbeatBpm(80, true)).toBe(120);
+    expect(heartbeatBpm(10, true)).toBe(120);
+    expect(heartbeatBpm(0, false)).toBe(60);
+    expect(heartbeatBpm(Number.NaN, true)).toBe(60);
+  });
+
+  it('eases a quarter of the way per beat, within 60..120', () => {
+    expect(easeBpm(60, 120)).toBe(75);
+    expect(easeBpm(120, 60)).toBe(105);
+    expect(easeBpm(200, 200)).toBe(HEARTBEAT_MAX_BPM);
+    expect(easeBpm(10, 10)).toBe(HEARTBEAT_MIN_BPM);
+  });
+});
+
+describe('createSoundEngine', () => {
+  it('sets the master to the cap and makes no sound until asked', () => {
+    const f = fakeContext();
+    expect(f.master.value).toBe(MASTER_MAX_GAIN);
+    expect(f.log).toEqual([]);
+  });
+
+  it('fades the drone in over 2 seconds, and starts its sources once', () => {
+    const f = fakeContext();
+    f.engine.setDrone(true);
+    f.engine.setDrone(true);
+    expect(f.droneBus.ramps.at(-1)).toEqual(['ramp', DRONE_LEVEL, DRONE_FADE_IN_S]);
+    expect(f.log.filter((l) => l === 'noise')).toHaveLength(1);
+    f.engine.setDrone(false);
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(0);
+  });
+
+  it('ducks the drone while the shriek plays, and brings it back after', () => {
+    const f = fakeContext();
+    f.engine.setDrone(true);
+    const handle = f.engine.playShriek(media(f.log))!;
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_DUCK_LEVEL);
+    const shriek = f.gains.at(-1)!;
+    expect(shriek.ramps[0]).toEqual(['set', 0, 0]);
+    expect(shriek.ramps[1]).toEqual(['ramp', SHRIEK_LEVEL, SHRIEK_FADE_IN_S]);
+    handle.stop();
+    handle.stop();
+    expect(shriek.ramps.at(-1)).toEqual(['ramp', 0, SHRIEK_FADE_OUT_S]);
+    expect(f.timeouts).toHaveLength(1);
+    f.timeouts[0]!();
+    expect(f.log).toContain('pause');
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_LEVEL);
+  });
+
+  it('releases the shriek when the browser blocks playback', async () => {
+    const f = fakeContext();
+    f.engine.playShriek(media(f.log, Promise.reject(new Error('NotAllowedError'))));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(f.log).toContain('pause');
+  });
+
+  it('runs the heartbeat on a timer that stops when it is turned off', () => {
+    const f = fakeContext();
+    f.engine.setHeartbeat(true);
+    expect(f.intervals.size).toBe(1);
+    expect(f.log.filter((l) => l === 'osc').length).toBeGreaterThanOrEqual(2);
+    f.engine.setAccuracy(85, true);
+    f.engine.setHeartbeat(false);
+    expect(f.intervals.size).toBe(0);
+    expect(f.heartBus.ramps.at(-1)![1]).toBe(0);
+  });
+
+  it('suspends on blur, resumes on focus, and closes for good', () => {
+    const f = fakeContext();
+    f.engine.setHeartbeat(true);
+    f.engine.suspend();
+    f.engine.resume();
+    f.engine.close();
+    expect(f.log).toEqual(expect.arrayContaining(['suspend', 'resume', 'close']));
+    expect(f.intervals.size).toBe(0);
+  });
+});
 
 describe('shriek asset', () => {
   it('is bundled from the repo', () => {
     expect(shriekUrl).toMatch(/shriek\.mp3$/);
-  });
-});
-
-describe('playShriek', () => {
-  it('stays silent before a user gesture', () => {
-    const f = fakes();
-    expect(playShriek(f.ctx, f.media, false, f.later)).toBeNull();
-    expect(f.log).toEqual([]);
-  });
-
-  it('starts at gain 0 and fades in to at most 0.25', () => {
-    const f = fakes();
-    expect(playShriek(f.ctx, f.media, true, f.later)).not.toBeNull();
-    expect(SHRIEK_MAX_GAIN).toBe(0.25);
-    expect(f.ramps[0]).toEqual(['set', 0, 10]);
-    expect(f.ramps[1]).toEqual(['ramp', SHRIEK_MAX_GAIN, 10 + SHRIEK_FADE_IN_S]);
-    expect(SHRIEK_FADE_IN_S).toBeGreaterThan(0);
-    for (const [, v] of f.ramps) expect(v).toBeLessThanOrEqual(SHRIEK_MAX_GAIN);
-    expect(f.log).toEqual(['source→gain', 'gain→out', 'play']);
-  });
-
-  it('fades out on stop, then pauses and closes, once', () => {
-    const f = fakes();
-    const handle = playShriek(f.ctx, f.media, true, f.later)!;
-    f.gain.value = 0.25;
-    handle.stop();
-    handle.stop();
-    expect(f.ramps.at(-1)).toEqual(['ramp', 0, 10 + SHRIEK_FADE_OUT_S]);
-    expect(f.timers).toHaveLength(1);
-    f.timers[0]!();
-    expect(f.log.slice(-2)).toEqual(['pause', 'close']);
-  });
-
-  it('releases the audio when the browser blocks playback', async () => {
-    const f = fakes(Promise.reject(new Error('NotAllowedError')));
-    playShriek(f.ctx, f.media, true, f.later);
-    await new Promise((r) => setTimeout(r, 0));
-    expect(f.log).toContain('pause');
-    expect(f.log).toContain('close');
-  });
-
-  it('returns null instead of throwing when Web Audio fails', () => {
-    const broken = {
-      currentTime: 0,
-      createMediaElementSource: () => {
-        throw new Error('no audio');
-      },
-    } as unknown as AudioContext;
-    expect(playShriek(broken, fakes().media, true)).toBeNull();
   });
 });

@@ -20,7 +20,8 @@ import { HeadingText } from './HeadingText';
 import { isFailedCase } from './nightmare';
 import { NightmareScare, SCARE_TEXT } from './NightmareScare';
 import { initialScare, isDismissKey, pauseMs, SCARE_AUTO_DISMISS_MS, scareReducer } from './scareState';
-import { playShriek, type ShriekHandle } from './scareSound';
+import type { ShriekHandle } from './scareSound';
+import { useSound } from './SoundContext';
 import shriekUrl from './audio/shriek.mp3';
 import { Heatmap } from './Heatmap';
 import { Notice } from './Notice';
@@ -32,8 +33,6 @@ type Props = {
   readonly view: AutopsyView;
   readonly saveFailed: boolean;
   readonly mode: Mode;
-  /** The scare sound setting. Off by default. */
-  readonly sound: boolean;
   /** False while the 30-second scare cooldown runs. Blood still shows on a failed case. */
   readonly scareAllowed: boolean;
   readonly onStartDrill: () => void;
@@ -41,7 +40,9 @@ type Props = {
 };
 
 /** The Autopsy screen: the autopsy report (summary) of the case that just ended. */
-export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDrill, onHome }: Props) {
+export function Autopsy({ view, saveFailed, mode, scareAllowed, onStartDrill, onHome }: Props) {
+  // Null while sound is off: then the scare is silent.
+  const engine = useSound();
   const { report, unlocked } = view;
   const { vitals, prescription } = report;
   const failed = isFailedCase(mode, vitals.accuracy);
@@ -93,15 +94,15 @@ export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDr
       dispatchScare('dismiss');
     };
     window.addEventListener('keydown', onKeyDown);
-    if (sound && !played.current && !prefersReducedMotion()) {
+    if (engine !== null && !played.current && !prefersReducedMotion()) {
       played.current = true;
-      shriek.current = playScareSound();
+      shriek.current = playScareSound(engine);
     }
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [showing, sound]);
+  }, [showing, engine]);
 
   // Fade the shriek out when the scare closes. Not in the effect cleanup above, so React's
   // development double-run cannot cut it off.
@@ -229,17 +230,11 @@ function prefersReducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/**
- * Starts the shriek. The case ended on a keystroke, so the browser has normally seen a user
- * gesture; without the userActivation API we assume it has not, and stay silent.
- */
-function playScareSound(): ShriekHandle | null {
-  const Ctx = typeof AudioContext === 'function' ? AudioContext : undefined;
-  if (Ctx === undefined || typeof Audio !== 'function') return null;
+/** Plays the shriek through the shared engine, which ducks the drone while it plays. */
+function playScareSound(engine: NonNullable<ReturnType<typeof useSound>>): ShriekHandle | null {
+  if (typeof Audio !== 'function') return null;
   try {
-    const gesture = navigator.userActivation?.hasBeenActive ?? false;
-    if (!gesture) return null;
-    return playShriek(new Ctx(), new Audio(shriekUrl), gesture);
+    return engine.playShriek(new Audio(shriekUrl));
   } catch {
     // No sound is fine: the scare is visual first.
     return null;
