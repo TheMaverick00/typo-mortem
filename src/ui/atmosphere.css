@@ -16,7 +16,13 @@ html::before {
   z-index: -1;
   width: min(70rem, 100vw);
   height: 100vh;
-  transform: translateX(-50%);
+  /* Nightmare lessons dim and narrow it as errors build (Creep.tsx sets the two variables).
+     Each step eases over 1.2s; under reduced motion it jumps to the final state. */
+  opacity: var(--light-opacity, 1);
+  transform: translateX(-50%) scaleX(var(--light-width, 1));
+  transition:
+    opacity 1.2s ease-in-out,
+    transform 1.2s ease-in-out;
   clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%);
   background: linear-gradient(
     to bottom,

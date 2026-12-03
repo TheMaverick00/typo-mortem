@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Creep } from '../../../src/ui/Creep';
-import { CREEP_STEPS, creepLevel } from '../../../src/ui/creepLevel';
+import { CREEP_STEPS, creepLevel, LIGHT_MIN_OPACITY, LIGHT_MIN_WIDTH, lightOut } from '../../../src/ui/creepLevel';
 import { Lesson } from '../../../src/ui/Lesson';
 import { noop, render } from './render';
 
@@ -22,6 +22,22 @@ describe('creepLevel', () => {
     expect(creepLevel('nightmare', -3)).toBe(0);
     expect(creepLevel('nightmare', Number.NaN)).toBe(0);
     expect(creepLevel('nightmare', 2.9)).toBe(2 / 8);
+  });
+});
+
+describe('lightOut', () => {
+  it('leaves the light alone at level 0 and nearly puts it out at full darkness', () => {
+    expect(lightOut(0)).toEqual({ opacity: 1, width: 1 });
+    expect(lightOut(1).opacity).toBeCloseTo(LIGHT_MIN_OPACITY, 10);
+    expect(lightOut(1).width).toBeCloseTo(LIGHT_MIN_WIDTH, 10);
+    expect(LIGHT_MIN_OPACITY).toBe(0.15);
+    expect(LIGHT_MIN_WIDTH).toBe(0.4);
+  });
+
+  it('clamps odd levels', () => {
+    expect(lightOut(-1)).toEqual(lightOut(0));
+    expect(lightOut(5)).toEqual(lightOut(1));
+    expect(lightOut(Number.NaN)).toEqual(lightOut(0));
   });
 });
 

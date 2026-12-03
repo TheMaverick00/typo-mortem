@@ -31,7 +31,10 @@ description: Rules for jumpscare effects covering accessibility, sound, flashing
 ## Creeping darkness (Nightmare mode, during a lesson)
 - Each error darkens the side edges by one step, over 1.2 seconds per step. 8 errors reach full strength.
 - Full strength is the vignette corner the contrast test checks (`--shadow` at `--vignette-edge`). It only darkens.
-- It grows only in the side margins outside the content column, so it never covers or goes behind the passage.
+- The side bands grow only in the side margins outside the content column, so they never cover the passage.
+- The overhead light goes out with it: each step dims the light cone (down to 15% of its brightness) and narrows it (down to 40% of its width).
+  - This is the one allowed exception to "nothing moves behind the passage while typing". The passage sits on an opaque panel, so its text and background never change; only the light around and behind the panel dims.
+  - The light only ever gets dimmer, so page text only gains contrast. It comes back when the lesson ends.
 - Under reduced motion each step appears at its final state. A new lesson starts with none.
 ## Blood (Nightmare mode only)
 - Nightmare mode may use stylized blood as a visual effect: drips, splatters and smears.
