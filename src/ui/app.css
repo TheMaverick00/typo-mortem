@@ -261,6 +261,8 @@
 }
 
 .setting input {
+  /* A long label must not squeeze the radio or checkbox narrower than its 1.1rem. */
+  flex: none;
   accent-color: var(--accent);
   width: 1.1rem;
   height: 1.1rem;
@@ -274,7 +276,8 @@
 
 /* Reset dialog */
 .dialog {
-  max-width: 28rem;
+  /* Keeps a 1rem gap from each screen edge on narrow (360 px) screens. */
+  max-width: min(28rem, calc(100% - 2rem));
   padding: 1.5rem;
   border: 1px solid var(--muted);
   border-radius: 0.5rem;
