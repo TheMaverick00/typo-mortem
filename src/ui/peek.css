@@ -1,0 +1,70 @@
+/*
+ * Peek-ins (Nightmare mode, Lesson screen). The image sits in a side margin outside the 52rem
+ * content column, with a 1rem gap from the column, behind the content (z-index -1), so it never
+ * covers the passage, the next-key highlight or any text. Below 65rem of screen width there is
+ * no room, so none show (the hook does not start one either).
+ *
+ * Its black background disappears with mix-blend-mode: screen. It slides in from the screen
+ * edge, stays about a second and slides back (2.2 s in all, no flashing). Under
+ * prefers-reduced-motion the animation is removed and the resting style is the visible state,
+ * so it appears still, then goes when the hook removes it.
+ */
+.peek-in {
+  --peek-margin: max(0px, (100vw - 52rem) / 2);
+  position: fixed;
+  top: calc(var(--y) * 100%);
+  z-index: -1;
+  width: min(16rem, calc(var(--peek-margin) - 1rem));
+  pointer-events: none;
+}
+
+.peek-in.is-left {
+  left: 0;
+  animation: peek-left var(--peek-ms) ease-in-out both;
+}
+
+.peek-in.is-right {
+  right: 0;
+  animation: peek-right var(--peek-ms) ease-in-out both;
+}
+
+/* The drawer looks out from the right side, so it is mirrored on the left. */
+.peek-in.is-left.is-drawer img {
+  transform: scaleX(-1);
+}
+
+.peek-in img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: screen;
+  user-select: none;
+}
+
+@keyframes peek-left {
+  0%,
+  100% {
+    transform: translateX(-100%);
+  }
+  27%,
+  73% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes peek-right {
+  0%,
+  100% {
+    transform: translateX(100%);
+  }
+  27%,
+  73% {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 65rem) {
+  .peek-in {
+    display: none;
+  }
+}

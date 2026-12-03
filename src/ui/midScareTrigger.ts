@@ -3,19 +3,17 @@ import type { Mode } from '../curriculum';
 import type { Session } from '../engine';
 
 /**
- * The mid-lesson scare (Nightmare mode): 3 wrong keystrokes trigger it (in total, not in a row:
- * correct keys in between do not reset the count), at most twice
- * per lesson, and never within 15 seconds of the last scare of either kind. Pure logic only;
- * Lesson.tsx and MidScare.tsx do the rest.
+ * The mid-lesson scares (Nightmare mode), as pure logic. Lesson.tsx and useMidScare.ts do the
+ * rest (scare-safety.md):
+ * - Pop-ups: full scares at seeded random times. Every POP_CHECK_MS of active typing there is a
+ *   small chance, raised by each wrong key in the last POP_ERROR_WINDOW_MS of active typing.
+ * - Peek-ins: an image slides into a side margin at seeded times every 15 to 35 seconds of active
+ *   typing, and sometimes on a new error. Atmosphere only: no pause, no cooldown.
+ * Times called `activeMs` are the engine's active typing time; `now` and `lastScareAt` are
+ * performance.now(), so the cooldown counts real time.
  */
 
-/** Wrong keystrokes since the lesson began or the last scare, in any order, that trigger a scare. */
-export const MID_SCARE_MISSES = 3;
-/** Scares per lesson, at most. */
-export const MID_SCARE_MAX = 2;
-/** No mid-lesson scare within this long of the last scare of either kind. */
-export const MID_SCARE_COOLDOWN_MS = 15_000;
-/** It dismisses itself after this long. */
+/** A pop-up dismisses itself after this long. */
 export const MID_SCARE_SHOW_MS = 1500;
 
 export type Keystroke = 'correct' | 'wrong' | 'ignored';
@@ -30,59 +28,182 @@ export function keystrokeOutcome(before: Session, after: Session): Keystroke {
   return 'ignored';
 }
 
-export type MidScareState = {
-  /** Wrong keystrokes since the lesson began or the last scare. Correct keys never reset it. */
-  readonly misses: number;
-  /** Scares so far this lesson. */
+/** A number from a seed and a few integers, for one seeded roll in [0, 1). */
+function roll(seed: number, ...parts: number[]): number {
+  let s = Number.isFinite(seed) ? Math.floor(seed) | 0 : 0;
+  for (const p of parts) s = (Math.imul(s ^ (Number.isFinite(p) ? Math.floor(p) | 0 : 0), 0x9e3779b1) + 0x6d2b79f5) | 0;
+  return createRng(s)();
+}
+
+// ---- Pop-ups ----
+
+/** One chance roll every this many ms of active typing. */
+export const POP_CHECK_MS = 2000;
+/** The chance per roll with no recent errors... */
+export const POP_BASE_CHANCE = 0.03;
+/** ...plus this much for each wrong key in the last POP_ERROR_WINDOW_MS of active typing... */
+export const POP_ERROR_CHANCE = 0.04;
+export const POP_ERROR_WINDOW_MS = 10_000;
+/** ...never more than this. */
+export const POP_MAX_CHANCE = 0.4;
+/** No pop-up before this much active typing. */
+export const POP_GRACE_MS = 5000;
+/** No pop-up within this long of the last scare of any kind (real time). */
+export const POP_COOLDOWN_MS = 20_000;
+/** Pop-ups per lesson, at most. */
+export const POP_MAX = 3;
+
+export const POP_KINDS = ['hand', 'spiders', 'corpse', 'glass', 'crawler', 'mannequin'] as const;
+export type MidScareKind = (typeof POP_KINDS)[number];
+
+/** Wrong keys with an active time in the last POP_ERROR_WINDOW_MS before `activeMs`. */
+export function recentErrors(errorTimes: readonly number[], activeMs: number): number {
+  if (!Number.isFinite(activeMs)) return 0;
+  return errorTimes.filter((t) => Number.isFinite(t) && t <= activeMs && t > activeMs - POP_ERROR_WINDOW_MS).length;
+}
+
+/** The chance per roll for a number of recent errors. Never lower for more errors. */
+export function popChance(errors: number): number {
+  const n = Number.isFinite(errors) ? Math.max(0, Math.floor(errors)) : 0;
+  return Math.min(POP_MAX_CHANCE, POP_BASE_CHANCE + n * POP_ERROR_CHANCE);
+}
+
+/** True when a pop-up may start at `now`. Non-finite or backwards times never allow it. */
+export function popCooldownOver(lastScareAt: number | null, now: number): boolean {
+  if (lastScareAt === null) return Number.isFinite(now);
+  return now - lastScareAt >= POP_COOLDOWN_MS;
+}
+
+/** The next pop-up's kind, from the seed, never the same as the last one. */
+export function popKind(seed: number, index: number, last: MidScareKind | null): MidScareKind {
+  const pool = POP_KINDS.filter((k) => k !== last);
+  return pool[Math.floor(roll(seed, 1, index) * pool.length)] ?? pool[0]!;
+}
+
+export type PopState = {
+  /** The last roll's number (activeMs / POP_CHECK_MS, rounded down). */
+  readonly checks: number;
+  /** Pop-ups so far this lesson. */
   readonly count: number;
+  readonly last: MidScareKind | null;
 };
 
-export const MID_SCARE_START: MidScareState = { misses: 0, count: 0 };
+export const POP_START: PopState = { checks: 0, count: 0, last: null };
 
-export type MidScareInput = {
+export type PopInput = {
   readonly mode: Mode;
-  readonly outcome: Keystroke;
-  /** performance.now() of the keystroke. */
+  readonly seed: number;
+  readonly activeMs: number;
+  /** Active times of the lesson's wrong keys. */
+  readonly errorTimes: readonly number[];
   readonly now: number;
-  /** performance.now() when the last scare of either kind began, or null. */
   readonly lastScareAt: number | null;
 };
 
-/** True when a mid-lesson scare may start at `now`. Non-finite or backwards times never allow it. */
-export function midScareCooldownOver(lastScareAt: number | null, now: number): boolean {
-  if (lastScareAt === null) return Number.isFinite(now);
-  return now - lastScareAt >= MID_SCARE_COOLDOWN_MS;
-}
-
 /**
- * One keystroke's step. A wrong key adds to the misses; correct and ignored keys change nothing.
- * The scare triggers at MID_SCARE_MISSES or more in Nightmare mode, outside the cooldown and under
- * MID_SCARE_MAX, and then the misses reset. Inside the cooldown the misses keep counting, so the
- * next wrong key after it triggers the scare.
+ * One step: when active typing has reached a new POP_CHECK_MS mark, roll once. A pop-up comes
+ * when the seeded roll is under popChance(recent errors), in Nightmare mode only, after
+ * POP_GRACE_MS of active typing, outside the cooldown and under POP_MAX. Between marks nothing
+ * changes, so calling it often is safe.
  */
-export function midScareStep(state: MidScareState, input: MidScareInput): { readonly state: MidScareState; readonly trigger: boolean } {
-  if (input.outcome !== 'wrong') return { state, trigger: false };
-  const misses = state.misses + 1;
-  const trigger =
+export function popStep(state: PopState, input: PopInput): { readonly state: PopState; readonly pop: MidScareKind | null } {
+  if (!Number.isFinite(input.activeMs)) return { state, pop: null };
+  const mark = Math.floor(input.activeMs / POP_CHECK_MS);
+  if (mark <= state.checks) return { state, pop: null };
+  const next: PopState = { ...state, checks: mark };
+  const allowed =
     input.mode === 'nightmare' &&
-    misses >= MID_SCARE_MISSES &&
-    state.count < MID_SCARE_MAX &&
-    midScareCooldownOver(input.lastScareAt, input.now);
-  return trigger ? { state: { misses: 0, count: state.count + 1 }, trigger } : { state: { ...state, misses }, trigger };
+    input.activeMs >= POP_GRACE_MS &&
+    state.count < POP_MAX &&
+    popCooldownOver(input.lastScareAt, input.now);
+  if (!allowed || roll(input.seed, 0, mark) >= popChance(recentErrors(input.errorTimes, input.activeMs))) {
+    return { state: next, pop: null };
+  }
+  const pop = popKind(input.seed, state.count, state.last);
+  return { state: { checks: mark, count: state.count + 1, last: pop }, pop };
 }
 
-export type MidScareKind = 'hand' | 'spiders';
+// ---- Peek-ins ----
+
+export const PEEK_MIN_MS = 15_000;
+export const PEEK_MAX_MS = 35_000;
+/** The chance that a new error brings a peek-in. */
+export const PEEK_ERROR_CHANCE = 0.15;
+/** Peek-ins are at least this far apart in active typing. */
+export const PEEK_GAP_MS = 8000;
+/** No peek-in in this much active typing after a pop-up ends. */
+export const PEEK_AFTER_POP_MS = 3000;
+/** Slide in, stay about a second, slide out. */
+export const PEEK_IN_MS = 600;
+export const PEEK_STAY_MS = 1000;
+export const PEEK_SHOW_MS = PEEK_IN_MS + PEEK_STAY_MS + PEEK_IN_MS;
+
+export const PEEK_KINDS = ['face', 'drawer'] as const;
+export type PeekKind = (typeof PEEK_KINDS)[number];
+
+export type Peek = {
+  readonly kind: PeekKind;
+  readonly side: 'left' | 'right';
+  /** Down the screen, as a fraction of its height. */
+  readonly y: number;
+};
+
+export type PeekState = {
+  /** Active time of the next scheduled peek-in. */
+  readonly nextAtMs: number;
+  readonly lastAtMs: number | null;
+  readonly count: number;
+};
+
+/** The seeded gap to the nth scheduled peek-in, PEEK_MIN_MS to PEEK_MAX_MS. */
+export function peekGap(seed: number, index: number): number {
+  return PEEK_MIN_MS + Math.floor(roll(seed, 2, index) * (PEEK_MAX_MS - PEEK_MIN_MS + 1));
+}
+
+export function peekStart(seed: number): PeekState {
+  return { nextAtMs: peekGap(seed, 0), lastAtMs: null, count: 0 };
+}
+
+export type PeekInput = {
+  readonly mode: Mode;
+  readonly seed: number;
+  readonly activeMs: number;
+  /** The index of a wrong key that just happened (0 first), or null. */
+  readonly newError: number | null;
+  /** A pop-up is showing. */
+  readonly popShowing: boolean;
+  /** Active time when the last pop-up ended, or null. */
+  readonly lastPopEndMs: number | null;
+  /** The side margins have room for a peek-in (false on phones). */
+  readonly hasRoom: boolean;
+};
 
 /**
- * Which scare the nth one of a lesson is (0 first). The first is picked from the lesson's seed;
- * the second is always the other one, so a lesson with two scares shows both.
+ * One step. A peek-in comes when the scheduled time is reached, or on a new error with a seeded
+ * PEEK_ERROR_CHANCE, in Nightmare mode only, at least PEEK_GAP_MS after the last, never during
+ * a pop-up or within PEEK_AFTER_POP_MS after one, and only where there is room. A blocked
+ * scheduled peek-in waits; a blocked error peek-in is skipped.
  */
-export function midScareKind(seed: number, index: number): MidScareKind {
-  const first = createRng(Math.floor(Number.isFinite(seed) ? seed : 0) | 0)() < 0.5 ? 0 : 1;
-  const i = Number.isFinite(index) ? Math.abs(Math.floor(index)) : 0;
-  return (first + i) % 2 === 0 ? 'hand' : 'spiders';
+export function peekStep(state: PeekState, input: PeekInput): { readonly state: PeekState; readonly peek: Peek | null } {
+  const t = input.activeMs;
+  if (input.mode !== 'nightmare' || !Number.isFinite(t)) return { state, peek: null };
+  const due = t >= state.nextAtMs;
+  const onError = input.newError !== null && roll(input.seed, 3, input.newError) < PEEK_ERROR_CHANCE;
+  if (!due && !onError) return { state, peek: null };
+  const blocked =
+    input.popShowing ||
+    !input.hasRoom ||
+    (state.lastAtMs !== null && t - state.lastAtMs < PEEK_GAP_MS) ||
+    (input.lastPopEndMs !== null && t - input.lastPopEndMs < PEEK_AFTER_POP_MS);
+  if (blocked) return { state, peek: null };
+  const n = state.count;
+  const peek: Peek = {
+    kind: PEEK_KINDS[Math.floor(roll(input.seed, 4, n) * PEEK_KINDS.length)] ?? 'face',
+    side: roll(input.seed, 5, n) < 0.5 ? 'left' : 'right',
+    y: 0.1 + roll(input.seed, 6, n) * 0.6,
+  };
+  return { state: { nextAtMs: t + peekGap(input.seed, n + 1), lastAtMs: t, count: n + 1 }, peek };
 }
-
 // ---- Spider paths ----
 
 export type Rect = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number };

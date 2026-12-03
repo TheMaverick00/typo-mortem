@@ -12,8 +12,12 @@
   cursor: pointer;
 }
 
-/* ---- The hand: the one scare that covers the screen, while the clock is paused. ---- */
-.mid-scare.is-hand {
+/* ---- The hand and the figures cover the screen, while the clock is paused. ---- */
+.mid-scare.is-hand,
+.mid-scare.is-corpse,
+.mid-scare.is-glass,
+.mid-scare.is-crawler,
+.mid-scare.is-mannequin {
   background: color-mix(in srgb, var(--shadow) 88%, transparent);
   animation: mid-scare-dim 120ms ease-out backwards;
 }
@@ -171,5 +175,37 @@
   }
   100% {
     transform: translate(var(--x3), var(--y3)) rotate(var(--a3));
+  }
+}
+
+/*
+ * ---- Figures (corpse, glass, crawler, mannequin). ----
+ * The image's black background disappears with mix-blend-mode: screen over the dark backdrop.
+ * It bursts in from small over 150 ms, then the screen shakes (no change in light). The images
+ * are mostly dark (mean brightness about 0.08 to 0.13) with their edges faded to black, so
+ * nothing bright fills the screen at once. Resting style: full size, the final still frame.
+ */
+.mid-scare-figure {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(92vh, 92vw);
+  height: auto;
+  mix-blend-mode: screen;
+  user-select: none;
+  transform: translate(-50%, -50%) scale(1);
+  animation: mid-scare-figure-burst 150ms cubic-bezier(0.2, 0, 0.4, 1) backwards;
+}
+
+.mid-scare.is-glass .mid-scare-cracks {
+  top: 50%;
+  width: min(90vh, 90vw);
+  mix-blend-mode: screen;
+  animation-delay: 150ms;
+}
+
+@keyframes mid-scare-figure-burst {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
   }
 }

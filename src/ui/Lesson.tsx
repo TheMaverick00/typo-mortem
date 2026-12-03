@@ -17,6 +17,7 @@ import { INITIAL_LESSON, lessonReducer, type LessonState } from './lessonReducer
 import { isWaiting } from './lessonStatus';
 import { LiveStats } from './LiveStats';
 import { MID_SCARE_TEXT, MidScare } from './MidScare';
+import { PeekIn } from './PeekIn';
 import { hasStarted } from './liveStatValues';
 import { TargetText } from './TargetText';
 import { useFocusHeading } from './useFocusHeading';
@@ -66,11 +67,21 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave, scareClock }
   const seed = useMemo(() => textSeed(spec.target), [spec.target]);
   const mainRef = useRef<HTMLElement>(null);
   const passage = useCallback(() => mainRef.current?.querySelector('.target-text') ?? null, []);
-  // Nightmare mode: every 3 wrong keys (not necessarily in a row) bring the mid-lesson scare. The clock is paused and
-  // no keys reach the engine while it shows.
-  const { scare, dismiss } = useMidScare({ mode, session, seed, dispatch, engine, clock: scareClock, returnFocus: headingRef, passage });
-  useLessonInput(active && scare === null, dispatch);
   const snapshot = useLiveSnapshot(session, active);
+  // Nightmare mode: random pop-ups (more likely after recent errors) and peek-ins. The clock is
+  // paused and no keys reach the engine while a pop-up shows; peek-ins pause nothing.
+  const { scare, peek, dismiss } = useMidScare({
+    mode,
+    session,
+    activeMs: snapshot?.activeMs ?? null,
+    seed,
+    dispatch,
+    engine,
+    clock: scareClock,
+    returnFocus: headingRef,
+    passage,
+  });
+  useLessonInput(active && scare === null, dispatch);
   const started = hasStarted(session);
   const errorCount = snapshot?.errorCount ?? 0;
   const eyes = useMemo(() => eyeLayout(seed), [seed]);
@@ -140,6 +151,7 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave, scareClock }
         </button>
         <span className="hint">Not recorded. Press Tab, then Enter.</span>
       </div>
+      {peek !== null && scare === null && <PeekIn key={peek.id} peek={peek} />}
       {scare !== null && <MidScare kind={scare.kind} spiders={scare.spiders} onDismiss={dismiss} />}
     </main>
   );

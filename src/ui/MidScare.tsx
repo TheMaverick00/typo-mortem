@@ -1,11 +1,15 @@
 import type { CSSProperties } from 'react';
+import corpseUrl from './assets/pop-corpse.webp';
+import crawlerUrl from './assets/pop-crawler.webp';
+import glassUrl from './assets/pop-glass.webp';
+import mannequinUrl from './assets/pop-mannequin.webp';
 import handUrl from './assets/hand.webp';
 import spiderUrl from './assets/spider.webp';
 import type { MidScareKind, SpiderPath } from './midScareTrigger';
 import './midScare.css';
 
 /** Announced politely when the scare shows (Lesson's live region). */
-export const MID_SCARE_TEXT = 'Three wrong keys. Slow down.';
+export const MID_SCARE_TEXT = 'Something lunges at you. Slow down.';
 
 type Props = {
   readonly kind: MidScareKind;
@@ -22,6 +26,9 @@ type Props = {
  *   the screen shakes.
  * - spiders: spiders pour out of the drawers and skitter along the edges and across the
  *   keyboard, never over the passage. There is no backdrop, so the passage stays visible.
+ * - corpse, glass, crawler, mannequin: the figure bursts at the screen out of the dark and the
+ *   screen shakes; the glass one cracks the glass. Black backgrounds, blended away with
+ *   mix-blend-mode: screen.
  * Under reduced motion, each shows its final still frame.
  */
 export function MidScare({ kind, spiders, onDismiss }: Props) {
@@ -32,6 +39,11 @@ export function MidScare({ kind, spiders, onDismiss }: Props) {
           <span className="mid-scare-drawer" />
           <img className="mid-scare-hand" src={handUrl} alt="" draggable={false} />
           <span className="mid-scare-cracks" />
+        </div>
+      ) : kind !== 'spiders' ? (
+        <div className="mid-scare-shake">
+          <img className="mid-scare-figure" src={FIGURES[kind]} alt="" draggable={false} />
+          {kind === 'glass' && <span className="mid-scare-cracks" />}
         </div>
       ) : (
         <>
@@ -45,6 +57,14 @@ export function MidScare({ kind, spiders, onDismiss }: Props) {
     </div>
   );
 }
+
+/** The image for each figure pop-up. Black backgrounds, shown with mix-blend-mode: screen. */
+const FIGURES: Record<Exclude<MidScareKind, 'hand' | 'spiders'>, string> = {
+  corpse: corpseUrl,
+  glass: glassUrl,
+  crawler: crawlerUrl,
+  mannequin: mannequinUrl,
+};
 
 /** Each waypoint and the heading towards it, as CSS variables for the skitter keyframes. */
 function spiderStyle(spider: SpiderPath): CSSProperties {
