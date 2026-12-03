@@ -1,6 +1,6 @@
 /**
  * The app's sound, all through one Web Audio graph with one master gain capped at 0.25
- * (scare-safety.md). Off by default, and only created after a user gesture.
+ * (scare-safety.md). On by default, and only created after a user gesture.
  *
  * - Ambient drone (both modes): three low, slightly detuned oscillators plus low-passed noise,
  *   with a slow swell every 8 seconds. Fades in over 2 seconds. Ducks while the shriek plays.

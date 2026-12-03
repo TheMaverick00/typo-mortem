@@ -7,7 +7,7 @@ import { nextUnlockedStage } from './unlock';
 export type Mode = 'haunted' | 'nightmare';
 
 export type Settings = {
-  /** Scare sound. Off by default. */
+  /** Sound. On by default; it starts at the first user gesture, as browsers require. */
   readonly sound: boolean;
   readonly mode: Mode;
   readonly firstRunAnswered: boolean;
@@ -32,7 +32,7 @@ export function defaultProgress(): Progress {
     unlockedStage: 1,
     results: [],
     keyHistory: {},
-    settings: { sound: false, mode: 'haunted', firstRunAnswered: false },
+    settings: { sound: true, mode: 'haunted', firstRunAnswered: false },
   };
 }
 

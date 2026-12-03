@@ -42,7 +42,7 @@ export function Settings({ settings, saveFailed, onSetSound, onSetMode, onReset,
       <div className="setting">
         <label>
           <input type="checkbox" checked={settings.sound} onChange={(e) => onSetSound(e.currentTarget.checked)} />{' '}
-          Sound (off by default)
+          Sound (on by default)
         </label>
         <p className="setting-help">
           A low drone on Home, in lessons and on the autopsy report (summary), in both modes. Nightmare mode adds a

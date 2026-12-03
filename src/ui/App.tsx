@@ -63,7 +63,7 @@ export function App() {
   const goHome = () => act({ type: 'go-morgue' });
 
   const { screen, progress } = state;
-  // Sound is off by default. The engine exists only while it is on, after a user gesture.
+  // Sound is on by default. The engine exists only while it is on, after a user gesture.
   const [engine, primeSound] = useSoundEngine(progress.settings.sound);
   // The drone plays on Home, during a case and on the Autopsy screen, in both modes.
   const droneScreen = screen.name === 'morgue' || screen.name === 'case' || screen.name === 'autopsy';
@@ -78,8 +78,9 @@ export function App() {
         return (
           <FirstRun
             onAnswer={(mode: Mode) => {
-              // Choosing Nightmare turns sound on; this click is the user gesture.
-              if (mode === 'nightmare') primeSound();
+              // Sound is on by default, and Nightmare always turns it on. This click is the user
+              // gesture, so the drone can start on the Morgue (home) right away.
+              if (mode === 'nightmare' || progress.settings.sound) primeSound();
               act({ type: 'answer-first-run', mode });
             }}
           />

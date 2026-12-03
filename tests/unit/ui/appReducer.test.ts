@@ -78,10 +78,10 @@ describe('answer-first-run', () => {
     expect(next.screen).toEqual({ name: 'morgue' });
   });
 
-  it('keeps sound off for Haunted', () => {
+  it('keeps the sound setting for Haunted (on by default)', () => {
     const s = initialState({ progress: progressWith({}, false), notice: null });
     const next = appReducer(s, { type: 'answer-first-run', mode: 'haunted' });
-    expect(next.progress.settings).toEqual({ sound: false, mode: 'haunted', firstRunAnswered: true });
+    expect(next.progress.settings).toEqual({ sound: true, mode: 'haunted', firstRunAnswered: true });
   });
 
   it('is ignored once answered', () => {
@@ -214,13 +214,14 @@ describe('navigation and settings', () => {
   });
 
   it('changes only the intended setting', () => {
-    expect(appReducer(settings, { type: 'set-sound', sound: true }).progress.settings).toEqual({
-      sound: true,
+    // Sound is on by default, so the sound change here turns it off.
+    expect(appReducer(settings, { type: 'set-sound', sound: false }).progress.settings).toEqual({
+      sound: false,
       mode: 'haunted',
       firstRunAnswered: true,
     });
     expect(appReducer(settings, { type: 'set-mode', mode: 'nightmare' }).progress.settings).toEqual({
-      sound: false,
+      sound: true,
       mode: 'nightmare',
       firstRunAnswered: true,
     });

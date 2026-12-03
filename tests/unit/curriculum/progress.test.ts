@@ -35,7 +35,7 @@ describe('defaultProgress', () => {
       unlockedStage: 1,
       results: [],
       keyHistory: {},
-      settings: { sound: false, mode: 'haunted', firstRunAnswered: false },
+      settings: { sound: true, mode: 'haunted', firstRunAnswered: false },
     });
   });
 

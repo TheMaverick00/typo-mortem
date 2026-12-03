@@ -123,7 +123,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       if (screen.name !== 'first-run') return state;
       return {
         ...state,
-        // Nightmare turns sound on (best with headphones); Haunted keeps the current setting, off by default.
+        // Nightmare turns sound on (best with headphones); Haunted keeps the current setting, on by default.
         progress: withSettings(state.progress, {
           mode: action.mode,
           firstRunAnswered: true,
