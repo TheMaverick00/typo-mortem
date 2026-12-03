@@ -35,12 +35,19 @@ Third-party assets used by Typo Mortem.
 ### Mid-lesson scare artwork
 - Author: Joshua Onoja. Generated with Google Gemini.
 - Folder: `src/ui/assets/`. Converted to `.webp` from the author's 1024-pixel originals: the hand scaled to 640 pixels with its black background faded to transparent, the spider cropped and scaled to 256 pixels.
-- Use: Nightmare mode only, in the mid-lesson scare.
+- The pop-up and peek-in images were converted to `.webp` from the author's originals (1024 pixels, or 1376 by 768 for the drawer), scaled to 480 to 768 pixels with their edges faded to black so they blend in with `mix-blend-mode: screen`. The decayed face was cropped out of its white frame, and the corpse scene was darkened.
+- Use: Nightmare mode only, in the mid-lesson pop-ups and peek-ins.
 
 | File | Use |
 | --- | --- |
-| `hand.webp` | The hand that bursts out of a drawer and slams against the screen |
-| `spider.webp` | The spiders that pour out of the drawers |
+| `hand.webp` | Pop-up: the hand that bursts out of a drawer and slams against the screen |
+| `spider.webp` | Pop-up: the spiders that pour out of the drawers |
+| `pop-corpse.webp` | Pop-up: a corpse sitting up under a sheet on a morgue slab |
+| `pop-glass.webp` | Pop-up: a face screaming with its hands on the glass |
+| `pop-crawler.webp` | Pop-up: a long-haired figure crawling down a rock face |
+| `pop-mannequin.webp` | Pop-up: a cracked doll face |
+| `peek-face.webp` | Peek-in: a decayed face |
+| `peek-drawer.webp` | Peek-in: fingers curling out of a morgue drawer |
 ## Audio
 
 ### Horror Scream (sound effect)
@@ -50,3 +57,19 @@ Third-party assets used by Typo Mortem.
 - Author: DavidJohnson2019 (Freesound).
 - License: Creative Commons 0 (CC0 1.0 Universal, public domain dedication, <https://creativecommons.org/publicdomain/zero/1.0/>). It may be copied, modified and redistributed, even commercially, without permission or attribution; it is credited here anyway.
 - Use: Nightmare mode scare sound.
+
+### Breath human Sci2.wav (sound effect)
+
+- File: `src/ui/audio/breathe.wav` (about 3 seconds, 48 kHz, stereo, unmodified).
+- Source: Freesound, <https://freesound.org/people/cidchili/sounds/54962/>
+- Author: cidchili (Freesound).
+- License: Creative Commons 0 (CC0 1.0 Universal, public domain dedication, <https://creativecommons.org/publicdomain/zero/1.0/>).
+- Use: Nightmare mode peek-ins.
+
+### Door slam (sound effect)
+
+- File: `src/ui/audio/slam.wav` (about 2.75 seconds, 48 kHz, stereo, unmodified).
+- Source: Freesound, <https://freesound.org/people/saha213131/sounds/724123/>
+- Author: saha213131 (Freesound).
+- License: Creative Commons 0 (CC0 1.0 Universal, public domain dedication, <https://creativecommons.org/publicdomain/zero/1.0/>).
+- Use: Nightmare mode mid-lesson pop-ups, with the shriek.
