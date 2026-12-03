@@ -69,7 +69,7 @@ Pure TypeScript logic for the course and the learner's saved progress. `src/curr
    - `unlockedStage`, the highest unlocked stage id, 1 by default
    - `results`, the latest 200 saved results, oldest first, empty by default
    - `keyHistory`, the long-term key history built with the coach's `mergeResult`, empty by default
-   - `settings`: `sound` (false by default), `mode` (`'haunted'` or `'nightmare'`, `'haunted'` by default) and `firstRunAnswered` (false by default)
+   - `settings`: `sound` (true by default), `mode` (`'haunted'` or `'nightmare'`, `'haunted'` by default) and `firstRunAnswered` (false by default)
 2. WHEN a lesson or drill finishes, THE curriculum SHALL return new progress with the saved result appended, the oldest results dropped beyond 200, the result's key stats merged into the key history and the unlock rule (R3) applied. The old progress SHALL stay unchanged.
 3. THE storage logic SHALL save and load progress only through the storage adapter it receives as a parameter.
 4. Only the localStorage adapter SHALL touch `localStorage`, and every access SHALL be inside try/catch.

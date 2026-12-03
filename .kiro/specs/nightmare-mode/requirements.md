@@ -17,7 +17,7 @@ Nightmare mode is the opt-in scary mode. It was built after autopsy-and-flow in 
 **User story:** As a learner, I want to know what Nightmare mode contains before I choose it.
 1. THE first-run screen and Settings SHALL describe Nightmare as "Genuinely scary. Adds blood, eerie sounds and jump scares, during a lesson after wrong keys and when a case (session) isn't perfect."
 2. THE Nightmare choice SHALL show the warning "Best with headphones. Contains sudden loud sounds, blood and spiders.", linked to the choice so screen readers read it with it.
-3. WHEN the learner chooses Nightmare on the first-run screen, THE app SHALL turn sound on, using that click as the user gesture. Choosing Haunted SHALL keep sound off.
+3. WHEN the learner chooses Nightmare on the first-run screen, THE app SHALL turn sound on, using that click as the user gesture. Sound SHALL be on by default in both modes, starting on the first-run click, and can be turned off in Settings.
 4. Nightmare SHALL never be on unless the learner chose it.
 
 ### R2 Sound

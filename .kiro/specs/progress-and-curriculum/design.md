@@ -153,7 +153,7 @@ Copies `wpm`, `accuracy`, `errorCount`, `durationMs`, `keyStats` (each stat copi
 - `rotateTargets(ownKeys, seed)` is a separate exported pure function, so the rotation has its own unit tests.
 
 ### Progress (`progress.ts`)
-- `defaultProgress()` returns a new object: `{ schemaVersion: 1, unlockedStage: 1, results: [], keyHistory: {}, settings: { sound: false, mode: 'haunted', firstRunAnswered: false } }` (R5.1).
+- `defaultProgress()` returns a new object: `{ schemaVersion: 1, unlockedStage: 1, results: [], keyHistory: {}, settings: { sound: true, mode: 'haunted', firstRunAnswered: false } }` (R5.1; sound became on by default with the nightmare-mode work).
 - `recordResult(progress, result, meta)` (R5.2):
   1. `saved = toSavedResult(result, meta)`.
   2. `results = [...progress.results, saved].slice(-MAX_RESULTS)`.

@@ -6,7 +6,7 @@ Each task was one commit, made after `npm run typecheck` and `npm test -- --run`
   - Later updates: ui-design.md and coach-voice.md match it; the mid-lesson scare is allowed.
   - _Requirements: R6_
 - [x] 2. Sound on with Nightmare, and the loud but capped shriek
-  - Choosing Nightmare on the first-run screen turns sound on, with the warning; Haunted keeps it off.
+  - Choosing Nightmare on the first-run screen turns sound on, with the warning. (Later: sound is on by default in both modes.)
   - Compressor and hard limiter on the master bus; the shriek boosted before them.
   - Tests: reducer, render of the warning, the chain's order, compressor settings, limiter curve, and a property test that output never passes the cap.
   - _Requirements: R1.2, R1.3, R2.1, R2.2_

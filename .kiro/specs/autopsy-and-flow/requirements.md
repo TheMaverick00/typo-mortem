@@ -95,7 +95,7 @@ The jumpscare is out of scope. This spec stores the sound and mode settings that
 ### R8 Settings and first run
 **User story:** As a learner, I want to choose how spooky the app is and to start over when I like.
 
-1. THE Settings screen SHALL offer a sound on or off control (off by default) and a mode choice of Haunted or Nightmare, each with a plain description.
+1. THE Settings screen SHALL offer a sound on or off control (on by default since the nightmare-mode work) and a mode choice of Haunted or Nightmare, each with a plain description.
 2. WHEN a setting changes, THE app SHALL update `progress.settings` and save.
 3. Settings SHALL offer Reset my data. WHEN the learner selects it, THE app SHALL ask for confirmation in a modal dialog that says what is deleted (cases, unlocked stages and key history) and what stays (settings). Cancel SHALL have initial focus.
 4. WHEN the learner confirms, THE app SHALL call `resetProgress`, save, discard any stored report and prescription, and return focus to the Reset my data button. WHEN the learner cancels, nothing SHALL change.

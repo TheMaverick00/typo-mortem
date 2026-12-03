@@ -64,6 +64,6 @@ Everything under "Nightmare design" describes how the app works today and may be
 - A new lesson starts clean.
 
 ### Sound
-- Off by default. Choosing Nightmare on the first-run screen turns it on, and that click is the user gesture. Haunted keeps it off.
+- On by default, in both modes, and it can be turned off in Settings. It only starts after a user gesture: the first-run click counts. Choosing Nightmare always turns it on.
 - Ambient drone (both modes), heartbeat (Nightmare lessons, faster as accuracy falls), a whisper or a creak on each new error (alternating), and the shriek (both scares, boosted before the compressor).
 - Each sound has a fade-in. Everything stops when the window loses focus and carries on when it returns.
