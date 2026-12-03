@@ -1,77 +1,96 @@
 import { describe, expect, it } from 'vitest';
+import shriekUrl from '../../../src/ui/audio/shriek.mp3';
 import {
-  playSting,
-  STING_FADE_IN_S,
-  STING_LENGTH_S,
-  STING_MAX_GAIN,
-  STING_VOICES,
-  stingEnvelope,
+  playShriek,
+  SHRIEK_FADE_IN_S,
+  SHRIEK_FADE_OUT_S,
+  SHRIEK_MAX_GAIN,
+  type ShriekMedia,
 } from '../../../src/ui/scareSound';
 
-/** A minimal stand-in for an AudioContext that records what the sting schedules. */
-function fakeContext() {
+/** Stand-ins for an AudioContext and an audio element that record what the shriek does. */
+function fakes(playResult: Promise<void> = Promise.resolve()) {
+  const ramps: [string, number, number][] = [];
   const log: string[] = [];
-  const masterGains: number[] = [];
-  let gains = 0;
-  const param = (onSet?: (v: number) => void) => ({
+  const gain = {
     value: 0,
-    setValueAtTime: (v: number) => onSet?.(v),
-    linearRampToValueAtTime: (v: number) => onSet?.(v),
-    exponentialRampToValueAtTime: () => {},
-  });
-  const node = () => ({ connect: () => {} });
-  const ctx = {
-    currentTime: 0,
-    sampleRate: 8000,
-    destination: {},
-    createGain: () => {
-      const isMaster = gains++ === 0;
-      return { ...node(), gain: param(isMaster ? (v) => masterGains.push(v) : undefined) };
-    },
-    createBiquadFilter: () => ({ ...node(), type: '', frequency: param(), Q: param() }),
-    createOscillator: () => ({ ...node(), type: '', frequency: param(), start: () => log.push('osc'), stop: () => {} }),
-    createBuffer: (_c: number, frames: number) => ({ getChannelData: () => new Float32Array(frames) }),
-    createBufferSource: () => ({ ...node(), buffer: null, start: () => log.push('noise'), stop: () => {} }),
+    setValueAtTime: (v: number, t: number) => ramps.push(['set', v, t]),
+    linearRampToValueAtTime: (v: number, t: number) => ramps.push(['ramp', v, t]),
+    cancelScheduledValues: () => ramps.push(['cancel', 0, 0]),
   };
-  return { ctx: ctx as unknown as BaseAudioContext, log, masterGains };
+  const ctx = {
+    currentTime: 10,
+    destination: {},
+    createMediaElementSource: () => ({ connect: () => log.push('source→gain') }),
+    createGain: () => ({ gain, connect: () => log.push('gain→out') }),
+    close: () => {
+      log.push('close');
+      return Promise.resolve();
+    },
+  } as unknown as AudioContext;
+  const media: ShriekMedia = {
+    play: () => {
+      log.push('play');
+      return playResult;
+    },
+    pause: () => log.push('pause'),
+  };
+  const timers: (() => void)[] = [];
+  const later = (fn: () => void) => void timers.push(fn);
+  return { ctx, media, ramps, log, timers, later, gain };
 }
 
-describe('stingEnvelope', () => {
-  it('starts silent, fades in, never passes the 0.25 cap, and dies away', () => {
-    const env = stingEnvelope();
-    expect(STING_MAX_GAIN).toBe(0.25);
-    expect(env[0]).toEqual([0, 0]);
-    expect(env[1]).toEqual([STING_FADE_IN_S, STING_MAX_GAIN]);
-    expect(STING_FADE_IN_S).toBeGreaterThan(0);
-    for (const [, g] of env) expect(g).toBeLessThanOrEqual(STING_MAX_GAIN);
-    expect(env.at(-1)![0]).toBe(STING_LENGTH_S);
-    expect(env.at(-1)![1]).toBeLessThan(0.001);
-  });
-
-  it('has voice levels that add up to at most 1, so the mix stays under the cap', () => {
-    const total = STING_VOICES.reduce((sum, v) => sum + v.level, 0);
-    expect(total).toBeLessThanOrEqual(1 + 1e-9);
+describe('shriek asset', () => {
+  it('is bundled from the repo', () => {
+    expect(shriekUrl).toMatch(/shriek\.mp3$/);
   });
 });
 
-describe('playSting', () => {
-  it('plays nothing before a user gesture', () => {
-    const { ctx, log } = fakeContext();
-    expect(playSting(ctx, false)).toBe(false);
-    expect(log).toEqual([]);
+describe('playShriek', () => {
+  it('stays silent before a user gesture', () => {
+    const f = fakes();
+    expect(playShriek(f.ctx, f.media, false, f.later)).toBeNull();
+    expect(f.log).toEqual([]);
   });
 
-  it('schedules every voice and only master gains within the cap after a gesture', () => {
-    const { ctx, log, masterGains } = fakeContext();
-    expect(playSting(ctx, true)).toBe(true);
-    expect(log.filter((l) => l === 'noise')).toHaveLength(1);
-    expect(log.filter((l) => l === 'osc').length).toBeGreaterThanOrEqual(4);
-    expect(masterGains[0]).toBe(0);
-    for (const g of masterGains) expect(g).toBeLessThanOrEqual(STING_MAX_GAIN);
+  it('starts at gain 0 and fades in to at most 0.25', () => {
+    const f = fakes();
+    expect(playShriek(f.ctx, f.media, true, f.later)).not.toBeNull();
+    expect(SHRIEK_MAX_GAIN).toBe(0.25);
+    expect(f.ramps[0]).toEqual(['set', 0, 10]);
+    expect(f.ramps[1]).toEqual(['ramp', SHRIEK_MAX_GAIN, 10 + SHRIEK_FADE_IN_S]);
+    expect(SHRIEK_FADE_IN_S).toBeGreaterThan(0);
+    for (const [, v] of f.ramps) expect(v).toBeLessThanOrEqual(SHRIEK_MAX_GAIN);
+    expect(f.log).toEqual(['source→gain', 'gain→out', 'play']);
   });
 
-  it('returns false instead of throwing when the context fails', () => {
-    const broken = { currentTime: 0, createGain: () => { throw new Error('no audio'); } } as unknown as BaseAudioContext;
-    expect(playSting(broken, true)).toBe(false);
+  it('fades out on stop, then pauses and closes, once', () => {
+    const f = fakes();
+    const handle = playShriek(f.ctx, f.media, true, f.later)!;
+    f.gain.value = 0.25;
+    handle.stop();
+    handle.stop();
+    expect(f.ramps.at(-1)).toEqual(['ramp', 0, 10 + SHRIEK_FADE_OUT_S]);
+    expect(f.timers).toHaveLength(1);
+    f.timers[0]!();
+    expect(f.log.slice(-2)).toEqual(['pause', 'close']);
+  });
+
+  it('releases the audio when the browser blocks playback', async () => {
+    const f = fakes(Promise.reject(new Error('NotAllowedError')));
+    playShriek(f.ctx, f.media, true, f.later);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(f.log).toContain('pause');
+    expect(f.log).toContain('close');
+  });
+
+  it('returns null instead of throwing when Web Audio fails', () => {
+    const broken = {
+      currentTime: 0,
+      createMediaElementSource: () => {
+        throw new Error('no audio');
+      },
+    } as unknown as AudioContext;
+    expect(playShriek(broken, fakes().media, true)).toBeNull();
   });
 });

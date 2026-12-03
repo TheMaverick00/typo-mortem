@@ -31,3 +31,13 @@ Third-party assets used by Typo Mortem.
 | `10_cracked_glass_overlay.webp` | Cracked lenses over the scare |
 | `11_smoke_wisps_tileable.webp` | Nightmare fog on Home and while a lesson is paused |
 | `13_smear_streak_isolated.webp` | Smears on the report edge and a drawer front |
+
+## Audio
+
+### Evil Shreik (sound effect)
+
+- File: `src/ui/audio/shriek.mp3` (about 3 seconds, 160 kbps).
+- Source: Pixabay, <https://pixabay.com/sound-effects/film-special-effects-evil-shreik-45560/>
+- Uploader: not yet recorded.
+- License: Pixabay Content License (<https://pixabay.com/service/license-summary/>). Free to use without attribution; it may not be sold or redistributed on its own.
+- Use: Nightmare mode scare sound.

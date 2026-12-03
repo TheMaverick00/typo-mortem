@@ -20,7 +20,8 @@ import { HeadingText } from './HeadingText';
 import { isFailedCase } from './nightmare';
 import { NightmareScare, SCARE_TEXT } from './NightmareScare';
 import { initialScare, isDismissKey, SCARE_AUTO_DISMISS_MS, scareReducer } from './scareState';
-import { playSting } from './scareSound';
+import { playShriek, type ShriekHandle } from './scareSound';
+import shriekUrl from './audio/shriek.mp3';
 import { Heatmap } from './Heatmap';
 import { Notice } from './Notice';
 import { SAVE_FAILED_TEXT } from './notices';
@@ -49,6 +50,7 @@ export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDr
   const headingRef = useRef<HTMLHeadingElement>(null);
   const scareRef = useRef<HTMLDivElement>(null);
   const played = useRef(false);
+  const shriek = useRef<ShriekHandle | null>(null);
   // Filled in after the first render, so screen readers announce it as a change.
   const [announce, setAnnounce] = useState(false);
 
@@ -70,13 +72,19 @@ export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDr
     window.addEventListener('keydown', onKeyDown);
     if (sound && !played.current && !prefersReducedMotion()) {
       played.current = true;
-      playScareSound();
+      shriek.current = playScareSound();
     }
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [showing, sound]);
+
+  // Fade the shriek out when the scare closes. Not in the effect cleanup above, so React's
+  // development double-run cannot cut it off.
+  useEffect(() => {
+    if (!showing) shriek.current?.stop();
+  }, [showing]);
   // One seed per visit, so the Coroner's line stays put while you are on the screen.
   const [seed] = useState(freshSeed);
   const situation = autopsySituation(view);
@@ -190,16 +198,19 @@ function prefersReducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Plays the sting after a short case-ending keystroke, so the browser has seen a user gesture. */
-function playScareSound(): void {
+/**
+ * Starts the shriek. The case ended on a keystroke, so the browser has normally seen a user
+ * gesture; without the userActivation API we assume it has not, and stay silent.
+ */
+function playScareSound(): ShriekHandle | null {
   const Ctx = typeof AudioContext === 'function' ? AudioContext : undefined;
-  if (Ctx === undefined) return;
+  if (Ctx === undefined || typeof Audio !== 'function') return null;
   try {
-    const ctx = new Ctx();
-    const gesture = navigator.userActivation?.hasBeenActive ?? true;
-    if (playSting(ctx, gesture)) window.setTimeout(() => void ctx.close(), 2000);
-    else void ctx.close();
+    const gesture = navigator.userActivation?.hasBeenActive ?? false;
+    if (!gesture) return null;
+    return playShriek(new Ctx(), new Audio(shriekUrl), gesture);
   } catch {
     // No sound is fine: the scare is visual first.
+    return null;
   }
 }
