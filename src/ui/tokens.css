@@ -33,6 +33,9 @@
   --vignette-edge: 85%;
   --fog-home: 4%;
   --fog-paused: 6%;
+  /* Nightmare smoke (atmosphere.css) replaces the fog. Its brightest pixel is near-white and
+     near-opaque (measured), so the contrast test models it as white at this opacity. */
+  --smoke-opacity: 0.07;
   --grain-opacity: 0.05;
   --paper-grain-opacity: 0.1;
   /* Metal plate (buttons.css): share of --text mixed into --muted at the top and bottom. */

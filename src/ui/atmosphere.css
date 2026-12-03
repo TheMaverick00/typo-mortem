@@ -109,3 +109,11 @@ body::after {
     opacity: 1;
   }
 }
+
+/* Nightmare smoke: the smoke wisps artwork (Joshua Onoja, generated with Google Gemini) in
+   place of the two CSS clouds. Same drift and fade-in as the fog; static under reduced motion.
+   Its opacity is --smoke-opacity, which the contrast test checks. */
+.fog-smoke::before {
+  background: url('./images/nightmare/11_smoke_wisps_tileable.webp') center / auto 70% repeat-x;
+  opacity: var(--smoke-opacity);
+}

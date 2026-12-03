@@ -71,19 +71,26 @@ describe('text contrast with the atmosphere layered in', () => {
    * white noise pixel. The vignette only darkens, so it is left out here. Every layer at its
    * peak at once is worse than any real pixel.
    */
-  function brightestPageBackground(): Rgb {
+  function brightestPageBackground(mode: 'haunted' | 'nightmare'): Rgb {
     let c = color('bg');
     c = over(color('cold-light'), strength('cone'), c);
-    const fog = Math.max(strength('fog-home'), strength('fog-paused'));
-    c = over(color('muted'), fog, c);
-    c = over(color('muted'), fog, c);
+    if (mode === 'haunted') {
+      const fog = Math.max(strength('fog-home'), strength('fog-paused'));
+      c = over(color('muted'), fog, c);
+      c = over(color('muted'), fog, c);
+    } else {
+      // Nightmare smoke replaces the fog: one layer, modelled as white at full image alpha.
+      c = over(WHITE, strength('smoke-opacity'), c);
+    }
     return over(WHITE, strength('grain-opacity'), c);
   }
 
   /** The darkest point: a vignette corner with no light, fog or grain. */
   const darkestPageBackground = (): Rgb => over(color('shadow'), strength('vignette-edge'), color('bg'));
   it.each(['text', 'muted', 'accent', 'warn'])('--%s on the page background is at least 4.5:1', (name) => {
-    expect(contrastRatio(color(name), brightestPageBackground())).toBeGreaterThanOrEqual(MIN);
+    for (const mode of ['haunted', 'nightmare'] as const) {
+      expect(contrastRatio(color(name), brightestPageBackground(mode)), mode).toBeGreaterThanOrEqual(MIN);
+    }
     expect(contrastRatio(color(name), darkestPageBackground())).toBeGreaterThanOrEqual(MIN);
   });
 

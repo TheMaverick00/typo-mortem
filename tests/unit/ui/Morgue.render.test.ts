@@ -97,6 +97,11 @@ describe('Morgue (render)', () => {
     expect(show(2, null, false, [...failed, { stageId: 1, kind: 'lesson', accuracy: 100 }], 'nightmare')).not.toContain('blood');
   });
 
+  it('swaps the fog for hidden smoke in Nightmare mode', () => {
+    expect(show(1, null, false, [], 'nightmare')).toContain('<div class="fog fog-home fog-smoke" aria-hidden="true"></div>');
+    expect(show(1)).not.toContain('fog-smoke');
+  });
+
   it('has a hidden ambient fog layer', () => {
     expect(count(show(1), '<div class="fog fog-home" aria-hidden="true"></div>')).toBe(1);
   });

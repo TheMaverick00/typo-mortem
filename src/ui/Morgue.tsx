@@ -39,7 +39,7 @@ export function Morgue(props: Props) {
   const bloodied = lastFailedStage(props.mode, props.results);
   return (
     <main className="screen morgue">
-      <Fog variant="home" />
+      <Fog variant="home" smoke={props.mode === 'nightmare'} />
       <header className="morgue-header">
         <h1 ref={headingRef} tabIndex={-1} className="wordmark">
           Typo Mortem

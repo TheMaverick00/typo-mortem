@@ -48,6 +48,18 @@ describe('Lesson (render)', () => {
     expect(html).not.toContain('class="fog');
   });
 
+  it('never shows blood, smoke or fog while typing, even in Nightmare mode', () => {
+    const html = render(Lesson, {
+      spec: { kind: 'lesson', stageId: 1, target: 'asdf jkl;', targetKeys: [] },
+      mode: 'nightmare',
+      onFinish: noop,
+      onLeave: noop,
+    });
+    expect(html).not.toContain('blood');
+    expect(html).not.toContain('class="fog');
+    expect(html).not.toContain('scare');
+  });
+
   it('has a Leave case button and no results panel', () => {
     const html = render(Lesson, {
       spec: { kind: 'lesson', stageId: 2, target: 'gh', targetKeys: [] },

@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { getResult, type Result } from '../engine';
+import type { Mode } from '../curriculum';
 import type { CaseSpec } from './appReducer';
 import { caseHeading, caseIntro } from './caseText';
 import { CoronerWaits } from './CoronerWaits';
@@ -30,6 +31,8 @@ function startState(target: string): LessonState {
 
 type Props = {
   readonly spec: CaseSpec;
+  /** Nightmare mode shows smoke instead of fog while paused. Never blood, never while typing. */
+  readonly mode?: Mode;
   /** Called once, with the engine result, when the case ends. */
   readonly onFinish: (result: Result) => void;
   /** Leave case: back to the Morgue (home) without recording. */
@@ -37,7 +40,7 @@ type Props = {
 };
 
 /** The case (session) screen. The session starts on mount; the clock starts at the first keystroke. */
-export function Lesson({ spec, onFinish, onLeave }: Props) {
+export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
   const [state, dispatch] = useReducer(lessonReducer, spec.target, startState);
   const [touchOnly] = useState(detectTouchOnly);
   const headingRef = useFocusHeading();
@@ -69,7 +72,7 @@ export function Lesson({ spec, onFinish, onLeave }: Props) {
         </p>
       )}
       <p className="intro">{caseIntro(spec)}</p>
-      {waiting && <Fog variant="paused" />}
+      {waiting && <Fog variant="paused" smoke={mode === 'nightmare'} />}
       {session !== null && <TargetText session={session} />}
       <CoronerWaits waiting={waiting} />
       <LiveStats started={hasStarted(session)} snapshot={snapshot} />

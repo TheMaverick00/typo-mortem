@@ -60,7 +60,13 @@ export function App() {
         />
       );
     case 'case':
-      return <Lesson key={state.caseCount} spec={screen.spec} onFinish={onFinish} onLeave={onLeave} />;
+      return <Lesson
+          key={state.caseCount}
+          spec={screen.spec}
+          mode={progress.settings.mode}
+          onFinish={onFinish}
+          onLeave={onLeave}
+        />;
     case 'autopsy':
       return (
         <Autopsy
