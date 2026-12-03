@@ -23,7 +23,7 @@ export const MASTER_MAX_GAIN = 0.25;
 /** Drone bus level, as a share of the master. */
 export const DRONE_LEVEL = 0.4;
 /** Drone bus level while the shriek plays. */
-export const DRONE_DUCK_LEVEL = 0.1;
+export const DRONE_DUCK_LEVEL = 0.01;
 export const DRONE_FADE_IN_S = 2;
 export const DRONE_FADE_OUT_S = 1;
 /** One slow swell (up and back down) takes this long. */
@@ -32,8 +32,13 @@ export const DRONE_SWELL_PERIOD_S = 8;
 export const DRONE_SWELL_DEPTH = 0.15;
 
 /** Heartbeat bus level, as a share of the master. */
-/** 0.5 raised by 15%. With the drone (0.4) the lesson mix is 0.975, under the cap. */
-export const HEARTBEAT_LEVEL = 0.575;
+/** 0.5 raised by 15%, then by another 20%. */
+export const HEARTBEAT_LEVEL = 0.69;
+/**
+ * While the heartbeat plays, the drone sits lower, so drone plus heartbeat stays at or under 1
+ * (0.3 + 0.69 = 0.99). The heart is what you hear in a Nightmare lesson.
+ */
+export const DRONE_HEART_LEVEL = 0.3;
 export const HEARTBEAT_FADE_IN_S = 1;
 export const HEARTBEAT_MIN_BPM = 60;
 export const HEARTBEAT_MAX_BPM = 120;
@@ -136,7 +141,7 @@ export function errorSoundFor(index: number): ErrorSound {
  */
 export function peakMixes(): { readonly lesson: number; readonly error: number; readonly scare: number } {
   return {
-    lesson: DRONE_LEVEL + HEARTBEAT_LEVEL,
+    lesson: DRONE_HEART_LEVEL + HEARTBEAT_LEVEL,
     error: DRONE_DUCK_LEVEL + HEARTBEAT_LEVEL + ERROR_SOUND_LEVEL,
     scare: DRONE_DUCK_LEVEL + SHRIEK_LEVEL,
   };
@@ -252,7 +257,8 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
   let loud = 0;
   /** ...or for an error sound. */
   let errorDucked = false;
-  const droneLevel = () => (loud > 0 || errorDucked ? DRONE_DUCK_LEVEL : DRONE_LEVEL);
+  const droneLevel = () =>
+    loud > 0 || errorDucked ? DRONE_DUCK_LEVEL : heartTimer !== null ? DRONE_HEART_LEVEL : DRONE_LEVEL;
   let droneStarted = false;
 
   function startDroneSources(): void {
@@ -570,10 +576,12 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
           heartBus.gain.linearRampToValueAtTime(HEARTBEAT_LEVEL, t + HEARTBEAT_FADE_IN_S);
           scheduleBeats();
           heartTimer = timers.setInterval(() => safe(scheduleBeats), TICK_MS);
+          if (droneOn) rampDrone(droneLevel(), 1);
         } else {
           heartBus.gain.linearRampToValueAtTime(0, t + 0.2);
           if (heartTimer !== null) timers.clearInterval(heartTimer);
           heartTimer = null;
+          if (droneOn) rampDrone(droneLevel(), 1);
         }
       }),
     setAccuracy: (accuracy, started) => {

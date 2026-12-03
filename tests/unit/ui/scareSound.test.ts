@@ -28,6 +28,8 @@ import {
   SHRIEK_FADE_OUT_S,
   SHRIEK_LEVEL,
   SLAM_PEAK,
+  HEARTBEAT_LEVEL,
+  DRONE_HEART_LEVEL,
   BREATH_S,
   CREAK_S,
   ERROR_SOUND_CUT_S,
@@ -343,6 +345,25 @@ describe('error sounds', () => {
       expect(s).toBeGreaterThanOrEqual(0.6);
       expect(s).toBeLessThanOrEqual(1.5);
     }
+  });
+});
+
+describe('heartbeat level', () => {
+  it('is 0.5 raised by 15% then 20%, and lowers the drone under it so the lesson mix stays at or under 1', () => {
+    expect(HEARTBEAT_LEVEL).toBeCloseTo(0.5 * 1.15 * 1.2, 10);
+    expect(DRONE_HEART_LEVEL).toBeLessThan(DRONE_LEVEL);
+    expect(peakMixes().lesson).toBeLessThanOrEqual(1);
+    expect(peakMixes().error).toBeLessThanOrEqual(1 + 1e-9);
+  });
+
+  it('moves the drone down while the heartbeat plays and back up when it stops', () => {
+    const f = fakeContext();
+    f.engine.setDrone(true);
+    f.engine.setHeartbeat(true);
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_HEART_LEVEL);
+    expect(f.heartBus.ramps.at(-1)![1]).toBe(HEARTBEAT_LEVEL);
+    f.engine.setHeartbeat(false);
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_LEVEL);
   });
 });
 
