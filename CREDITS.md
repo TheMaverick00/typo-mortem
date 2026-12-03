@@ -35,7 +35,7 @@ Third-party assets used by Typo Mortem.
 ### Mid-lesson scare artwork
 - Author: Joshua Onoja. Generated with Google Gemini.
 - Folder: `src/ui/assets/`. Converted to `.webp` from the author's 1024-pixel originals: the hand scaled to 640 pixels with its black background faded to transparent, the spider cropped and scaled to 256 pixels.
-- The pop-up and peek-in images were converted to `.webp` from the author's originals (1024 pixels, or 1376 by 768 for the drawer), scaled to 480 to 768 pixels with their edges faded to black so they blend in with `mix-blend-mode: screen`. The decayed face was cropped out of its white frame, and the corpse scene was darkened.
+- The pop-up and peek-in images were converted to `.webp` from the author's originals (1024 pixels, or 1376 by 768 for the drawer), scaled to 480 to 768 pixels and cut out with transparent backgrounds, so only the figure shows. The decayed face was cropped out of its white frame, and the corpse scene was darkened.
 - Use: Nightmare mode only, in the mid-lesson pop-ups and peek-ins.
 
 | File | Use |

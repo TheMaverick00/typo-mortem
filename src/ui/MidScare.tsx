@@ -27,8 +27,8 @@ type Props = {
  * - spiders: spiders pour out of the drawers and skitter along the edges and across the
  *   keyboard, never over the passage. There is no backdrop, so the passage stays visible.
  * - corpse, glass, crawler, mannequin: the figure bursts at the screen out of the dark and the
- *   screen shakes; the glass one cracks the glass. Black backgrounds, blended away with
- *   mix-blend-mode: screen.
+ *   screen shakes; the glass one cracks the glass. Each image is a cut-out with a
+ *   transparent background.
  * Under reduced motion, each shows its final still frame.
  */
 export function MidScare({ kind, spiders, onDismiss }: Props) {
@@ -58,7 +58,7 @@ export function MidScare({ kind, spiders, onDismiss }: Props) {
   );
 }
 
-/** The image for each figure pop-up. Black backgrounds, shown with mix-blend-mode: screen. */
+/** The image for each figure pop-up: cut-outs with transparent backgrounds. */
 const FIGURES: Record<Exclude<MidScareKind, 'hand' | 'spiders'>, string> = {
   corpse: corpseUrl,
   glass: glassUrl,

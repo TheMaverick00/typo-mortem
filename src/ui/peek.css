@@ -4,7 +4,7 @@
  * covers the passage, the next-key highlight or any text. Below 65rem of screen width there is
  * no room, so none show (the hook does not start one either).
  *
- * Its black background disappears with mix-blend-mode: screen. It slides in from the screen
+ * The image is a cut-out with a transparent background, so only the figure shows. It slides in from the screen
  * edge, stays about a second and slides back (2.2 s in all, no flashing). Under
  * prefers-reduced-motion the animation is removed and the resting style is the visible state,
  * so it appears still, then goes when the hook removes it.
@@ -37,7 +37,6 @@
   display: block;
   width: 100%;
   height: auto;
-  mix-blend-mode: screen;
   user-select: none;
 }
 

@@ -280,10 +280,11 @@ describe('PeekIn (render and CSS)', () => {
     expect(render(PeekIn, { peek: { kind: 'drawer', side: 'right', y: 0.5 } })).toContain('peek-drawer.webp');
   });
 
-  it('stays outside the content column, behind it, blends away its black, and hides on narrow screens', () => {
+  it('stays outside the content column, behind it, with no blending, and hides on narrow screens', () => {
     expect(peekCss).toContain('(100vw - 52rem) / 2');
     expect(peekCss).toMatch(/\.peek-in \{[^}]*z-index: -1;/);
-    expect(peekCss).toContain('mix-blend-mode: screen;');
+    // The images are transparent cut-outs, so nothing is blended.
+    expect(peekCss).not.toContain('mix-blend-mode');
     expect(peekCss).toMatch(/@media \(max-width: 65rem\) \{\s*\.peek-in \{\s*display: none;/);
   });
 });
