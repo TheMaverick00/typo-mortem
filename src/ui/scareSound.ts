@@ -28,7 +28,8 @@ export const DRONE_SWELL_PERIOD_S = 8;
 export const DRONE_SWELL_DEPTH = 0.15;
 
 /** Heartbeat bus level, as a share of the master. */
-export const HEARTBEAT_LEVEL = 0.5;
+/** 0.5 raised by 15%. With the drone (0.4) the lesson mix is 0.975, under the cap. */
+export const HEARTBEAT_LEVEL = 0.575;
 export const HEARTBEAT_FADE_IN_S = 1;
 export const HEARTBEAT_MIN_BPM = 60;
 export const HEARTBEAT_MAX_BPM = 120;
