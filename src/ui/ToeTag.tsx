@@ -1,18 +1,21 @@
+import { Blood } from './Blood';
 import { keyName } from './keyboardLayout';
 import type { StageCard } from './stageCards';
 
 type Props = {
   readonly card: StageCard;
+  /** Nightmare mode: this stage's latest case (session) failed, so its drawer and tag show blood. */
+  readonly bloodied?: boolean;
   readonly onStart: (stageId: number) => void;
 };
 
 /** One toe tag (stage card). The status is always written out, never shown by colour alone. */
-export function ToeTag({ card, onStart }: Props) {
+export function ToeTag({ card, bloodied = false, onStart }: Props) {
   const { stage, status, statusLabel, requirement, canStart } = card;
   const headingId = `stage-${stage.id}-heading`;
   return (
     <li className={`toe-tag is-${status}`}>
-      <Drawer />
+      <Drawer bloodied={bloodied} />
       <article aria-labelledby={headingId}>
         <span className="toe-tag-hole" aria-hidden="true" />
         <TagString />
@@ -35,6 +38,7 @@ export function ToeTag({ card, onStart }: Props) {
             Start lesson
           </button>
         )}
+        {bloodied && <Blood kind="impact" className="toe-tag-splatter" />}
       </article>
     </li>
   );
@@ -45,11 +49,12 @@ export function ToeTag({ card, onStart }: Props) {
  * drawn slightly open with cold light spilling out (CSS, from the li's status class); the
  * others are shut. Decorative: the tag's written status carries the meaning.
  */
-function Drawer() {
+function Drawer({ bloodied }: { bloodied: boolean }) {
   return (
     <div className="drawer" aria-hidden="true">
       <span className="drawer-slot" />
       <span className="drawer-handle" />
+      {bloodied && <Blood kind="smear" className="drawer-smear" />}
     </div>
   );
 }

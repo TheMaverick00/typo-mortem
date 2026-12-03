@@ -146,3 +146,23 @@
 .toe-tag.is-locked .drawer {
   opacity: 0.7;
 }
+
+/*
+ * Nightmare mode: blood on the drawer and tag of the stage whose latest case (session) failed.
+ * The smear lies across the drawer front, which has no text. The splatter is centred on the
+ * tag's bottom-right corner; its blood reaches about 1.2rem in, inside the 1.25rem padding.
+ */
+.drawer-smear {
+  top: 50%;
+  left: 6%;
+  width: 70%;
+  aspect-ratio: 4;
+  transform: translateY(-50%) rotate(-4deg);
+}
+
+.toe-tag-splatter {
+  right: -2rem;
+  bottom: -2rem;
+  width: 4rem;
+  height: 4rem;
+}

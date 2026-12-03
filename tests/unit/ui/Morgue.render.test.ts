@@ -5,12 +5,19 @@ import { Morgue } from '../../../src/ui/Morgue';
 import type { ShownLoadNotice } from '../../../src/ui/notices';
 import { captioned, count, noop, render, text } from './render';
 
-type Results = readonly { stageId: number; kind: 'lesson' | 'drill' }[];
+type Results = readonly { stageId: number; kind: 'lesson' | 'drill'; accuracy: number }[];
 
-function show(unlockedStage: number, loadNotice: ShownLoadNotice | null = null, lessonError = false, results: Results = []) {
+function show(
+  unlockedStage: number,
+  loadNotice: ShownLoadNotice | null = null,
+  lessonError = false,
+  results: Results = [],
+  mode: 'haunted' | 'nightmare' = 'haunted',
+) {
   return render(Morgue, {
     unlockedStage,
     results,
+    mode,
     loadNotice,
     lessonError,
     saveFailed: false,
@@ -71,7 +78,23 @@ describe('Morgue (render)', () => {
     expect(first).toContain('<svg class="coroner-figure is-calm"');
     const line = (html: string) => /<span class="coroner-voice">The Coroner \(coach\):<\/span> ([^<]*)<\/figcaption>/.exec(html)![1]!;
     expect(LINES['home-first-visit']).toContain(line(first).replace(/&#x27;/g, "'"));
-    expect(LINES['home-returning']).toContain(line(show(1, null, false, [{ stageId: 1, kind: 'lesson' }])).replace(/&#x27;/g, "'"));
+    expect(LINES['home-returning']).toContain(line(show(1, null, false, [{ stageId: 1, kind: 'lesson', accuracy: 100 }])).replace(/&#x27;/g, "'"));
+  });
+
+  it('in Nightmare mode, bloodies only the drawer and tag of the stage whose latest case failed', () => {
+    const html = show(2, null, false, [{ stageId: 1, kind: 'lesson', accuracy: 100 }, { stageId: 2, kind: 'lesson', accuracy: 96 }], 'nightmare');
+    expect(html).toContain('<svg class="blood-filter"');
+    expect(count(html, 'blood-smear drawer-smear')).toBe(1);
+    expect(count(html, 'blood-impact toe-tag-splatter')).toBe(1);
+    const stage2 = /<li class="toe-tag is-current">[\s\S]*?<\/li>/.exec(html)![0];
+    expect(stage2).toContain('<span class="blood blood-smear drawer-smear" aria-hidden="true"></span>');
+    expect(stage2).toContain('<span class="blood blood-impact toe-tag-splatter" aria-hidden="true"></span>');
+  });
+
+  it('shows no blood in Haunted mode, or when the latest Nightmare case was perfect', () => {
+    const failed = [{ stageId: 2, kind: 'lesson' as const, accuracy: 50 }];
+    expect(show(2, null, false, failed, 'haunted')).not.toContain('blood');
+    expect(show(2, null, false, [...failed, { stageId: 1, kind: 'lesson', accuracy: 100 }], 'nightmare')).not.toContain('blood');
   });
 
   it('has a hidden ambient fog layer', () => {
