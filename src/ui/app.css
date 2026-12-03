@@ -201,6 +201,12 @@
   cursor: pointer;
 }
 
+/* The legend floats so it sits inside the padding. Each radio row clears it, or a flex row
+   would be squeezed beside the full-width float. */
+.setting .radio {
+  clear: both;
+}
+
 .setting .radio + .radio {
   margin-top: 0.5rem;
 }
