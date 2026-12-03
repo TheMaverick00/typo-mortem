@@ -1,0 +1,82 @@
+import { useRef, useState } from 'react';
+import type { Mode, Settings as SettingsValue } from '../curriculum';
+import { MODE_OPTIONS } from './modeText';
+import { Notice } from './Notice';
+import { SAVE_FAILED_TEXT } from './notices';
+import { ResetDialog } from './ResetDialog';
+import { useFocusHeading } from './useFocusHeading';
+
+type Props = {
+  readonly settings: SettingsValue;
+  readonly saveFailed: boolean;
+  readonly onSetSound: (sound: boolean) => void;
+  readonly onSetMode: (mode: Mode) => void;
+  readonly onReset: () => void;
+  readonly onHome: () => void;
+};
+
+/** Settings: scare sound, mode, and Reset my data behind a confirmation. */
+export function Settings({ settings, saveFailed, onSetSound, onSetMode, onReset, onHome }: Props) {
+  const headingRef = useFocusHeading();
+  const resetRef = useRef<HTMLButtonElement>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  const close = (confirmed: boolean) => {
+    setConfirming(false);
+    if (confirmed) onReset();
+  };
+
+  return (
+    <main className="screen settings">
+      <h1 ref={headingRef} tabIndex={-1}>
+        Settings
+      </h1>
+      {saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
+
+      <div className="setting">
+        <label>
+          <input type="checkbox" checked={settings.sound} onChange={(e) => onSetSound(e.currentTarget.checked)} />{' '}
+          Scare sound (off by default)
+        </label>
+        <p className="setting-help">Used only by the opt-in scare in Nightmare mode, and never during a lesson.</p>
+      </div>
+
+      <fieldset className="setting">
+        <legend>Mode</legend>
+        {MODE_OPTIONS.map((option) => (
+          <label key={option.mode} className="radio">
+            <input
+              type="radio"
+              name="mode"
+              value={option.mode}
+              checked={settings.mode === option.mode}
+              onChange={() => onSetMode(option.mode)}
+            />{' '}
+            <span>
+              {option.name}: {option.description}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="setting">
+        <button ref={resetRef} type="button" className="button button-danger" onClick={() => setConfirming(true)}>
+          Reset my data
+        </button>
+      </div>
+
+      <div className="actions">
+        <button type="button" className="button button-secondary" onClick={onHome}>
+          Back to the Morgue (home)
+        </button>
+      </div>
+
+      <ResetDialog
+        open={confirming}
+        onConfirm={() => close(true)}
+        onCancel={() => close(false)}
+        returnFocusRef={resetRef}
+      />
+    </main>
+  );
+}

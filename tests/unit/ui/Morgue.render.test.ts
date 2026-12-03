@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { FirstRun } from '../../../src/ui/FirstRun';
+import { Morgue } from '../../../src/ui/Morgue';
+import type { ShownLoadNotice } from '../../../src/ui/notices';
+import { count, noop, render, text } from './render';
+
+function show(unlockedStage: number, loadNotice: ShownLoadNotice | null = null, lessonError = false) {
+  return render(Morgue, {
+    unlockedStage,
+    loadNotice,
+    lessonError,
+    saveFailed: false,
+    onStartLesson: noop,
+    onDismissNotice: noop,
+    onOpenSettings: noop,
+  });
+}
+
+describe('Morgue (render)', () => {
+  it('shows one toe tag per stage with its status in words', () => {
+    const html = show(2);
+    expect(html).toMatch(/<h1 tabindex="-1">The Morgue \(home\)<\/h1>/);
+    expect(count(html, 'class="toe-tag ')).toBe(3);
+    const t = text(html);
+    expect(t).toMatch(/Stage 1: Home row Unlocked Keys: A, S, D, F, J, K, L, Semicolon/);
+    expect(t).toMatch(/Stage 2: Reach Current Keys: G, H/);
+    expect(t).toMatch(/Stage 3: Top row Locked/);
+  });
+
+  it('puts Start lesson on every unlocked and current card, and none on locked cards', () => {
+    expect(count(show(1), '>Start lesson</button>')).toBe(1);
+    const two = show(2);
+    expect(count(two, '>Start lesson</button>')).toBe(2);
+    expect(two).toContain('aria-label="Start lesson, stage 1, Home row"');
+    expect(two).toContain('aria-label="Start lesson, stage 2, Reach"');
+    expect(two).not.toContain('Start lesson, stage 3');
+    expect(count(show(3), '>Start lesson</button>')).toBe(3);
+  });
+
+  it('states the requirement on locked cards', () => {
+    expect(text(show(1))).toContain(
+      'Unlocks when your last 2 lessons on stage 2, Reach, both reach 95% accuracy and 10 WPM.',
+    );
+    expect(text(show(3))).not.toContain('Unlocks when');
+  });
+
+  it('shows a dismissible notice for corrupt or unavailable data, and none otherwise', () => {
+    const corrupt = show(1, 'corrupt');
+    expect(text(corrupt)).toContain('Your saved progress could not be read, so you are starting fresh.');
+    expect(corrupt).toContain('>Dismiss</button>');
+    expect(text(show(1, 'unavailable'))).toContain('This browser is not letting the app save.');
+    expect(show(1)).not.toContain('role="status"');
+  });
+
+  it('shows the lesson error and a Settings button', () => {
+    expect(text(show(1, null, true))).toContain('That lesson could not be built. Please try again.');
+    expect(show(1)).toContain('>Settings</button>');
+  });
+});
+
+describe('FirstRun (render)', () => {
+  it('asks Haunted or Nightmare with plain descriptions', () => {
+    const html = render(FirstRun, { onAnswer: noop });
+    expect(html).toMatch(/<h1 tabindex="-1">Choose your mode<\/h1>/);
+    expect(html).toMatch(/aria-describedby="mode-haunted-description"[^>]*>Haunted<\/button>/);
+    expect(html).toMatch(/aria-describedby="mode-nightmare-description"[^>]*>Nightmare<\/button>/);
+    const t = text(html);
+    expect(t).toContain('The spooky look, no scares.');
+    expect(t).toContain('Adds a short opt-in scare on the autopsy report (summary). Never during a lesson.');
+    expect(t).toContain('You can change this later in Settings.');
+  });
+});

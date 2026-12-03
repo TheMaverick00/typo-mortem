@@ -1,0 +1,87 @@
+/* Autopsy screen. The report is the Coroner's surface: --ink text on --paper only (about 13:1). */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  border-radius: 0.25rem;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 1.6rem, color-mix(in srgb, var(--ink) 6%, transparent) 1.6rem 1.65rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: ui-monospace, monospace;
+  box-shadow: 0 0 2rem color-mix(in srgb, var(--accent) 18%, transparent);
+  animation: report-in 1.2s ease-out both;
+}
+
+.report p {
+  margin: 0;
+}
+
+.report-unlock {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.report-coroner {
+  font-style: italic;
+}
+
+.report-voice {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.report-section h2 {
+  margin: 0 0 0.35rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.vitals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0;
+}
+
+.vitals dt {
+  font-size: 0.85rem;
+}
+
+.vitals dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Heatmap sits on the dark background, because its glow needs a dark surface. */
+.heatmap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.heatmap h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.heatmap-help {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* A slow fade, longer than 1 second. tokens.css turns it off under prefers-reduced-motion. */
+@keyframes report-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -39,6 +39,11 @@
     color-mix(in srgb, var(--accent) calc(var(--weakness) * 100%), transparent);
 }
 
+/* No data yet: a dashed border and a dash instead of a number, with no glow. */
+.vk-key.no-data {
+  border-style: dashed;
+}
+
 .vk-number {
   position: absolute;
   right: 0.25rem;

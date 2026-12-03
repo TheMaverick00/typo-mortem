@@ -1,11 +1,12 @@
-import { useReducer, useState } from 'react';
-import { HOME_ROW_PASSAGE } from '../curriculum';
-import { getResult } from '../engine';
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { getResult, type Result } from '../engine';
+import type { CaseSpec } from './appReducer';
+import { caseHeading, caseIntro } from './caseText';
 import { isTouchOnly } from './isTouchOnly';
-import { INITIAL_LESSON, lessonReducer } from './lessonReducer';
+import { INITIAL_LESSON, lessonReducer, type LessonState } from './lessonReducer';
 import { LiveStats } from './LiveStats';
-import { ResultsPanel } from './ResultsPanel';
 import { TargetText } from './TargetText';
+import { useFocusHeading } from './useFocusHeading';
 import { useLessonInput } from './useLessonInput';
 import { useLiveSnapshot } from './useLiveSnapshot';
 import { VirtualKeyboard } from './VirtualKeyboard';
@@ -13,46 +14,63 @@ import './tokens.css';
 import './lesson.css';
 
 function detectTouchOnly(): boolean {
+  if (typeof window === 'undefined') return false;
   return isTouchOnly(typeof window.matchMedia === 'function' ? (q) => window.matchMedia(q) : undefined);
 }
 
-/** The Lesson screen: start, type the passage, see plain results. */
-export function Lesson() {
-  const [state, dispatch] = useReducer(lessonReducer, INITIAL_LESSON);
-  const [touchOnly] = useState(detectTouchOnly);
+function startState(target: string): LessonState {
+  return lessonReducer(INITIAL_LESSON, { type: 'start', target });
+}
 
+type Props = {
+  readonly spec: CaseSpec;
+  /** Called once, with the engine result, when the case ends. */
+  readonly onFinish: (result: Result) => void;
+  /** Leave case: back to the Morgue (home) without recording. */
+  readonly onLeave: () => void;
+};
+
+/** The case (session) screen. The session starts on mount; the clock starts at the first keystroke. */
+export function Lesson({ spec, onFinish, onLeave }: Props) {
+  const [state, dispatch] = useReducer(lessonReducer, spec.target, startState);
+  const [touchOnly] = useState(detectTouchOnly);
+  const headingRef = useFocusHeading();
+  const finished = useRef(false);
   const active = state.phase === 'active';
   const session = state.phase === 'idle' ? null : state.session;
   useLessonInput(active, dispatch);
   const snapshot = useLiveSnapshot(session, active);
 
-  const start = () => dispatch({ type: 'start', target: HOME_ROW_PASSAGE });
+  useEffect(() => {
+    if (state.phase !== 'ended' || finished.current) return;
+    const result = getResult(state.session);
+    if (result === null) return;
+    finished.current = true;
+    onFinish(result);
+  }, [state, onFinish]);
+
   const nextChar = state.phase === 'active' ? state.session.target.charAt(state.session.cursor) : undefined;
-  // getResult is null for an active session; the reducer only reports 'ended' once the engine has ended.
-  const result = state.phase === 'ended' ? getResult(state.session) : null;
 
   return (
     <main className="lesson">
-      <h1>Home row</h1>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {caseHeading(spec)}
+      </h1>
       {touchOnly && (
         <p className="notice" role="note">
           Best on a physical keyboard
         </p>
       )}
-
-      {state.phase === 'idle' && (
-        <div className="intro">
-          <p>Type the passage using a s d f j k l ; and space. Wrong keys are counted but do not move you on.</p>
-          <button type="button" className="button" onClick={start}>
-            Start
-          </button>
-        </div>
-      )}
-
+      <p className="intro">{caseIntro(spec)}</p>
       {session !== null && <TargetText session={session} />}
-      {active && <LiveStats snapshot={snapshot} />}
-      {state.phase !== 'ended' && <VirtualKeyboard nextChar={nextChar} />}
-      {result !== null && <ResultsPanel result={result} onRestart={start} />}
+      <LiveStats snapshot={snapshot} />
+      <VirtualKeyboard nextChar={nextChar} />
+      <div className="actions">
+        <button type="button" className="button button-secondary" onClick={onLeave}>
+          Leave case
+        </button>
+        <span className="hint">Not recorded. Press Tab, then Enter.</span>
+      </div>
     </main>
   );
 }

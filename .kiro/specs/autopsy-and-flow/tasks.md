@@ -93,17 +93,18 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - A frozen state is not mutated.
   - _Requirements: R1, R3, R4, R7, R8.2, R8.4 to R8.6. Design: decisions 5, 8, 13 and 14_
 
-- [ ] 3. Screens
-- [ ] 3.1 Change `Lesson.tsx` to take a case, `onFinish` and `onLeave`, and delete `ResultsPanel.tsx`
+- [x] 3. Screens
+- [x] 3.1 Change `Lesson.tsx` to take a case, `onFinish` and `onLeave`, and delete `ResultsPanel.tsx`
   - The session starts on mount, and `onFinish(getResult(session))` is called once when the phase becomes `ended`.
   - Add the Leave case button, which calls `onLeave`.
   - Remove the `HOME_ROW_PASSAGE` import. Add `useFocusHeading.ts`.
+  - Give `src/main.tsx` an interim stage 1 lesson, so the build stays green until task 4.1 renders `App`.
   - Render tests:
     - A lesson shows "Stage 1: Home row" and its allowed keys.
     - A drill shows its prescription heading.
     - The Leave case button is present.
   - _Requirements: R3.3, R3.5, R4.1, R4.4, R4.5, R9.4. Design: decisions 9 and 14_
-- [ ] 3.2 Add `Heatmap.tsx`, `Autopsy.tsx` and `autopsy.css`
+- [x] 3.2 Add `Heatmap.tsx`, `Autopsy.tsx` and `autopsy.css`
   - Render tests:
     - Each section heading holds both labels.
     - A case with no errors shows "No deaths recorded".
@@ -115,7 +116,7 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
   - Update `VirtualKeyboard.tsx` for the dash.
   - The paper card uses `--paper` and `--ink` only. The fade-in lasts 1.2 seconds and stops under reduced motion.
   - _Requirements: R5, R6, R7.3, R7.4, R9.2, R9.3. Design: decision 7_
-- [ ] 3.3 Add `Notice.tsx`, `ToeTag.tsx`, `Morgue.tsx`, `FirstRun.tsx` and `app.css`
+- [x] 3.3 Add `Notice.tsx`, `ToeTag.tsx`, `Morgue.tsx`, `FirstRun.tsx` and `app.css`
   - Render tests:
     - One toe tag per stage, with its status word.
     - A Start lesson button on every unlocked and current card, and none on locked cards.
@@ -123,11 +124,11 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
     - The corrupt notice shows; no notice shows for `'missing'`.
     - FirstRun has both buttons with their descriptions.
   - _Requirements: R1.2, R1.3, R2, R8.5, R9.1, R9.2_
-- [ ] 3.4 Add `Settings.tsx` and `ResetDialog.tsx`
+- [x] 3.4 Add `Settings.tsx` and `ResetDialog.tsx`
   - Render tests:
     - The sound checkbox reflects the setting.
     - The mode radios have Haunted and Nightmare with descriptions.
-    - The dialog states what is deleted and what stays, and Cancel has `autoFocus`.
+    - The dialog states what is deleted and what stays, and Cancel is its first button. The dialog focuses Cancel after `showModal()`, because React's `autoFocus` does not reach the DOM attribute that native dialogs read.
   - _Requirements: R8.1, R8.3, R8.4_
 
 - [ ] 4. Wiring and final checks
