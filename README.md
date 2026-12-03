@@ -80,7 +80,7 @@ tests/
 
 ## How Kiro was used
 
-- **[Specs](.kiro/specs)**: each part was planned as requirements, design and tasks before it was built: [typing-engine](.kiro/specs/typing-engine), [coach-engine](.kiro/specs/coach-engine), [progress-and-curriculum](.kiro/specs/progress-and-curriculum), [autopsy-and-flow](.kiro/specs/autopsy-and-flow) and [nightmare-mode](.kiro/specs/nightmare-mode). The designs name the invariants that matter, and those became property-based tests with fast-check: for example, accuracy stays between 0 and 100, a perfect run has no errors, saved progress loads back unchanged, loading corrupt data never throws, drills only use allowed keys, and mid-lesson pop-ups never come in Haunted mode, in the first 5 seconds, within their cooldown or more than 3 times a lesson, and more recent errors never lower their chance. At the time of writing there are 1,100 tests in 136 files, 59 of them property-test files.
+- **[Specs](.kiro/specs)**: each part was planned as requirements, design and tasks before it was built: [typing-engine](.kiro/specs/typing-engine), [coach-engine](.kiro/specs/coach-engine), [progress-and-curriculum](.kiro/specs/progress-and-curriculum), [autopsy-and-flow](.kiro/specs/autopsy-and-flow) and [nightmare-mode](.kiro/specs/nightmare-mode). The designs name the invariants that matter, and those became property-based tests with fast-check: for example, accuracy stays between 0 and 100, a perfect run has no errors, saved progress loads back unchanged, loading corrupt data never throws, drills only use allowed keys, and mid-lesson pop-ups never come in Haunted mode, in the first 5 seconds, within their cooldown or more than 3 times a lesson, and more recent errors never lower their chance. At the time of writing there are 1,102 tests in 136 files, 59 of them property-test files.
 - **[Steering](.kiro/steering)**: the rules Kiro follows on every change. They cover the product and its themed vocabulary, the tech stack, folder structure, quality bar, branding and IP, the UI design tokens, the Coroner's voice, and [scare-safety.md](.kiro/steering/scare-safety.md), which sets the limits for every scare.
 - **[Hooks](.kiro/hooks)**: saving an engine, coach, curriculum or storage file runs only the tests related to it and reports failures in chat. Saving course content (stages, words or the Coroner's lines) runs content checks for duplicate words and lines and for stage thresholds that go the wrong way.
 
@@ -117,7 +117,7 @@ No account, no login and no backend. All data stays in your browser (localStorag
 
 - **Font:** IM Fell English by Igino Marini, under the SIL Open Font License 1.1, self-hosted.
 - **Images:** generated with Google Gemini by the author.
-- **Sound:** the shriek is "Horror Scream" by DavidJohnson2019 on Freesound, released under CC0. The drone, heartbeat, whispers and creaks are synthesized in the browser with Web Audio.
+- **Sound:** the shriek is "Horror Scream" by DavidJohnson2019 on Freesound, released under CC0. The breath with each peek-in is "Breath human Sci2.wav" by cidchili, and the door slam with each pop-up is "Door slam" by saha213131, both on Freesound under CC0. The drone, heartbeat, whispers and creaks are synthesized in the browser with Web Audio.
 
 Full details are in [CREDITS.md](CREDITS.md).
 

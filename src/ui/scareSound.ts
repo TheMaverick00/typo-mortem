@@ -7,7 +7,8 @@
  * - Heartbeat (Nightmare mode, during a lesson): a "lub-dub" of two low thumps, from 60 bpm
  *   towards 120 bpm as live accuracy falls, easing tempo beat by beat.
  * - Whisper and creak (Nightmare mode, during a lesson): one on each new error, alternating.
- * - Shriek (Nightmare scare): the bundled "Evil Shreik" clip (Pixabay, see CREDITS.md).
+ * - Shriek (Nightmare scares): the bundled "Horror Scream" recording (Freesound, CC0, see CREDITS.md).
+ * - Breath (peek-ins) and slam (mid-lesson pop-ups): bundled CC0 recordings from Freesound.
  *
  * The chain: every sound -> DynamicsCompressor -> hard limiter (clips at +-1) -> master gain
  * 0.25 -> output. The hard limiter guarantees the cap, so the shriek may be boosted before the
