@@ -95,9 +95,9 @@ The five non-negotiable rules from [scare-safety.md](.kiro/steering/scare-safety
 
 Also:
 
-- **Keyboard only:** every screen, including the scares and the reset dialog, works without a mouse. Focus moves to each new screen's heading and returns to it after every scare, and the focus ring is always visible.
+- **Keyboard only:** every screen, including the scares and the reset dialog, works without a mouse. Focus moves to each new screen's heading and returns to it after every scare, and every control shows a visible focus ring.
 - **Screen readers:** decoration is hidden from them; notices and scares are announced through polite live regions.
-- **Contrast:** a test reads the real colour tokens and checks text at 4.5:1 against every background, including the atmosphere layers at full strength, rotting text at every step, cracked keys and the blood under key labels.
+- **Contrast:** a test reads the real colour tokens and checks text at 4.5:1 against the main backgrounds: the page with every atmosphere layer at full strength, panels, the report paper, buttons, rotting text at every step, cracked keys, the blood under key labels and heatmap numbers beside a glowing key.
 
 ## Privacy
 
@@ -114,7 +114,7 @@ No account, no login and no backend. All data stays in your browser (localStorag
 
 - **Font:** IM Fell English by Igino Marini, under the SIL Open Font License 1.1, self-hosted.
 - **Images:** generated with Google Gemini by the author.
-- **Sound:** the shriek is "Evil Shreik" from Pixabay (uploaded by freesounds_community, Pixabay Content License). The drone, heartbeat, whispers and creaks are synthesized in the browser with Web Audio.
+- **Sound:** the shriek is "Horror Scream" by DavidJohnson2019 on Freesound, released under CC0. The drone, heartbeat, whispers and creaks are synthesized in the browser with Web Audio.
 
 Full details are in [CREDITS.md](CREDITS.md).
 
