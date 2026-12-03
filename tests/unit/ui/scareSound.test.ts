@@ -27,6 +27,8 @@ import {
   SHRIEK_FADE_IN_S,
   SHRIEK_FADE_OUT_S,
   SHRIEK_LEVEL,
+  SLAM_PEAK,
+  BREATH_S,
   CREAK_S,
   ERROR_SOUND_CUT_S,
   ERROR_SOUND_FADE_IN_S,
@@ -341,6 +343,38 @@ describe('error sounds', () => {
       expect(s).toBeGreaterThanOrEqual(0.6);
       expect(s).toBeLessThanOrEqual(1.5);
     }
+  });
+});
+
+describe('slam and breath', () => {
+  it('plays the slam and the shriek together into the compressor, ducking the drone until both stop', () => {
+    const f = fakeContext();
+    f.engine.setDrone(true);
+    const slam = f.engine.playSlam(media(f.log))!;
+    const slamGain = f.gains.at(-1)!;
+    const shriek = f.engine.playShriek(media(f.log))!;
+    expect(slamGain.ramps[1]).toEqual(['ramp', SLAM_PEAK, SHRIEK_FADE_IN_S]);
+    expect(f.edges).toContainEqual([`gain${f.gains.indexOf(slamGain)}`, 'compressor']);
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_DUCK_LEVEL);
+    slam.stop();
+    f.timeouts.at(-1)!();
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_DUCK_LEVEL); // the shriek still plays
+    shriek.stop();
+    f.timeouts.at(-1)!();
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_LEVEL);
+  });
+
+  it('plays the breath in the error-sound slot, at the error level, cutting the last error sound off', () => {
+    const f = fakeContext();
+    f.engine.playErrorSound('whisper');
+    const whisper = f.gains.findIndex((g) => g.ramps.some((r) => r[1] === ERROR_SOUND_LEVEL));
+    const before = f.gains.length;
+    f.engine.playBreath(media(f.log));
+    expect(f.gains[whisper]!.ramps.at(-1)).toEqual(['ramp', 0, ERROR_SOUND_CUT_S]);
+    const breath = f.gains[before]!;
+    expect(Math.max(...breath.ramps.map((r) => r[1]))).toBe(ERROR_SOUND_LEVEL);
+    expect(breath.ramps.at(-1)).toEqual(['ramp', 0, BREATH_S]);
+    expect(f.log).toContain('play');
   });
 });
 

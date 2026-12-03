@@ -51,6 +51,14 @@ export const SHRIEK_LEVEL = 0.85;
 export const SHRIEK_BOOST = 3;
 /** The shriek's gain into the compressor. */
 export const SHRIEK_PEAK = SHRIEK_LEVEL * SHRIEK_BOOST;
+/** The slam plays with the shriek in a mid-lesson pop-up, boosted the same way; the hard limiter caps the sum. */
+export const SLAM_LEVEL = 0.8;
+export const SLAM_PEAK = SLAM_LEVEL * SHRIEK_BOOST;
+/**
+ * The breath (peek-ins) plays at the error sounds' level in their slot, so the lesson mix
+ * (ducked drone, heartbeat, one error sound or breath) stays at or under 1.
+ */
+export const BREATH_S = 2.4;
 /**
  * The master-bus compressor. The threshold sits above the drone (0.4, about -8 dB) with a soft
  * knee, so the everyday sounds pass almost untouched; the boosted shriek is squashed hard.
@@ -181,6 +189,10 @@ export type SoundEngine = {
   readonly setAccuracy: (accuracy: number, started: boolean) => void;
   /** Plays the shriek, ducking the drone until it stops. Null if it cannot play. */
   readonly playShriek: (media: ShriekMedia) => ShriekHandle | null;
+  /** Plays the slam (mid-lesson pop-ups, with the shriek), ducking the drone until it stops. */
+  readonly playSlam: (media: ShriekMedia) => ShriekHandle | null;
+  /** The breath for a peek-in. It takes the whisper and creak's slot: it cuts the last one off. */
+  readonly playBreath: (media: ShriekMedia) => void;
   /** A whisper or a creak for a new error (Nightmare lessons only; the caller decides). Cuts off the last one. */
   readonly playErrorSound: (kind: ErrorSound) => void;
   /** Window blur: everything stops. */
@@ -236,11 +248,11 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
   swell.gain.value = 1 - DRONE_SWELL_DEPTH;
   swell.connect(droneBus);
   let droneOn = false;
-  /** Ducked for the shriek... */
-  let ducked = false;
+  /** Loud clips (shriek, slam) playing: the drone stays ducked while any plays... */
+  let loud = 0;
   /** ...or for an error sound. */
   let errorDucked = false;
-  const droneLevel = () => (ducked || errorDucked ? DRONE_DUCK_LEVEL : DRONE_LEVEL);
+  const droneLevel = () => (loud > 0 || errorDucked ? DRONE_DUCK_LEVEL : DRONE_LEVEL);
   let droneStarted = false;
 
   function startDroneSources(): void {
@@ -448,6 +460,95 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
     }
   };
 
+  /**
+   * The error-sound slot (whispers, creaks, breaths): one sound at a time, at most
+   * ERROR_SOUND_LEVEL, ducking the drone while it plays, so drone + heartbeat + this sound stays
+   * at or under 1. A newer sound cuts the last one off and owns the duck.
+   */
+  function holdErrorSlot(out: GainNode, stopAt: (at: number) => void, length: number): void {
+    errorVoice = { out, stopAt };
+    const serial = ++errorSerial;
+    errorDucked = true;
+    if (droneOn) rampDrone(DRONE_DUCK_LEVEL, 0.1);
+    timers.setTimeout(
+      () =>
+        safe(() => {
+          if (serial !== errorSerial) return; // a newer error sound owns the duck
+          errorVoice = null;
+          errorDucked = false;
+          if (droneOn) rampDrone(droneLevel(), 1);
+        }),
+      length * 1000 + 50,
+    );
+  }
+
+  /** A breath from a media element, in the error-sound slot, faded over BREATH_S. */
+  function playBreath(media: ShriekMedia): void {
+    cutErrorSound();
+    const t = ctx.currentTime;
+    const source = ctx.createMediaElementSource(media as HTMLMediaElement);
+    const out = envelope(t, BREATH_S);
+    source.connect(out);
+    const stopAt = (at: number) =>
+      timers.setTimeout(
+        () =>
+          safe(() => {
+            media.pause();
+            source.disconnect();
+          }),
+        Math.max(0, (at - ctx.currentTime) * 1000) + 30,
+      );
+    holdErrorSlot(out, stopAt, BREATH_S);
+    stopAt(t + BREATH_S + 0.05);
+    // A blocked play() just means no breath.
+    void media.play().catch(() => {});
+  }
+
+  /**
+   * A loud clip (the shriek or the slam): faded in to `peak` (boosted past full scale; the hard
+   * limiter keeps the output under the cap), ducking the drone until every loud clip has stopped.
+   */
+  function playLoud(media: ShriekMedia, peak: number): ShriekHandle | null {
+    try {
+      const t0 = ctx.currentTime;
+      const source = ctx.createMediaElementSource(media as HTMLMediaElement);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(peak, t0 + SHRIEK_FADE_IN_S);
+      source.connect(gain);
+      gain.connect(input);
+      loud++;
+      if (droneOn) rampDrone(DRONE_DUCK_LEVEL, 0.3);
+      let stopped = false;
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        media.pause();
+        source.disconnect();
+        loud = Math.max(0, loud - 1);
+        if (droneOn) rampDrone(droneLevel(), 1.5);
+      };
+      // A blocked play() (autoplay policy) just means no sound.
+      void media.play().catch(() => {
+        stopped = true;
+        release();
+      });
+      return {
+        stop: () => {
+          if (stopped) return;
+          stopped = true;
+          const now = ctx.currentTime;
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(Math.min(gain.gain.value, peak), now);
+          gain.gain.linearRampToValueAtTime(0, now + SHRIEK_FADE_OUT_S);
+          timers.setTimeout(() => safe(release), SHRIEK_FADE_OUT_S * 1000 + 50);
+        },
+      };
+    } catch {
+      return null;
+    }
+  }
   return {
     setDrone: (on) =>
       safe(() => {
@@ -478,44 +579,9 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
     setAccuracy: (accuracy, started) => {
       targetBpm = heartbeatBpm(accuracy, started);
     },
-    playShriek: (media) => {
-      try {
-        const t0 = ctx.currentTime;
-        const source = ctx.createMediaElementSource(media as HTMLMediaElement);
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0, t0);
-        gain.gain.linearRampToValueAtTime(SHRIEK_PEAK, t0 + SHRIEK_FADE_IN_S);
-        source.connect(gain);
-        gain.connect(input);
-        ducked = true;
-        if (droneOn) rampDrone(DRONE_DUCK_LEVEL, 0.3);
-        let stopped = false;
-        const release = () => {
-          media.pause();
-          source.disconnect();
-          ducked = false;
-          if (droneOn) rampDrone(droneLevel(), 1.5);
-        };
-        // A blocked play() (autoplay policy) just means no shriek.
-        void media.play().catch(() => {
-          stopped = true;
-          release();
-        });
-        return {
-          stop: () => {
-            if (stopped) return;
-            stopped = true;
-            const now = ctx.currentTime;
-            gain.gain.cancelScheduledValues(now);
-            gain.gain.setValueAtTime(Math.min(gain.gain.value, SHRIEK_PEAK), now);
-            gain.gain.linearRampToValueAtTime(0, now + SHRIEK_FADE_OUT_S);
-            timers.setTimeout(() => safe(release), SHRIEK_FADE_OUT_S * 1000 + 50);
-          },
-        };
-      } catch {
-        return null;
-      }
-    },
+    playShriek: (media) => playLoud(media, SHRIEK_PEAK),
+    playSlam: (media) => playLoud(media, SLAM_PEAK),
+    playBreath: (media) => safe(() => playBreath(media)),
     playErrorSound: (kind) =>
       safe(() => {
         cutErrorSound();
@@ -523,21 +589,7 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
         const length = kind === 'whisper' ? WHISPER_S : CREAK_S;
         const out = envelope(t, length);
         const stopAt = kind === 'whisper' ? whisper(t, out) : creak(t, out);
-        errorVoice = { out, stopAt };
-        // Duck the drone while it plays, so drone + heartbeat + error sound stays at or under 1.
-        const serial = ++errorSerial;
-        errorDucked = true;
-        if (droneOn) rampDrone(DRONE_DUCK_LEVEL, 0.1);
-        timers.setTimeout(
-          () =>
-            safe(() => {
-              if (serial !== errorSerial) return; // a newer error sound owns the duck
-              errorVoice = null;
-              errorDucked = false;
-              if (droneOn) rampDrone(droneLevel(), 1);
-            }),
-          length * 1000 + 50,
-        );
+        holdErrorSlot(out, stopAt, length);
       }),
     suspend: () => safe(() => void ctx.suspend().catch(() => {})),
     resume: () => safe(() => void ctx.resume().catch(() => {})),
