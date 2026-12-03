@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Mode } from '../curriculum';
 import type { Result } from '../engine';
 import { createLocalStorageAdapter, loadProgress, saveProgress } from '../storage';
@@ -12,6 +12,7 @@ import { cooldownOver } from './scareState';
 import { freshSeed } from './seed';
 import { Settings } from './Settings';
 import { SoundProvider, useSoundEngine } from './SoundContext';
+import type { ScareClock } from './useMidScare';
 import './tokens.css';
 import './lesson.css';
 import './app.css';
@@ -31,6 +32,11 @@ export function App() {
   // Memory only: a reload starts fresh.
   const lastScareAt = useRef<number | null>(null);
   const [scareView, setScareView] = useState<AutopsyView | null>(null);
+  // The mid-lesson scare shares the same memory of when the last scare began.
+  const scareClock = useMemo<ScareClock>(
+    () => ({ lastScareAt: () => lastScareAt.current, markScare: (now) => void (lastScareAt.current = now) }),
+    [],
+  );
 
   const act = useCallback(
     (action: AppAction) => {
@@ -99,6 +105,7 @@ export function App() {
             mode={progress.settings.mode}
             onFinish={onFinish}
             onLeave={onLeave}
+            scareClock={scareClock}
           />;
       case 'autopsy':
         return (

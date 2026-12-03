@@ -46,7 +46,7 @@ describe('Settings (render)', () => {
     const t = text(html);
     expect(t).toContain('Haunted: The spooky look, no scares.');
     expect(t).toContain(
-      "Nightmare: Adds blood, sounds and a short scare when a case (session) isn't perfect. The scare never comes during a lesson. Best with headphones. Contains sudden loud sounds and blood.",
+      "Nightmare: Adds blood, sounds and a short scare when a case (session) isn't perfect. The scare never comes during a lesson. Best with headphones. Contains sudden loud sounds, blood and spiders.",
     );
   });
 

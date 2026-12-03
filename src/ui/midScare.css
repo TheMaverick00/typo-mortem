@@ -1,0 +1,174 @@
+/*
+ * The mid-lesson scare (Nightmare mode, Lesson screen). Fast motion is allowed here; nothing
+ * flashes: the backdrop darkens once, the hand appears once, and it all goes when dismissed.
+ * Under prefers-reduced-motion the global rule in tokens.css removes the animations, so the
+ * resting styles below are each scare's final still frame.
+ */
+.mid-scare {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* ---- The hand: the one scare that covers the screen, while the clock is paused. ---- */
+.mid-scare.is-hand {
+  background: color-mix(in srgb, var(--shadow) 88%, transparent);
+  animation: mid-scare-dim 120ms ease-out backwards;
+}
+
+.mid-scare-shake {
+  position: absolute;
+  inset: 0;
+  animation: mid-scare-shake 320ms linear 170ms;
+}
+
+.mid-scare-drawer {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(26rem, 70vw);
+  height: 4.5rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--surface));
+  border-bottom: 0;
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--muted) 30%, var(--surface)), var(--surface));
+  transform: translateX(-50%);
+  animation: mid-scare-drawer 140ms ease-out backwards;
+}
+
+/* The drawer's handle. */
+.mid-scare-drawer::after {
+  content: '';
+  position: absolute;
+  top: 1.2rem;
+  left: 50%;
+  width: 5rem;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--muted) 60%, var(--surface));
+  transform: translateX(-50%);
+}
+
+/* Bursts up out of the drawer, then slams against the glass, nearly filling the screen. */
+.mid-scare-hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(120vh, 110vw);
+  height: auto;
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: 50% 80%;
+  user-select: none;
+  animation: mid-scare-burst 170ms cubic-bezier(0.2, 0, 0.4, 1) backwards;
+}
+
+/* The glass cracks where the hand hits. */
+.mid-scare-cracks {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: min(70vh, 80vw);
+  aspect-ratio: 1;
+  background: url('./images/nightmare/10_cracked_glass_overlay.webp') center / contain no-repeat;
+  opacity: 0.75;
+  transform: translate(-50%, -50%);
+  animation: mid-scare-crack 1ms linear 170ms backwards;
+}
+
+@keyframes mid-scare-dim {
+  from {
+    background: transparent;
+  }
+}
+
+@keyframes mid-scare-drawer {
+  from {
+    transform: translate(-50%, 100%);
+  }
+}
+
+@keyframes mid-scare-burst {
+  from {
+    transform: translate(-50%, 15%) scale(0.18);
+  }
+}
+
+@keyframes mid-scare-crack {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A short, damped shake after the slam. Movement only, no change in light. */
+@keyframes mid-scare-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-14px, 8px);
+  }
+  30% {
+    transform: translate(12px, -10px);
+  }
+  45% {
+    transform: translate(-9px, 6px);
+  }
+  60% {
+    transform: translate(7px, -4px);
+  }
+  80% {
+    transform: translate(-3px, 2px);
+  }
+}
+
+/* ---- Spiders: no backdrop, so the passage stays in view; their paths avoid it. ---- */
+.mid-scare.is-spiders .mid-scare-drawer {
+  width: min(12rem, 30vw);
+  height: 3rem;
+}
+
+.mid-scare.is-spiders .mid-scare-drawer.is-left {
+  left: 12%;
+}
+
+.mid-scare.is-spiders .mid-scare-drawer.is-right {
+  left: 88%;
+}
+
+/* The spider image is near-black, so a faint pale rim keeps it visible on the dark page. */
+.mid-scare-spider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  height: var(--size);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--muted) 80%, transparent));
+  user-select: none;
+  /* Resting style: still, at its first stop out of the drawer. */
+  transform: translate(var(--x1), var(--y1)) rotate(var(--a1));
+  animation: mid-scare-skitter 1300ms cubic-bezier(0.5, 0, 0.5, 1) var(--delay) both;
+}
+
+@keyframes mid-scare-skitter {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--a0));
+  }
+  30% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--a1));
+  }
+  36% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--a2));
+  }
+  65% {
+    transform: translate(var(--x2), var(--y2)) rotate(var(--a2));
+  }
+  71% {
+    transform: translate(var(--x2), var(--y2)) rotate(var(--a3));
+  }
+  100% {
+    transform: translate(var(--x3), var(--y3)) rotate(var(--a3));
+  }
+}

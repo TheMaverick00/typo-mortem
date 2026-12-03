@@ -132,7 +132,7 @@ describe('FirstRun (render)', () => {
     expect(html).toMatch(/<h1 tabindex="-1">Choose your mode<\/h1>/);
     expect(html).toMatch(/aria-describedby="mode-haunted-description"[^>]*>Haunted<\/button>/);
     expect(html).toMatch(/aria-describedby="mode-nightmare-description mode-nightmare-warning"[^>]*>Nightmare<\/button>/);
-    expect(html).toMatch(/<p id="mode-nightmare-warning" class="mode-warning">Best with headphones\. Contains sudden loud sounds and blood\.<\/p>/);
+    expect(html).toMatch(/<p id="mode-nightmare-warning" class="mode-warning">Best with headphones\. Contains sudden loud sounds, blood and spiders\.<\/p>/);
     expect(html).not.toContain('mode-haunted-warning');
     const t = text(html);
     expect(t).toContain('The spooky look, no scares.');

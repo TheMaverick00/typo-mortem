@@ -32,6 +32,15 @@ Third-party assets used by Typo Mortem.
 | `11_smoke_wisps_tileable.webp` | Nightmare fog on Home and while a lesson is paused |
 | `13_smear_streak_isolated.webp` | Smears on the report edge and a drawer front |
 
+### Mid-lesson scare artwork
+- Author: Joshua Onoja. Generated with Google Gemini.
+- Folder: `src/ui/assets/`. Converted to `.webp` from the author's 1024-pixel originals: the hand scaled to 640 pixels with its black background faded to transparent, the spider cropped and scaled to 256 pixels.
+- Use: Nightmare mode only, in the mid-lesson scare.
+
+| File | Use |
+| --- | --- |
+| `hand.webp` | The hand that bursts out of a drawer and slams against the screen |
+| `spider.webp` | The spiders that pour out of the drawers |
 ## Audio
 
 ### Evil Shreik (sound effect)

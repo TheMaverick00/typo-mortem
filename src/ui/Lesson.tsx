@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { getResult, type Result } from '../engine';
 import type { Mode } from '../curriculum';
 import type { CaseSpec } from './appReducer';
@@ -16,11 +16,13 @@ import { isTouchOnly } from './isTouchOnly';
 import { INITIAL_LESSON, lessonReducer, type LessonState } from './lessonReducer';
 import { isWaiting } from './lessonStatus';
 import { LiveStats } from './LiveStats';
+import { MID_SCARE_TEXT, MidScare } from './MidScare';
 import { hasStarted } from './liveStatValues';
 import { TargetText } from './TargetText';
 import { useFocusHeading } from './useFocusHeading';
 import { useLessonInput } from './useLessonInput';
 import { useLiveSnapshot } from './useLiveSnapshot';
+import { useMidScare, type ScareClock } from './useMidScare';
 import { possessedKeys } from './possessedKeys';
 import { textSeed } from './seed';
 import { errorSoundFor } from './scareSound';
@@ -41,16 +43,18 @@ function startState(target: string): LessonState {
 
 type Props = {
   readonly spec: CaseSpec;
-  /** Nightmare mode shows smoke instead of fog while paused. Never blood, never while typing. */
+  /** Nightmare mode adds the lesson's atmosphere, sounds and the mid-lesson scare. */
   readonly mode?: Mode;
   /** Called once, with the engine result, when the case ends. */
   readonly onFinish: (result: Result) => void;
   /** Leave case: back to the Morgue (home) without recording. */
   readonly onLeave: () => void;
+  /** When the last scare of either kind began, shared with the Autopsy screen's scare. */
+  readonly scareClock?: ScareClock;
 };
 
 /** The case (session) screen. The session starts on mount; the clock starts at the first keystroke. */
-export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
+export function Lesson({ spec, mode = 'haunted', onFinish, onLeave, scareClock }: Props) {
   const [state, dispatch] = useReducer(lessonReducer, spec.target, startState);
   const [touchOnly] = useState(detectTouchOnly);
   const headingRef = useFocusHeading();
@@ -58,17 +62,23 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
   const active = state.phase === 'active';
   const waiting = isWaiting(state);
   const session = state.phase === 'idle' ? null : state.session;
-  useLessonInput(active, dispatch);
+  const engine = useSound();
+  const seed = useMemo(() => textSeed(spec.target), [spec.target]);
+  const mainRef = useRef<HTMLElement>(null);
+  const passage = useCallback(() => mainRef.current?.querySelector('.target-text') ?? null, []);
+  // Nightmare mode: 3 wrong keys in a row bring the mid-lesson scare. The clock is paused and
+  // no keys reach the engine while it shows.
+  const { scare, dismiss } = useMidScare({ mode, session, seed, dispatch, engine, clock: scareClock, returnFocus: headingRef, passage });
+  useLessonInput(active && scare === null, dispatch);
   const snapshot = useLiveSnapshot(session, active);
   const started = hasStarted(session);
   const errorCount = snapshot?.errorCount ?? 0;
-  const eyes = useMemo(() => eyeLayout(textSeed(spec.target)), [spec.target]);
+  const eyes = useMemo(() => eyeLayout(seed), [seed]);
   // Nightmare: keys with an error this case crack and bleed until it ends.
   const possessed = useMemo(() => (mode === 'nightmare' && session !== null ? possessedKeys(session) : undefined), [mode, session]);
 
   // Nightmare mode: a heartbeat during the lesson that races as live accuracy falls. It stops
   // when the case ends. The engine suspends everything on window blur.
-  const engine = useSound();
   const heartbeat = engine !== null && mode === 'nightmare' && active;
   useEffect(() => {
     if (!heartbeat || engine === null) return;
@@ -97,7 +107,7 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
   const nextChar = state.phase === 'active' ? state.session.target.charAt(state.session.cursor) : undefined;
 
   return (
-    <main className="lesson">
+    <main className="lesson" ref={mainRef}>
       <h1 ref={headingRef} tabIndex={-1}>
         <HeadingText label={caseHeading(spec)} />
       </h1>
@@ -109,9 +119,12 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
       <p className="intro">{caseIntro(spec)}</p>
       {mode === 'nightmare' && <Creep level={creepLevel(mode, errorCount)} />}
       {mode === 'nightmare' && <Eyes layout={eyes} count={eyeCount(mode, errorCount)} />}
-      {waiting && <Fog variant="paused" smoke={mode === 'nightmare'} />}
+      {waiting && scare === null && <Fog variant="paused" smoke={mode === 'nightmare'} />}
       {session !== null && <TargetText session={session} rot={mode === 'nightmare'} />}
-      <CoronerWaits waiting={waiting} />
+      <CoronerWaits waiting={waiting && scare === null} />
+      <p className="sr-only" role="status">
+        {scare !== null && MID_SCARE_TEXT}
+      </p>
       {mode === 'nightmare' ? (
         <div className="lesson-vitals">
           <LiveStats started={started} snapshot={snapshot} />
@@ -127,6 +140,7 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
         </button>
         <span className="hint">Not recorded. Press Tab, then Enter.</span>
       </div>
+      {scare !== null && <MidScare kind={scare.kind} spiders={scare.spiders} onDismiss={dismiss} />}
     </main>
   );
 }

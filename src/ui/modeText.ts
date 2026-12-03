@@ -1,7 +1,7 @@
 import type { Mode } from '../curriculum';
 
 /** Shown with the Nightmare choice, wherever it is offered (scare-safety.md). */
-export const NIGHTMARE_WARNING = 'Best with headphones. Contains sudden loud sounds and blood.';
+export const NIGHTMARE_WARNING = 'Best with headphones. Contains sudden loud sounds, blood and spiders.';
 
 export type ModeOption = {
   readonly mode: Mode;
