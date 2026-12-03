@@ -11,6 +11,16 @@ const coachSources = import.meta.glob<string>('/src/coach/**/*.ts', {
   import: 'default',
   eager: true,
 });
+const curriculumSources = import.meta.glob<string>('/src/curriculum/**/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const storageSources = import.meta.glob<string>('/src/storage/**/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 type Rule = { readonly name: string; readonly pattern: RegExp };
 
@@ -33,6 +43,31 @@ const coachOnly: readonly Rule[] = [
   },
 ];
 
+/** Curriculum and storage code reach the engine and the coach only through their index files. */
+const engineCoachIndexOnly: Rule = {
+  name: 'deep engine or coach import',
+  pattern: /\b(?:from|import)\s*\(?\s*['"](?:\.\.\/)+(?:engine|coach)\/(?!index(?:\.ts)?['"])[^'"]*['"]/,
+};
+
+/** Storage code reaches the curriculum only through src/curriculum/index.ts. */
+const curriculumIndexOnly: Rule = {
+  name: 'deep curriculum import',
+  pattern: /\b(?:from|import)\s*\(?\s*['"](?:\.\.\/)+curriculum\/(?!index(?:\.ts)?['"])[^'"]*['"]/,
+};
+
+/** Only the localStorage adapter may touch localStorage. */
+const noLocalStorage: Rule = { name: 'localStorage outside the adapter', pattern: /\blocalStorage\b/ };
+const LOCAL_STORAGE_ADAPTER = '/src/storage/localStorageAdapter.ts';
+
+function curriculumRules(): readonly Rule[] {
+  return [...forbidden, engineCoachIndexOnly, noLocalStorage];
+}
+
+function storageRules(path: string): readonly Rule[] {
+  const rules = [...forbidden, engineCoachIndexOnly, curriculumIndexOnly];
+  return path === LOCAL_STORAGE_ADAPTER ? rules : [...rules, noLocalStorage];
+}
+
 /** Removes block and line comments. A string containing "//" also loses the rest of its line. */
 function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
@@ -47,6 +82,8 @@ describe('purity scan', () => {
   it('finds engine and coach source files to scan', () => {
     expect(Object.keys(engineSources).length).toBeGreaterThan(0);
     expect(Object.keys(coachSources).length).toBeGreaterThan(0);
+    expect(Object.keys(curriculumSources).length).toBeGreaterThan(0);
+    expect(Object.keys(storageSources).length).toBeGreaterThan(0);
   });
 
   it.each(Object.entries(engineSources))('%s has no React, DOM clock or randomness', (_path, source) => {
@@ -57,6 +94,20 @@ describe('purity scan', () => {
     '%s has no React, DOM clock, randomness or deep engine import',
     (_path, source) => {
       expect(violations(source, [...forbidden, ...coachOnly])).toEqual([]);
+    },
+  );
+
+  it.each(Object.entries(curriculumSources))(
+    '%s has no React, DOM clock, randomness, deep import or localStorage',
+    (_path, source) => {
+      expect(violations(source, curriculumRules())).toEqual([]);
+    },
+  );
+
+  it.each(Object.entries(storageSources))(
+    '%s has no React, DOM clock, randomness, deep import or stray localStorage',
+    (path, source) => {
+      expect(violations(source, storageRules(path))).toEqual([]);
     },
   );
 });
@@ -106,5 +157,43 @@ describe('violations fixtures', () => {
     "import { x } from './engineHelpers';",
   ])('allows an engine index import: %s', (source) => {
     expect(violations(source, coachOnly)).toEqual([]);
+  });
+});
+
+describe('curriculum and storage rule fixtures', () => {
+  it.each([
+    "import { generateDrill } from '../coach/drill';",
+    'import type { Result } from "../engine/types";',
+    "const m = import('../coach/keyHistory');",
+  ])('flags a deep engine or coach import: %s', (source) => {
+    expect(violations(source, [engineCoachIndexOnly])).toEqual(['deep engine or coach import']);
+  });
+
+  it.each([
+    "import { generateDrill } from '../coach';",
+    "import type { Result } from '../engine/index';",
+    "import { x } from './coachHelpers';",
+  ])('allows an engine or coach index import: %s', (source) => {
+    expect(violations(source, [engineCoachIndexOnly])).toEqual([]);
+  });
+
+  it('flags a deep curriculum import and allows the index', () => {
+    expect(violations("import { STAGES } from '../curriculum/stages';", [curriculumIndexOnly])).toEqual([
+      'deep curriculum import',
+    ]);
+    expect(violations("import { STAGES } from '../curriculum';", [curriculumIndexOnly])).toEqual([]);
+  });
+
+  it('flags localStorage in code outside the adapter, but not in comments', () => {
+    expect(violations("const v = localStorage.getItem('k');", [noLocalStorage])).toEqual([
+      'localStorage outside the adapter',
+    ]);
+    expect(violations('// never call localStorage here', [noLocalStorage])).toEqual([]);
+  });
+
+  it('allows localStorage only in the adapter file', () => {
+    expect(storageRules(LOCAL_STORAGE_ADAPTER)).not.toContain(noLocalStorage);
+    expect(storageRules('/src/storage/progressStore.ts')).toContain(noLocalStorage);
+    expect(curriculumRules()).toContain(noLocalStorage);
   });
 });

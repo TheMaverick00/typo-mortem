@@ -2,17 +2,17 @@
 
 Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and `tests/unit/storage/`, and property tests in `tests/properties/curriculum/` and `tests/properties/storage/`. Property tests import their generators from `tests/properties/curriculum/arbitraries.ts`. Tasks marked `*` are optional. Every task ends with `npm run typecheck` and `npm test -- --run` passing.
 
-- [ ] 1. Purity guards, constants and stages
-- [ ] 1.1 Extend the purity guards to `src/curriculum` and `src/storage`
+- [x] 1. Purity guards, constants and stages
+- [x] 1.1 Extend the purity guards to `src/curriculum` and `src/storage`
   - Set `"include": ["src/engine", "src/coach", "src/curriculum", "src/storage"]` in `tsconfig.engine.json`.
   - In `tests/unit/purity.test.ts`, glob both new folders and run the existing forbidden rules on them. Check that each folder has at least one file to scan.
   - Add the rules from the design: no deep engine or coach import from either folder, no deep curriculum import from `src/storage`, and no `localStorage` outside `src/storage/localStorageAdapter.ts`.
   - Add fixtures that flag `from '../coach/drill'`, `from '../curriculum/stages'` and `localStorage.getItem`, and allow `from '../coach'` and `from '../curriculum'`.
   - _Requirements: R7.1 to R7.4. Design: Purity and boundaries_
-- [ ] 1.2 Add `src/curriculum/constants.ts` and `src/storage/constants.ts`
+- [x] 1.2 Add `src/curriculum/constants.ts` and `src/storage/constants.ts`
   - `LESSON_LENGTH = 120`, `MAX_RESULTS = 200` and `STORAGE_KEY = 'typo-mortem:progress'`, with a unit test of the values.
   - _Requirements: R7.5_
-- [ ] 1.3 Implement `src/curriculum/stages.ts` with unit tests
+- [x] 1.3 Implement `src/curriculum/stages.ts` with unit tests
   - `STAGES`, `getStage`, `allowedKeys` and `lastStageId`.
   - Unit tests:
     - The three stages match the R1 table exactly.
@@ -21,8 +21,8 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
     - `getStage` returns `undefined` for 0, 4, 1.5, NaN, and does not read `toString` from the prototype.
     - `STAGES` is frozen.
   - _Requirements: R1_
-- [ ] 1.4 Add `tests/properties/curriculum/arbitraries.ts`
-  - Engine result, saved result and progress generators as described in the design. The corrupt-input generator is added in task 4.4.
+- [x] 1.4 Add `tests/properties/curriculum/arbitraries.ts`
+  - Stage id, near-threshold value and engine result generators as described in the design. The saved-result generator is added in task 2.1 and the progress generator in task 3.1, next to their types. The corrupt-input generator is added in task 4.4.
   - _Design: Testing strategy_
 
 - [ ] 2. Saved results, unlocking and lessons
