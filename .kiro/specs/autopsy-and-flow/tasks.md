@@ -131,13 +131,13 @@ Each task is one reviewable diff and one small commit. Unit tests go in `tests/u
     - The dialog states what is deleted and what stays, and Cancel is its first button. The dialog focuses Cancel after `showModal()`, because React's `autoFocus` does not reach the DOM attribute that native dialogs read.
   - _Requirements: R8.1, R8.3, R8.4_
 
-- [ ] 4. Wiring and final checks
-- [ ] 4.1 Add `App.tsx`, export it from `src/ui/index.ts`, and render it from `src/main.tsx`
+- [x] 4. Wiring and final checks
+- [x] 4.1 Add `App.tsx`, export it from `src/ui/index.ts`, and render it from `src/main.tsx`
   - The adapter is built once. The initial state comes from `loadProgress`. Actions go through `runAction` with `saveProgress`. Seeds come from `freshSeed()` and `finishedAt` from `Date.now()`. The case screen is keyed by `caseCount`. Focus moves to each screen's heading.
   - _Requirements: R1.1, R1.4, R3.1, R4.1, R4.2, R9.4_
-- [ ] 4.2 Run the final checks
+- [x] 4.2 Run the final checks
   - `npm run typecheck`, `npm test -- --run` and `npm run build`.
-  - Manual checklist in `npm run dev`, reported back with the results:
+  - Manual checklist in `npm run dev`, run by the reviewer:
     - The full loop works by keyboard only: first-run, Morgue, lesson, Autopsy, prescribed drill, Autopsy, Settings, Reset, Cancel and confirm.
     - Leave case returns to the Morgue, and the case does not count in the next prognosis.
     - Focus is visible at every step and lands on each new heading.
