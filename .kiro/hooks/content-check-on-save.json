@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check course content on save",
+      "trigger": "PostFileSave",
+      "description": "When a file in src/curriculum, or src/coach/words.ts or src/coach/lines.ts, is saved, runs the content checks (duplicate words or lines, stage thresholds that do not increase, words that are not lowercase letters only) and reports problems in chat.",
+      "matcher": "src[\\\\/](curriculum[\\\\/].+|coach[\\\\/](words|lines))\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "Course content was just saved (src/curriculum, src/coach/words.ts or src/coach/lines.ts). From the workspace root, run `npx vitest run tests/unit/content.test.ts`. It checks for duplicate words, duplicate Coroner lines (within the Haunted set, within the Nightmare set, and shared between them), WPM thresholds that do not rise from one stage to the next, accuracy thresholds that go down, and words that are not lowercase letters a to z only. If every check passes, stay quiet: send no message about it. If any check fails, or the run errors, report each problem in chat briefly, quoting the offending words, lines or stage thresholds from the failure output and naming the file to fix. Do not change any code to fix a problem unless the user asks."
+      }
+    }
+  ]
+}
