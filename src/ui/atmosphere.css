@@ -1,12 +1,32 @@
 /*
- * Page atmosphere: vignette, grain and fog. Every layer sits behind content (z-index -1, no
- * pointer events), so text on --surface or --paper is never covered. Text on the page
- * background is checked against all layers at full strength in tests/unit/ui/contrast.test.ts.
- * Strengths live in tokens.css. Painting order: vignette, then fog, then grain.
+ * Page atmosphere: overhead light, vignette, fog and grain. Every layer sits behind content
+ * (z-index -1, no pointer events), so text on --surface or --paper is never covered. Text on
+ * the page background is checked against all layers at full strength in
+ * tests/unit/ui/contrast.test.ts. Strengths live in tokens.css.
+ * Painting order: light cone, vignette, fog, grain. None of them moves except the fog.
  */
 
-/* Vignette: the centre column is lifted towards --surface and the edges stay --bg, so the eye
-   goes to the passage and the report. */
+/* Cold overhead light: a static cone of --cold-light over the content column, brightest at
+   the top and fading out downwards. Its peak is --cone. */
+html::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: -1;
+  width: min(70rem, 100vw);
+  height: 100vh;
+  transform: translateX(-50%);
+  clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--cold-light) var(--cone), transparent),
+    transparent 90%
+  );
+  filter: blur(1.5rem);
+  pointer-events: none;
+}
+
 body::before,
 body::after {
   content: '';
@@ -16,11 +36,12 @@ body::after {
   pointer-events: none;
 }
 
+/* Vignette: the edges fall off into --shadow, so the lit column stands out. It only darkens. */
 body::before {
   background: radial-gradient(
-    ellipse 70% 60% at 50% 45%,
-    color-mix(in srgb, var(--surface) var(--vignette-lift), transparent),
-    transparent 100%
+    ellipse 75% 70% at 50% 40%,
+    transparent 45%,
+    color-mix(in srgb, var(--shadow) var(--vignette-edge), transparent) 100%
   );
 }
 

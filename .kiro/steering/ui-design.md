@@ -10,14 +10,20 @@ Use CSS variables only:
 | `--surface` | `#1B1530` |
 | `--text` | `#EEE9FF` |
 | `--muted` | `#A79FC4` |
-| `--accent` | `#9B8CFF` |
+| `--accent` | `#A598FF` |
 | `--good` | `#5CE6B0` |
 | `--error` | `#FF6B8A` |
 | `--warn` | `#FFC857` |
 | `--paper` | `#E9E2D0` |
 | `--ink` | `#1B1530` |
+| `--cold-light` | `#CFE8F0` |
+| `--shadow` | `#05030A` |
 
 `--paper` and `--ink` are for the Coroner's report surface only: `--ink` text on a `--paper` background.
+
+`--cold-light` is for light only (the overhead cone and the open drawer), always at low opacity, never as a text colour.
+
+`--shadow` is for the vignette edges only.
 
 Heatmap is a one-hue scale with a number label on every key. Never rely on red versus green alone.
 

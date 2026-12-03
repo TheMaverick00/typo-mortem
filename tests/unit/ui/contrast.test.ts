@@ -66,22 +66,25 @@ describe('contrast helpers', () => {
 
 describe('text contrast with the atmosphere layered in', () => {
   /**
-   * The brightest point of the page background: --bg, the top glow, the vignette lift, the
+   * The brightest point of the page background: --bg, the overhead cone at its peak, the
    * thicker of the two fogs twice (its two clouds can overlap), then the grain at a fully
-   * white noise pixel. Every layer at its peak at once is worse than any real pixel.
+   * white noise pixel. The vignette only darkens, so it is left out here. Every layer at its
+   * peak at once is worse than any real pixel.
    */
   function brightestPageBackground(): Rgb {
     let c = color('bg');
-    c = over(color('accent'), strength('glow-top'), c);
-    c = over(color('surface'), strength('vignette-lift'), c);
+    c = over(color('cold-light'), strength('cone'), c);
     const fog = Math.max(strength('fog-home'), strength('fog-paused'));
     c = over(color('muted'), fog, c);
     c = over(color('muted'), fog, c);
     return over(WHITE, strength('grain-opacity'), c);
   }
 
+  /** The darkest point: a vignette corner with no light, fog or grain. */
+  const darkestPageBackground = (): Rgb => over(color('shadow'), strength('vignette-edge'), color('bg'));
   it.each(['text', 'muted', 'accent', 'warn'])('--%s on the page background is at least 4.5:1', (name) => {
     expect(contrastRatio(color(name), brightestPageBackground())).toBeGreaterThanOrEqual(MIN);
+    expect(contrastRatio(color(name), darkestPageBackground())).toBeGreaterThanOrEqual(MIN);
   });
 
   it('--ink on the report paper, with its ruled lines and grain, is at least 4.5:1', () => {

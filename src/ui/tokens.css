@@ -5,20 +5,23 @@
   --surface: #1b1530;
   --text: #eee9ff;
   --muted: #a79fc4;
-  --accent: #9b8cff;
+  --accent: #a598ff;
   --good: #5ce6b0;
   --error: #ff6b8a;
   --warn: #ffc857;
   --paper: #e9e2d0;
   --ink: #1b1530;
+  --cold-light: #cfe8f0;
+  /* Vignette edges only. */
+  --shadow: #05030a;
 
   /* Atmosphere strengths (atmosphere.css). tests/unit/ui/contrast.test.ts reads these and
      checks text contrast with every layer at full strength, so change them with that test. */
-  --glow-top: 12%;
-  --vignette-lift: 35%;
+  --cone: 9%;
+  --vignette-edge: 85%;
   --fog-home: 4%;
   --fog-paused: 6%;
-  --grain-opacity: 0.02;
+  --grain-opacity: 0.05;
   --paper-grain-opacity: 0.1;
 
   /* Headings only. System serif fonts, nothing downloaded. Body text stays system-ui. */
@@ -36,10 +39,8 @@
 body {
   margin: 0;
   min-height: 100vh;
-  /* Faint glow from above for atmosphere; text always sits on --bg or --surface. */
-  background:
-    radial-gradient(ellipse at 50% -20%, color-mix(in srgb, var(--accent) var(--glow-top), transparent), transparent 60%),
-    var(--bg);
+  /* Light, vignette and grain are layered on in atmosphere.css. */
+  background: var(--bg);
   color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
