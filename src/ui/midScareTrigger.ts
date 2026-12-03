@@ -72,10 +72,14 @@ export function midScareStep(state: MidScareState, input: MidScareInput): { read
 
 export type MidScareKind = 'hand' | 'spiders';
 
-/** Which scare the nth one of a lesson is, picked from the lesson's seed. */
+/**
+ * Which scare the nth one of a lesson is (0 first). The first is picked from the lesson's seed;
+ * the second is always the other one, so a lesson with two scares shows both.
+ */
 export function midScareKind(seed: number, index: number): MidScareKind {
-  const rng = createRng((Math.floor(seed) + Math.floor(index) * 7919) | 0);
-  return rng() < 0.5 ? 'hand' : 'spiders';
+  const first = createRng(Math.floor(Number.isFinite(seed) ? seed : 0) | 0)() < 0.5 ? 0 : 1;
+  const i = Number.isFinite(index) ? Math.abs(Math.floor(index)) : 0;
+  return (first + i) % 2 === 0 ? 'hand' : 'spiders';
 }
 
 // ---- Spider paths ----

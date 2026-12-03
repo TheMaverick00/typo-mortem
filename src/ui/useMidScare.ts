@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type RefObject } from 'react';
 import type { Mode } from '../curriculum';
 import type { Session } from '../engine';
+import handUrl from './assets/hand.webp';
+import spiderUrl from './assets/spider.webp';
 import shriekUrl from './audio/shriek.mp3';
+import cracksUrl from './images/nightmare/10_cracked_glass_overlay.webp';
 import type { LessonAction } from './lessonReducer';
 import {
   keystrokeOutcome,
@@ -52,6 +55,16 @@ export function useMidScare(options: Options): { readonly scare: ShowingMidScare
   const previous = useRef<Session | null>(session);
   const streak = useRef<MidScareState>(MID_SCARE_START);
   const shriek = useRef<ShriekHandle | null>(null);
+
+  // Load and decode the art up front, so the hand is there for its 170 ms burst.
+  useEffect(() => {
+    if (mode !== 'nightmare' || typeof Image !== 'function') return;
+    for (const url of [handUrl, spiderUrl, cracksUrl]) {
+      const img = new Image();
+      img.src = url;
+      void img.decode?.().catch(() => {});
+    }
+  }, [mode]);
 
   useEffect(() => {
     const before = previous.current;

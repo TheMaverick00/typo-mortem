@@ -4,6 +4,7 @@ import {
   MID_SCARE_COOLDOWN_MS,
   MID_SCARE_MAX,
   MID_SCARE_START,
+  midScareKind,
   midScareStep,
   segmentHitsRect,
   spiderPaths,
@@ -57,6 +58,14 @@ describe('mid-lesson scare trigger (property)', () => {
         });
         expect(scares).toBeLessThanOrEqual(MID_SCARE_MAX);
         expect(s.count).toBe(scares);
+      }),
+    );
+  });
+
+  it('a lesson with two scares shows both kinds', () => {
+    fc.assert(
+      fc.property(fc.integer(), (seed) => {
+        expect(new Set([midScareKind(seed, 0), midScareKind(seed, 1)])).toEqual(new Set(['hand', 'spiders']));
       }),
     );
   });

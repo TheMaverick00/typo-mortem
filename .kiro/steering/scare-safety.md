@@ -49,7 +49,7 @@ Everything under "Nightmare design" describes how the app works today and may be
 - Trigger: 3 wrong keystrokes in a row. A correct key resets the streak, and so does a scare.
 - At most 2 per lesson, and none within 15 seconds of the last scare of either kind. The end-of-case scare keeps its own 30-second cooldown, timed from the last scare of either kind.
 - Fairness: it sends the engine a blur when it starts and a focus when it ends, so its time is left out of the clock. No keys reach the engine while it shows, and "The Coroner waits..." and the pause fog stay hidden.
-- One of two, picked from the lesson's seed: a pale hand bursts out of a morgue drawer, slams against the screen and shakes; or spiders pour out of a drawer and skitter across the edges and the keyboard, never over the passage.
+- One of two: the first is picked from the lesson's seed and the second is always the other one, so a lesson with two scares shows both: a pale hand bursts out of a morgue drawer, slams against the screen and shakes; or spiders pour out of a drawer and skitter across the edges and the keyboard, never over the passage.
 - Fast motion is allowed; nothing flashes. The shriek plays with it.
 - It dismisses after about 1.5 seconds, or on Esc, Enter or a click, then focus returns to the lesson so typing carries on.
 - Under reduced motion it is a still image, with the shriek.

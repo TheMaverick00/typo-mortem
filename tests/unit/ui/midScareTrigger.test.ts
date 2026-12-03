@@ -99,6 +99,10 @@ describe('midScareStep', () => {
 });
 
 describe('midScareKind', () => {
+  it('shows the other kind for the second scare of a lesson', () => {
+    for (let seed = 0; seed < 50; seed++) expect(midScareKind(seed, 1)).not.toBe(midScareKind(seed, 0));
+  });
+
   it('is seeded, and both kinds come up', () => {
     expect(midScareKind(42, 0)).toBe(midScareKind(42, 0));
     const kinds = new Set(Array.from({ length: 40 }, (_, i) => midScareKind(i, 0)));
