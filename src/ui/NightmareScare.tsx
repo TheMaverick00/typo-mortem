@@ -13,7 +13,8 @@ type Props = {
 /**
  * The Nightmare mode scare, shown over the Autopsy screen after a failed case (session). The
  * art is hidden from screen readers; the words sit on a solid panel, and the Autopsy screen
- * announces them. Click anywhere to dismiss; Esc and Enter are handled by the Autopsy screen.
+ * announces them. The report behind is inert, so no aria-modal: that would hide the announcement
+ * from some screen readers. Click anywhere to dismiss; Esc and Enter are handled by the Autopsy screen.
  */
 export const NightmareScare = forwardRef<HTMLDivElement, Props>(function NightmareScare({ onDismiss }, ref) {
   return (
@@ -21,7 +22,6 @@ export const NightmareScare = forwardRef<HTMLDivElement, Props>(function Nightma
       ref={ref}
       className="scare"
       role="dialog"
-      aria-modal="true"
       aria-label="The Coroner (coach) appears"
       tabIndex={-1}
       onClick={onDismiss}

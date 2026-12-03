@@ -137,7 +137,7 @@ describe('Autopsy (render): Nightmare scare', () => {
   it('shows the scare over an inert report after a failed Nightmare case', () => {
     const html = show(failedCase(), false, 'nightmare');
     expect(html).toMatch(/^<main class="screen autopsy is-failed" inert="">/);
-    expect(html).toContain('<div class="scare" role="dialog" aria-modal="true" aria-label="The Coroner (coach) appears" tabindex="-1">');
+    expect(html).toContain('<div class="scare" role="dialog" aria-label="The Coroner (coach) appears" tabindex="-1">');
     expect(html).toContain('<div class="scare-art" aria-hidden="true">');
     expect(html).toContain('<div class="scare-panel" aria-hidden="true">');
     expect(text(html)).toContain('Not every key made it. The autopsy report (summary) follows.');
