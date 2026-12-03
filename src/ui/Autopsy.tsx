@@ -19,7 +19,7 @@ import { formatAccuracy, formatDuration, formatWpm } from './format';
 import { HeadingText } from './HeadingText';
 import { isFailedCase } from './nightmare';
 import { NightmareScare, SCARE_TEXT } from './NightmareScare';
-import { initialScare, isDismissKey, pauseMs, SCARE_AUTO_DISMISS_MS, scareReducer } from './scareState';
+import { initialScare, isDismissKey, pauseMs, SCARE_AUTO_DISMISS_MS, SCARE_FADE_OUT_MS, scareReducer } from './scareState';
 import type { ShriekHandle } from './scareSound';
 import { useSound } from './SoundContext';
 import shriekUrl from './audio/shriek.mp3';
@@ -57,6 +57,18 @@ export function Autopsy({ view, saveFailed, mode, scareAllowed, onStartDrill, on
   const scareRef = useRef<HTMLDivElement>(null);
   const played = useRef(false);
   const shriek = useRef<ShriekHandle | null>(null);
+  // After the pause or the scare, the dark lifts over SCARE_FADE_OUT_MS instead of in one frame.
+  const [liftingDark, setLiftingDark] = useState(false);
+  const wasBlocking = useRef(blocking);
+  useEffect(() => {
+    if (wasBlocking.current && !blocking) {
+      setLiftingDark(true);
+      const timer = window.setTimeout(() => setLiftingDark(false), SCARE_FADE_OUT_MS + 50);
+      wasBlocking.current = blocking;
+      return () => window.clearTimeout(timer);
+    }
+    wasBlocking.current = blocking;
+  }, [blocking]);
   // Filled in after the first render, so screen readers announce it as a change.
   const [announce, setAnnounce] = useState(false);
 
@@ -219,6 +231,7 @@ export function Autopsy({ view, saveFailed, mode, scareAllowed, onStartDrill, on
         />
       )}
       {showing && <NightmareScare ref={scareRef} onDismiss={() => dispatchScare('dismiss')} />}
+      {liftingDark && <div className="scare-lift" aria-hidden="true" />}
       <p className="sr-only" role="status">
         {showing && announce ? `The Coroner (coach): ${SCARE_TEXT}` : ''}
       </p>

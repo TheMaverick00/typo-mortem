@@ -18,6 +18,12 @@ export function pauseMs(seed: number): number {
   return PAUSE_MIN_MS + (s % (PAUSE_MAX_MS - PAUSE_MIN_MS + 1));
 }
 
+/**
+ * When the pause or the scare ends, the dark lifts over this long, so the bright autopsy report
+ * (summary) never appears in a single frame.
+ */
+export const SCARE_FADE_OUT_MS = 400;
+
 /** The scare auto-dismisses after this long (scare-safety.md). */
 export const SCARE_AUTO_DISMISS_MS = 2500;
 

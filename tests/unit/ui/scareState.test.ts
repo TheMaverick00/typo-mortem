@@ -62,3 +62,16 @@ describe('scareState', () => {
     expect(isDismissKey(' ', false)).toBe(false);
   });
 });
+
+describe('lifting the dark after the scare', () => {
+  it('fades the dim out over a few hundred ms instead of in one frame, resting clear', async () => {
+    const { SCARE_FADE_OUT_MS } = await import('../../../src/ui/scareState');
+    const css = (await import('../../../src/ui/scare.css?raw')).default;
+    expect(SCARE_FADE_OUT_MS).toBeGreaterThanOrEqual(300);
+    expect(SCARE_FADE_OUT_MS).toBeLessThanOrEqual(600);
+    const rule = /\.scare-lift \{([^}]*)\}/.exec(css)![1]!;
+    expect(rule).toContain('pointer-events: none;');
+    expect(rule).toContain('opacity: 0;');
+    expect(rule).toContain(`animation: scare-lift ${SCARE_FADE_OUT_MS}ms`);
+  });
+});

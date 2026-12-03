@@ -116,3 +116,24 @@
 .scare-pause:focus {
   outline: none;
 }
+
+/*
+ * After the pause or the scare, the same dim lifts over 400 ms (SCARE_FADE_OUT_MS) instead of
+ * vanishing in one frame, so the bright report never appears all at once. It takes no clicks and
+ * no focus. Its resting style is clear, so under reduced motion the dark simply goes.
+ */
+.scare-lift {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  opacity: 0;
+  animation: scare-lift 400ms ease-out;
+}
+
+@keyframes scare-lift {
+  from {
+    opacity: 1;
+  }
+}
