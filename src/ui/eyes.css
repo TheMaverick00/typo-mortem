@@ -1,0 +1,81 @@
+/*
+ * Eyes in the dark (Nightmare mode, Lesson screen). Each pair sits in a side margin outside the
+ * 52rem content column, with a 1rem gap from the column and the screen edge, so it never comes
+ * near the passage or the keyboard. Below 65rem of screen width the margins are too narrow for
+ * a pair, so none show.
+ *
+ * Motion: a pair fades and opens over 2.5s, then blinks once every 10 to 14 seconds, closing
+ * and opening over about a second each. No flashes. Under prefers-reduced-motion the global
+ * rule in tokens.css removes the animations, so each pair shows open and still: its resting
+ * style below is the open state.
+ */
+.eyes {
+  --eyes-margin: max(0px, (100vw - 52rem) / 2);
+  --eyes-gap: 1rem;
+  --pair-width: 4.5rem;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.eye-pair {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  width: calc(var(--pair-width) * var(--scale));
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--error) 55%, transparent));
+  animation: eyes-open 2.5s ease-out backwards;
+}
+
+.eye-pair.is-left {
+  left: calc(var(--eyes-gap) + var(--x) * (var(--eyes-margin) - 2 * var(--eyes-gap) - var(--pair-width)));
+}
+
+.eye-pair.is-right {
+  right: calc(var(--eyes-gap) + var(--x) * (var(--eyes-margin) - 2 * var(--eyes-gap) - var(--pair-width)));
+}
+
+.eye-lids {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyes-blink var(--blink) ease-in-out calc(2.5s + var(--blink-offset)) infinite;
+}
+
+.eye-white {
+  fill: color-mix(in srgb, var(--blood) 45%, var(--shadow));
+}
+
+.eye-iris {
+  fill: var(--error);
+}
+
+.eye-pupil {
+  fill: var(--shadow);
+}
+
+@keyframes eyes-open {
+  from {
+    opacity: 0;
+    transform: scaleY(0.05);
+  }
+}
+
+/* Open for most of the cycle; a slow close and a slow open at the end. */
+@keyframes eyes-blink {
+  0%,
+  84%,
+  100% {
+    transform: scaleY(1);
+  }
+  92% {
+    transform: scaleY(0.08);
+  }
+}
+
+@media (max-width: 65rem) {
+  .eyes {
+    display: none;
+  }
+}

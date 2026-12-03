@@ -11,6 +11,7 @@ describe('coach public API', () => {
         'LINES',
         'WORDS',
         'buildAutopsy',
+        'createRng',
         'generateDrill',
         'meanLatency',
         'mergeResult',

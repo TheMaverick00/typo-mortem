@@ -5,6 +5,8 @@ export { pickTargets } from './targets';
 export { generateDrill } from './drill';
 export { buildAutopsy } from './autopsy';
 export { WORDS } from './words';
+export { createRng } from './random';
+export type { Rng } from './random';
 export { AUTOPSY_SITUATIONS, HOME_SITUATIONS, LINES, moodFor, NIGHTMARE_LINES, pickLine } from './lines';
 export type { AutopsySituation, HomeSituation, Mood, Situation, Voice } from './lines';
 export type { KeyRecord, KeyHistory } from './keyHistory';

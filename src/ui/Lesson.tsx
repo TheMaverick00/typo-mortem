@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { getResult, type Result } from '../engine';
 import type { Mode } from '../curriculum';
 import type { CaseSpec } from './appReducer';
@@ -6,6 +6,8 @@ import { caseHeading, caseIntro } from './caseText';
 import { CoronerWaits } from './CoronerWaits';
 import { Creep } from './Creep';
 import { creepLevel } from './creepLevel';
+import { Eyes } from './Eyes';
+import { eyeCount, eyeLayout } from './eyeLayout';
 import { Fog } from './Fog';
 import { HeadingText } from './HeadingText';
 import { isTouchOnly } from './isTouchOnly';
@@ -17,6 +19,7 @@ import { TargetText } from './TargetText';
 import { useFocusHeading } from './useFocusHeading';
 import { useLessonInput } from './useLessonInput';
 import { useLiveSnapshot } from './useLiveSnapshot';
+import { textSeed } from './seed';
 import { useSound } from './SoundContext';
 import { VirtualKeyboard } from './VirtualKeyboard';
 import './tokens.css';
@@ -54,6 +57,8 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
   useLessonInput(active, dispatch);
   const snapshot = useLiveSnapshot(session, active);
   const started = hasStarted(session);
+  const errorCount = snapshot?.errorCount ?? 0;
+  const eyes = useMemo(() => eyeLayout(textSeed(spec.target)), [spec.target]);
 
   // Nightmare mode: a heartbeat during the lesson that races as live accuracy falls. It stops
   // when the case ends. The engine suspends everything on window blur.
@@ -89,7 +94,8 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
         </p>
       )}
       <p className="intro">{caseIntro(spec)}</p>
-      {mode === 'nightmare' && <Creep level={creepLevel(mode, snapshot?.errorCount ?? 0)} />}
+      {mode === 'nightmare' && <Creep level={creepLevel(mode, errorCount)} />}
+      {mode === 'nightmare' && <Eyes layout={eyes} count={eyeCount(mode, errorCount)} />}
       {waiting && <Fog variant="paused" smoke={mode === 'nightmare'} />}
       {session !== null && <TargetText session={session} />}
       <CoronerWaits waiting={waiting} />
