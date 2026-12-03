@@ -6,6 +6,15 @@ import {
   DRONE_FADE_IN_S,
   DRONE_LEVEL,
   DRONE_NOISE_LEVEL,
+  DRONE_NOISE_LOWPASS_HZ,
+  DRONE_TONE_LOWPASS_HZ,
+  DUB_HZ,
+  DUB_LEVEL,
+  HEART_LOWPASS_HZ,
+  KNOCK_SHARE,
+  LUB_HZ,
+  LUB_LEVEL,
+  THUMP_ATTACK_HZ,
   DRONE_SWELL_DEPTH,
   DRONE_SWELL_PERIOD_S,
   DRONE_VOICES,
@@ -100,6 +109,27 @@ describe('levels', () => {
     expect(shares).toBeCloseTo(1, 10);
     expect(DRONE_SWELL_PERIOD_S).toBe(8);
     expect(1 - 2 * DRONE_SWELL_DEPTH).toBeGreaterThan(0);
+  });
+});
+
+describe('audible on small speakers', () => {
+  // Laptop speakers and earbuds barely play below about 150 Hz. A pure 44 Hz sine has nothing
+  // above that, so the drone needs voices with overtones and filters that let them through.
+  it('gives the drone voices overtones, and lets them through', () => {
+    for (const [type] of DRONE_VOICES) expect(type).not.toBe('sine');
+    expect(DRONE_TONE_LOWPASS_HZ).toBeGreaterThanOrEqual(300);
+    expect(DRONE_NOISE_LOWPASS_HZ).toBeGreaterThanOrEqual(300);
+  });
+
+  it('starts each heartbeat thump high, drops fast to a 50 to 60 Hz body, and adds a knock', () => {
+    expect(THUMP_ATTACK_HZ).toBeGreaterThanOrEqual(120);
+    for (const hz of [LUB_HZ, DUB_HZ]) {
+      expect(hz).toBeGreaterThanOrEqual(50);
+      expect(hz).toBeLessThanOrEqual(60);
+    }
+    expect(HEART_LOWPASS_HZ).toBeGreaterThanOrEqual(THUMP_ATTACK_HZ);
+    expect(DUB_LEVEL).toBeLessThan(LUB_LEVEL);
+    expect(LUB_LEVEL * (1 + KNOCK_SHARE)).toBeLessThanOrEqual(1);
   });
 });
 

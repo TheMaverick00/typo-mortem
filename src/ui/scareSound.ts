@@ -44,13 +44,34 @@ export const SHRIEK_FADE_IN_S = 0.08;
 /** The shriek's fade-out when the scare closes before the clip ends. */
 export const SHRIEK_FADE_OUT_S = 0.3;
 
-/** The drone's voices: [type, frequency in Hz, share of the drone]. The noise takes the rest. */
+/**
+ * The drone's voices: [type, frequency in Hz, share of the drone]. The noise takes the rest.
+ * The fundamentals sit at 40 to 80 Hz, below what laptop speakers and earbuds can play, so the
+ * voices are sawtooth and triangle waves: their overtones (87, 131, 175 Hz and up) carry the
+ * pitch on small speakers. A low-pass keeps the tone dark.
+ */
 export const DRONE_VOICES: readonly (readonly [OscillatorType, number, number])[] = [
-  ['sine', 43.65, 0.3],
-  ['sine', 44.2, 0.3],
+  ['sawtooth', 43.65, 0.3],
+  ['sawtooth', 44.2, 0.3],
   ['triangle', 65.4, 0.2],
 ];
 export const DRONE_NOISE_LEVEL = 0.2;
+/** The drone's tone low-pass: high enough for small speakers, low enough to stay a drone. */
+export const DRONE_TONE_LOWPASS_HZ = 380;
+export const DRONE_NOISE_LOWPASS_HZ = 450;
+
+/**
+ * Each heartbeat thump is a sine that starts high enough for small speakers to play, drops fast
+ * to its 50 to 60 Hz body, then sinks. A short soft knock gives it an edge you can hear on a
+ * laptop. Levels: thump plus knock stay at or under 1 for the louder lub.
+ */
+export const THUMP_ATTACK_HZ = 145;
+export const LUB_HZ = 58;
+export const DUB_HZ = 52;
+export const LUB_LEVEL = 0.8;
+export const DUB_LEVEL = 0.56;
+export const KNOCK_SHARE = 0.25;
+export const HEART_LOWPASS_HZ = 300;
 
 /** The loudest the two busy mixes can get, as a share of the master. Both must stay at or under 1. */
 export function peakMixes(): { readonly lesson: number; readonly scare: number } {
@@ -137,6 +158,11 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
     if (droneStarted) return;
     droneStarted = true;
     const t = ctx.currentTime;
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.value = DRONE_TONE_LOWPASS_HZ;
+    tone.Q.value = 0.7;
+    tone.connect(swell);
     for (const [type, freq, level] of DRONE_VOICES) {
       const osc = ctx.createOscillator();
       osc.type = type;
@@ -144,7 +170,7 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
       const g = ctx.createGain();
       g.gain.value = level;
       osc.connect(g);
-      g.connect(swell);
+      g.connect(tone);
       osc.start(t);
     }
     const noise = ctx.createBufferSource();
@@ -152,7 +178,7 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
     noise.loop = true;
     const low = ctx.createBiquadFilter();
     low.type = 'lowpass';
-    low.frequency.value = 180;
+    low.frequency.value = DRONE_NOISE_LOWPASS_HZ;
     const ng = ctx.createGain();
     ng.gain.value = DRONE_NOISE_LEVEL;
     noise.connect(low);
@@ -181,7 +207,7 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
   heartBus.gain.value = 0;
   const heartLow = ctx.createBiquadFilter();
   heartLow.type = 'lowpass';
-  heartLow.frequency.value = 120;
+  heartLow.frequency.value = HEART_LOWPASS_HZ;
   heartLow.connect(heartBus);
   heartBus.connect(master);
   let heartTimer: number | null = null;
@@ -189,11 +215,14 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
   let targetBpm = HEARTBEAT_MIN_BPM;
   let nextBeat = 0;
 
-  function thump(at: number, from: number, level: number): void {
+  let knockBuffer: AudioBuffer | null = null;
+
+  function thump(at: number, body: number, level: number): void {
     const osc = ctx.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(from, at);
-    osc.frequency.exponentialRampToValueAtTime(32, at + 0.12);
+    osc.frequency.setValueAtTime(THUMP_ATTACK_HZ, at);
+    osc.frequency.exponentialRampToValueAtTime(body, at + 0.03);
+    osc.frequency.exponentialRampToValueAtTime(32, at + 0.14);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, at);
     g.gain.linearRampToValueAtTime(level, at + 0.008);
@@ -202,12 +231,22 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
     g.connect(heartLow);
     osc.start(at);
     osc.stop(at + 0.2);
+    // The knock: 25 ms of soft noise through the same low-pass.
+    knockBuffer ??= noiseBuffer(ctx, 0.03);
+    const knock = ctx.createBufferSource();
+    knock.buffer = knockBuffer;
+    const kg = ctx.createGain();
+    kg.gain.setValueAtTime(level * KNOCK_SHARE, at);
+    kg.gain.exponentialRampToValueAtTime(0.001, at + 0.025);
+    knock.connect(kg);
+    kg.connect(heartLow);
+    knock.start(at);
   }
 
   function scheduleBeats(): void {
     while (nextBeat < ctx.currentTime + LOOKAHEAD_S) {
-      thump(nextBeat, 58, 1);
-      thump(nextBeat + HEARTBEAT_DUB_DELAY_S, 52, 0.7);
+      thump(nextBeat, LUB_HZ, LUB_LEVEL);
+      thump(nextBeat + HEARTBEAT_DUB_DELAY_S, DUB_HZ, DUB_LEVEL);
       bpm = easeBpm(bpm, targetBpm);
       nextBeat += 60 / bpm;
     }
