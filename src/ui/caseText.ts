@@ -2,11 +2,11 @@ import { allowedKeys, getStage } from '../curriculum';
 import type { CaseSpec } from './appReducer';
 import { keyName } from './keyboardLayout';
 
-/** "Stage 1: Home row" for a lesson, "Prescription (next drill): F, J, Semicolon" for a drill. */
+/** "Stage 1: Home row" for a lesson, "Prescription: F, J, Semicolon (next drill)" for a drill. */
 export function caseHeading(spec: CaseSpec): string {
   if (spec.kind === 'drill') {
     const keys = spec.targetKeys.map(keyName).join(', ');
-    return keys === '' ? 'Prescription (next drill)' : `Prescription (next drill): ${keys}`;
+    return keys === '' ? 'Prescription (next drill)' : `Prescription: ${keys} (next drill)`;
   }
   const stage = getStage(spec.stageId);
   return stage === undefined ? 'Lesson' : `Stage ${stage.id}: ${stage.name}`;

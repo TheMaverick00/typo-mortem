@@ -33,9 +33,9 @@
   background-size: 200px 200px;
   pointer-events: none;
 }
-/* Report headings keep the form's monospace, not the display serif. */
-.report h2 {
-  font-family: inherit;
+/* On the paper, the caption is --ink like the rest of the report. */
+.report .heading-plain {
+  color: var(--ink);
 }
 .report p {
   margin: 0;
@@ -71,9 +71,8 @@
   margin: 0 0 0.35rem;
   padding-bottom: 0.25rem;
   border-bottom: 1px solid var(--ink);
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
 }
 
 .vitals {

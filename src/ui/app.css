@@ -11,8 +11,22 @@
 .screen h1,
 .lesson h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 2.25rem;
+  line-height: 1.15;
   letter-spacing: 0.02em;
+}
+
+/* Home: the app name, large. A static cold-light glow, no motion. */
+.screen h1.wordmark {
+  font-size: clamp(2.75rem, 9vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--cold-light) 25%, transparent);
+}
+
+.screen-title {
+  margin: 0;
+  font-size: 1.6rem;
 }
 
 .lede,
@@ -83,7 +97,7 @@
   background: var(--bg);
 }
 
-.toe-tag h2 {
+.toe-tag h3 {
   margin: 0;
   font-size: 1.15rem;
 }

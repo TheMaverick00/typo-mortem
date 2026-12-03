@@ -23,3 +23,8 @@ export function text(html: string): string {
 }
 
 export const noop = () => {};
+
+/** The markup HeadingText renders for a themed name with its plain caption. */
+export function captioned(themed: string, plain: string): string {
+  return `${themed}<span class="heading-plain"><span class="sr-only"> (</span>${plain}<span class="sr-only">)</span></span>`;
+}

@@ -47,4 +47,8 @@ Every spooky element must explain or support a function:
 
 ### Typography
 - Headings may use one self-hosted display font under the SIL Open Font License, recorded in `CREDITS.md`.
+  The display font is IM Fell English, used for the Home wordmark and h2 headings only, with system serif as fallback.
 - Body text uses system fonts.
+- A heading with a themed term shows the themed name large and the plain term as a small caption directly below it, not in brackets.
+  Screen readers still hear "Themed (plain)".
+- Body text and button labels keep the plain term in brackets, for example "Back to the Morgue (home)".

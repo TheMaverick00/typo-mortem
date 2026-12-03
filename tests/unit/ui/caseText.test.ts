@@ -9,7 +9,7 @@ describe('caseHeading', () => {
 
   it('names the targets for a drill, with the plain label', () => {
     expect(caseHeading({ kind: 'drill', stageId: 1, target: 'fj;', targetKeys: ['f', 'j', ';'] })).toBe(
-      'Prescription (next drill): F, J, Semicolon',
+      'Prescription: F, J, Semicolon (next drill)',
     );
     expect(caseHeading({ kind: 'drill', stageId: 1, target: 'fj', targetKeys: [] })).toBe('Prescription (next drill)');
   });

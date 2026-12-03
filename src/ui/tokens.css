@@ -1,5 +1,15 @@
 /* Design tokens from ui-design.md, plus global base styles. */
 
+/* IM Fell English (SIL Open Font License 1.1), self-hosted from src/ui/fonts and bundled by
+   Vite, so nothing is fetched from outside the app. See CREDITS.md. */
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('./fonts/IMFeENrm28P.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #0e0a18;
   --surface: #1b1530;
@@ -27,8 +37,10 @@
   --plate-light: 85%;
   --plate-dark: 35%;
 
-  /* Headings only. System serif fonts, nothing downloaded. Body text stays system-ui. */
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  /* System serif for h1 headings. The display font is for the Home wordmark and h2 headings
+     only, with the system serif as fallback. Body text stays system-ui. */
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-display: 'IM Fell English', var(--font-serif);
 
   color-scheme: dark;
 }
@@ -48,9 +60,27 @@ body {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
-h1,
+h1 {
+  font-family: var(--font-serif);
+}
+
+.wordmark,
 h2 {
   font-family: var(--font-display);
+  /* Only the regular weight is bundled, so no faux bold. */
+  font-weight: 400;
+}
+
+/* The plain term under a themed heading, as a small caption. */
+.heading-plain {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-family: system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 :focus-visible {

@@ -6,7 +6,7 @@ import type { AutopsyView } from '../../../src/ui/appReducer';
 import { Autopsy } from '../../../src/ui/Autopsy';
 import { Heatmap } from '../../../src/ui/Heatmap';
 import { QWERTY_ROWS } from '../../../src/ui/keyboardLayout';
-import { count, noop, render, text } from './render';
+import { captioned, count, noop, render, text } from './render';
 
 function result(errors: number): Result {
   return {
@@ -48,7 +48,7 @@ const show = (v: AutopsyView, saveFailed = false) =>
 describe('Autopsy (render)', () => {
   it('pairs every section heading with its plain label', () => {
     const html = show(view(2, lessons(1)));
-    expect(html).toMatch(/<h1 tabindex="-1">Autopsy report \(summary\)<\/h1>/);
+    expect(html).toContain(`<h1 tabindex="-1">${captioned('Autopsy report', 'summary')}</h1>`);
     for (const h of [
       'Vital signs (case stats)',
       'Time of death (worst 5 seconds)',
@@ -57,7 +57,9 @@ describe('Autopsy (render)', () => {
       'Prescription (next drill)',
       'Haunted keyboard (weakness heatmap)',
     ]) {
-      expect(html).toContain(`<h2>${h}</h2>`.replace('<h2>Haunted', '<h2 id="heatmap-heading">Haunted'));
+      const [, themed, plain] = /^(.*) \((.*)\)$/.exec(h)!;
+      const heading = `>${captioned(themed!, plain!)}</h2>`;
+      expect(html).toContain(h.startsWith('Haunted') ? `<h2 id="heatmap-heading"${heading}` : `<h2${heading}`);
     }
     const t = text(html);
     expect(t).toContain('The Coroner (coach):');

@@ -1,4 +1,5 @@
 import { Fog } from './Fog';
+import { HeadingText } from './HeadingText';
 import { Notice } from './Notice';
 import { LESSON_ERROR_TEXT, loadNoticeText, SAVE_FAILED_TEXT, type ShownLoadNotice } from './notices';
 import { stageCards } from './stageCards';
@@ -21,9 +22,12 @@ export function Morgue(props: Props) {
   return (
     <main className="screen morgue">
       <Fog variant="home" />
-      <h1 ref={headingRef} tabIndex={-1}>
-        The Morgue (home)
+      <h1 ref={headingRef} tabIndex={-1} className="wordmark">
+        Typo Mortem
       </h1>
+      <h2 className="screen-title">
+        <HeadingText label="The Morgue (home)" />
+      </h2>
       <p className="lede">Pick a stage. Each toe tag (stage card) shows where you stand.</p>
       {props.loadNotice !== null && (
         <Notice onDismiss={props.onDismissNotice}>{loadNoticeText(props.loadNotice)}</Notice>

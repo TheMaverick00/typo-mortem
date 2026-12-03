@@ -15,9 +15,9 @@ export function ToeTag({ card, onStart }: Props) {
       <article aria-labelledby={headingId}>
         <span className="toe-tag-hole" aria-hidden="true" />
         <TagString />
-        <h2 id={headingId}>
+        <h3 id={headingId}>
           Stage {stage.id}: {stage.name}
-        </h2>
+        </h3>
         <p className="toe-tag-status">
           {status === 'locked' && <Padlock />}
           {statusLabel}

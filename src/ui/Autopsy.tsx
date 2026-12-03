@@ -10,6 +10,7 @@ import {
   unlockText,
 } from './autopsyText';
 import { formatAccuracy, formatDuration, formatWpm } from './format';
+import { HeadingText } from './HeadingText';
 import { Heatmap } from './Heatmap';
 import { Notice } from './Notice';
 import { SAVE_FAILED_TEXT } from './notices';
@@ -32,7 +33,7 @@ export function Autopsy({ view, saveFailed, onStartDrill, onHome }: Props) {
   return (
     <main className="screen autopsy">
       <h1 ref={headingRef} tabIndex={-1}>
-        {AUTOPSY_LABELS.heading}
+        <HeadingText label={AUTOPSY_LABELS.heading} />
       </h1>
       {saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
 
@@ -47,7 +48,9 @@ export function Autopsy({ view, saveFailed, onStartDrill, onHome }: Props) {
         </p>
 
         <section className="report-section">
-          <h2>{AUTOPSY_LABELS.vitals}</h2>
+          <h2>
+            <HeadingText label={AUTOPSY_LABELS.vitals} />
+          </h2>
           <dl className="vitals">
             <div>
               <dt>WPM</dt>
@@ -69,22 +72,30 @@ export function Autopsy({ view, saveFailed, onStartDrill, onHome }: Props) {
         </section>
 
         <section className="report-section">
-          <h2>{AUTOPSY_LABELS.timeOfDeath}</h2>
+          <h2>
+            <HeadingText label={AUTOPSY_LABELS.timeOfDeath} />
+          </h2>
           <p>{timeOfDeathText(report.timeOfDeath)}</p>
         </section>
 
         <section className="report-section">
-          <h2>{AUTOPSY_LABELS.causeOfDeath}</h2>
+          <h2>
+            <HeadingText label={AUTOPSY_LABELS.causeOfDeath} />
+          </h2>
           <p>{causeOfDeathText(report.causeOfDeath)}</p>
         </section>
 
         <section className="report-section">
-          <h2>{AUTOPSY_LABELS.prognosis}</h2>
+          <h2>
+            <HeadingText label={AUTOPSY_LABELS.prognosis} />
+          </h2>
           <p>{prognosisText(report.prognosis)}</p>
         </section>
 
         <section className="report-section">
-          <h2>{AUTOPSY_LABELS.prescription}</h2>
+          <h2>
+            <HeadingText label={AUTOPSY_LABELS.prescription} />
+          </h2>
           <p>{prescription.ok ? prescriptionTargetsText(prescription.targetKeys) : NO_PRESCRIPTION_TEXT}</p>
         </section>
       </article>

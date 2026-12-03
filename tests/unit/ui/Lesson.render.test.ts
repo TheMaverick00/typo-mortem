@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Lesson } from '../../../src/ui/Lesson';
-import { noop, render, text } from './render';
+import { captioned, noop, render, text } from './render';
 
 describe('Lesson (render)', () => {
   it('names the stage and lists its allowed keys for a lesson', () => {
@@ -20,7 +20,7 @@ describe('Lesson (render)', () => {
       onFinish: noop,
       onLeave: noop,
     });
-    expect(html).toContain('Prescription (next drill): F, J, Semicolon');
+    expect(html).toContain(`<h1 tabindex="-1">${captioned('Prescription: F, J, Semicolon', 'next drill')}</h1>`);
   });
 
   it('explains the space glyph under a passage with spaces, and only then', () => {

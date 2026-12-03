@@ -1,5 +1,6 @@
 import type { WeaknessScores } from '../coach';
 import { AUTOPSY_LABELS } from './autopsyText';
+import { HeadingText } from './HeadingText';
 import { keyFor, keyName } from './keyboardLayout';
 import { VirtualKeyboard } from './VirtualKeyboard';
 import { toWeaknessMap, weaknessLabel, weaknessLevel } from './weakness';
@@ -18,7 +19,9 @@ export function Heatmap({ scores, weakest, cause = null }: Props) {
   const causeKey = cause === null ? undefined : keyFor(cause)?.id;
   return (
     <section className="heatmap" aria-labelledby="heatmap-heading">
-      <h2 id="heatmap-heading">{AUTOPSY_LABELS.heatmap}</h2>
+      <h2 id="heatmap-heading">
+        <HeadingText label={AUTOPSY_LABELS.heatmap} />
+      </h2>
       <p className="heatmap-help">
         A brighter glow and a higher number mean a weaker key, from 0 to 100. A dash means no data yet.
       </p>

@@ -35,7 +35,8 @@ describe('App (render)', () => {
     const base = defaultProgress();
     stubStorage(encoded({ ...base, settings: { ...base.settings, firstRunAnswered: true } }));
     const html = render(App, {});
-    expect(html).toContain('The Morgue (home)');
+    expect(html).toContain('>Typo Mortem</h1>');
+    expect(text(html)).toContain('The Morgue ( home )');
     expect(html).not.toContain('role="status"');
   });
 

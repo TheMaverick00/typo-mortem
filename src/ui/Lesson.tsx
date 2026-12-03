@@ -4,6 +4,7 @@ import type { CaseSpec } from './appReducer';
 import { caseHeading, caseIntro } from './caseText';
 import { CoronerWaits } from './CoronerWaits';
 import { Fog } from './Fog';
+import { HeadingText } from './HeadingText';
 import { isTouchOnly } from './isTouchOnly';
 import { INITIAL_LESSON, lessonReducer, type LessonState } from './lessonReducer';
 import { isWaiting } from './lessonStatus';
@@ -59,7 +60,7 @@ export function Lesson({ spec, onFinish, onLeave }: Props) {
   return (
     <main className="lesson">
       <h1 ref={headingRef} tabIndex={-1}>
-        {caseHeading(spec)}
+        <HeadingText label={caseHeading(spec)} />
       </h1>
       {touchOnly && (
         <p className="notice" role="note">

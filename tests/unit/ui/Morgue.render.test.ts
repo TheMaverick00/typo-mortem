@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FirstRun } from '../../../src/ui/FirstRun';
 import { Morgue } from '../../../src/ui/Morgue';
 import type { ShownLoadNotice } from '../../../src/ui/notices';
-import { count, noop, render, text } from './render';
+import { captioned, count, noop, render, text } from './render';
 
 function show(unlockedStage: number, loadNotice: ShownLoadNotice | null = null, lessonError = false) {
   return render(Morgue, {
@@ -19,7 +19,9 @@ function show(unlockedStage: number, loadNotice: ShownLoadNotice | null = null, 
 describe('Morgue (render)', () => {
   it('shows one toe tag per stage with its status in words', () => {
     const html = show(2);
-    expect(html).toMatch(/<h1 tabindex="-1">The Morgue \(home\)<\/h1>/);
+    expect(html).toContain('<h1 tabindex="-1" class="wordmark">Typo Mortem</h1>');
+    expect(html).toContain(`<h2 class="screen-title">${captioned('The Morgue', 'home')}</h2>`);
+    expect(html.indexOf('</h1>')).toBeLessThan(html.indexOf('<h2 class="screen-title">'));
     expect(count(html, 'class="toe-tag ')).toBe(3);
     const t = text(html);
     expect(t).toMatch(/Stage 1: Home row Unlocked Keys: A, S, D, F, J, K, L, Semicolon/);
