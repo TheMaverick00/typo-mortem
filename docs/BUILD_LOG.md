@@ -102,3 +102,15 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - Mid-lesson jumpscare: three wrong keys in a row trigger a pale hand bursting from a morgue drawer or spiders pouring out of it, chosen at random, with a shared 30-second cooldown and at most 2 per lesson. To keep the stats fair, the UI sends the engine a blur event when the scare starts and a focus event when it ends, so scare time is excluded from the clock, and keys pressed in shock are never recorded. This reused a rule the engine already had for leaving the window.
 - Images for the hand and the spiders: generated with Google Gemini, converted to WebP and credited in CREDITS.md.
 - Retested: much scarier now.
+
+## Accessibility audit and README
+
+- Kiro ran the audit as three parallel read-only reviews: keyboard, focus and screen-reader announcements; contrast; and motion, flashing and layout at 360 px wide. It measured contrast from real rendered pages in a headless browser rather than estimating it, and confirmed the working tree was unchanged afterwards.
+- Keyboard-only use and focus were correct on every screen, including every way out of both scares.
+- It found one critical problem the tests had missed: in Nightmare lessons, a key missed earlier faded its blood tint over 2 seconds, so when it became the next key its highlight was unreadable for about a second. That broke one of my non-negotiable rules. The fix draws the blood as a separate layer that hides on the next key.
+- It also found a heatmap number at 4.11:1 (a neighbouring key's glow painted behind it), notices screen readers might never announce, a cut-off Backspace label on phones, and a sudden dark-to-bright jump when the scare closed (now a 300 ms fade). I fixed those plus six small items, and skipped the latent and cosmetic ones to protect time.
+- README written for judges: the two modes and the Nightmare content warning, how to run and test, how Kiro was used (specs, steering, hooks), the safety rules, privacy, known limits and credits.
+
+
+1086 total tests.
+About 1240 tokens used
