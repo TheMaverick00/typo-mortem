@@ -18,7 +18,7 @@ export const MODE_OPTIONS: readonly ModeOption[] = [
     mode: 'nightmare',
     name: 'Nightmare',
     description:
-      "Adds blood, sounds and a short scare when a case (session) isn't perfect. The scare never comes during a lesson.",
+      "Genuinely scary. Adds blood, eerie sounds and jump scares, during a lesson after wrong keys and when a case (session) isn't perfect.",
     warning: NIGHTMARE_WARNING,
   },
 ];

@@ -136,7 +136,7 @@ describe('FirstRun (render)', () => {
     expect(html).not.toContain('mode-haunted-warning');
     const t = text(html);
     expect(t).toContain('The spooky look, no scares.');
-    expect(t).toContain("Adds blood, sounds and a short scare when a case (session) isn't perfect. The scare never comes during a lesson.");
+    expect(t).toContain("Genuinely scary. Adds blood, eerie sounds and jump scares, during a lesson after wrong keys and when a case (session) isn't perfect.");
     expect(t).toContain('You can change this later in Settings.');
   });
 });
