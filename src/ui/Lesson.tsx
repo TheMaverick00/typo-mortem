@@ -15,6 +15,7 @@ import { useLiveSnapshot } from './useLiveSnapshot';
 import { VirtualKeyboard } from './VirtualKeyboard';
 import './tokens.css';
 import './lesson.css';
+import './buttons.css';
 
 function detectTouchOnly(): boolean {
   if (typeof window === 'undefined') return false;

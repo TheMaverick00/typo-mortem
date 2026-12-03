@@ -12,6 +12,7 @@ import { Settings } from './Settings';
 import './tokens.css';
 import './lesson.css';
 import './app.css';
+import './buttons.css';
 import './atmosphere.css';
 
 /**

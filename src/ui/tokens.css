@@ -23,6 +23,9 @@
   --fog-paused: 6%;
   --grain-opacity: 0.05;
   --paper-grain-opacity: 0.1;
+  /* Metal plate (buttons.css): share of --text mixed into --muted at the top and bottom. */
+  --plate-light: 85%;
+  --plate-dark: 35%;
 
   /* Headings only. System serif fonts, nothing downloaded. Body text stays system-ui. */
   --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;

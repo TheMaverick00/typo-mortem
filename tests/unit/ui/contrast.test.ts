@@ -99,7 +99,13 @@ describe('text contrast with the atmosphere layered in', () => {
     expect(contrastRatio(color(name), color('surface'))).toBeGreaterThanOrEqual(MIN);
   });
 
-  it('the primary button, --bg on --accent, is at least 4.5:1', () => {
+  it('--bg on --accent is at least 4.5:1', () => {
     expect(contrastRatio(color('bg'), color('accent'))).toBeGreaterThanOrEqual(MIN);
+  });
+
+  // The metal plate (buttons.css) mixes --text into --muted; its brushed lines only lighten it.
+  it.each(['plate-light', 'plate-dark'])('the primary button, --bg on the --%s stop, is at least 4.5:1', (stop) => {
+    const plate = over(color('text'), strength(stop), color('muted'));
+    expect(contrastRatio(color('bg'), plate)).toBeGreaterThanOrEqual(MIN);
   });
 });
