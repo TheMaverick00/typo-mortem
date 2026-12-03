@@ -131,10 +131,12 @@ describe('FirstRun (render)', () => {
     const html = render(FirstRun, { onAnswer: noop });
     expect(html).toMatch(/<h1 tabindex="-1">Choose your mode<\/h1>/);
     expect(html).toMatch(/aria-describedby="mode-haunted-description"[^>]*>Haunted<\/button>/);
-    expect(html).toMatch(/aria-describedby="mode-nightmare-description"[^>]*>Nightmare<\/button>/);
+    expect(html).toMatch(/aria-describedby="mode-nightmare-description mode-nightmare-warning"[^>]*>Nightmare<\/button>/);
+    expect(html).toMatch(/<p id="mode-nightmare-warning" class="mode-warning">Best with headphones\. Contains sudden loud sounds and blood\.<\/p>/);
+    expect(html).not.toContain('mode-haunted-warning');
     const t = text(html);
     expect(t).toContain('The spooky look, no scares.');
-    expect(t).toContain("Adds blood and a short scare when a case (session) isn't perfect. Never during a lesson.");
+    expect(t).toContain("Adds blood, sounds and a short scare when a case (session) isn't perfect. The scare never comes during a lesson.");
     expect(t).toContain('You can change this later in Settings.');
   });
 });

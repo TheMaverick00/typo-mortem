@@ -8,8 +8,11 @@
  *   towards 120 bpm as live accuracy falls, easing tempo beat by beat.
  * - Shriek (Nightmare scare): the bundled "Evil Shreik" clip (Pixabay, see CREDITS.md).
  *
- * Every bus level is a share of the master. The loudest mixes (drone plus heartbeat, and the
- * ducked drone plus the shriek) add up to at most 1, so the output never passes the cap.
+ * The chain: every sound -> DynamicsCompressor -> hard limiter (clips at +-1) -> master gain
+ * 0.25 -> output. The hard limiter guarantees the cap, so the shriek may be boosted before the
+ * compressor: the compressor squashes its peaks and its quieter parts come up, so it sounds
+ * louder while the output still never passes 0.25. Every other bus level is a share of the
+ * master, and the loudest everyday mix (drone plus heartbeat) adds up to at most 1.
  * Synthesized sounds need no audio files and make no network requests.
  */
 
@@ -40,6 +43,20 @@ export const HEARTBEAT_DUB_DELAY_S = 0.16;
 
 /** Shriek level, as a share of the master. */
 export const SHRIEK_LEVEL = 0.85;
+/**
+ * The shriek's boost before the compressor (about +9.5 dB). Allowed because the hard limiter
+ * after the compressor clips anything above full scale.
+ */
+export const SHRIEK_BOOST = 3;
+/** The shriek's gain into the compressor. */
+export const SHRIEK_PEAK = SHRIEK_LEVEL * SHRIEK_BOOST;
+/**
+ * The master-bus compressor. The threshold sits above the drone (0.4, about -8 dB) with a soft
+ * knee, so the everyday sounds pass almost untouched; the boosted shriek is squashed hard.
+ */
+export const COMPRESSOR = { threshold: -3, knee: 6, ratio: 8, attack: 0.003, release: 0.25 } as const;
+/** Points in the hard limiter's curve. */
+export const LIMITER_POINTS = 1025;
 /** The shriek's fade-in, so it never starts at full volume. */
 export const SHRIEK_FADE_IN_S = 0.08;
 /** The shriek's fade-out when the scare closes before the clip ends. */
@@ -74,9 +91,27 @@ export const DUB_LEVEL = 0.56;
 export const KNOCK_SHARE = 0.25;
 export const HEART_LOWPASS_HZ = 300;
 
-/** The loudest the two busy mixes can get, as a share of the master. Both must stay at or under 1. */
+/**
+ * The loudest the two busy mixes can get, as a share of the master, before the shriek's boost.
+ * Both stay at or under 1; the boost on top is the hard limiter's job.
+ */
 export function peakMixes(): { readonly lesson: number; readonly scare: number } {
   return { lesson: DRONE_LEVEL + HEARTBEAT_LEVEL, scare: DRONE_DUCK_LEVEL + SHRIEK_LEVEL };
+}
+/** The hard limiter: a sample clipped to -1..1. Non-finite samples become silence. */
+export function hardLimit(sample: number): number {
+  if (!Number.isFinite(sample)) return 0;
+  return Math.min(1, Math.max(-1, sample));
+}
+/**
+ * The hard limiter as a WaveShaper curve: the identity from -1 to 1. A WaveShaper clamps its
+ * input to -1..1 before reading the curve, so every output sample stays within -1..1.
+ */
+export function limiterCurve(points: number = LIMITER_POINTS): Float32Array<ArrayBuffer> {
+  const n = Math.max(2, Math.floor(points));
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) curve[i] = hardLimit((i / (n - 1)) * 2 - 1);
+  return curve;
 }
 
 /**
@@ -143,11 +178,23 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
   const master = ctx.createGain();
   master.gain.value = MASTER_MAX_GAIN;
   master.connect(ctx.destination);
+  // Every sound -> compressor -> hard limiter -> master. `input` is where sounds connect.
+  const limiter = ctx.createWaveShaper();
+  limiter.curve = limiterCurve();
+  limiter.oversample = 'none'; // oversampling filters could overshoot +-1
+  limiter.connect(master);
+  const input = ctx.createDynamicsCompressor();
+  input.threshold.value = COMPRESSOR.threshold;
+  input.knee.value = COMPRESSOR.knee;
+  input.ratio.value = COMPRESSOR.ratio;
+  input.attack.value = COMPRESSOR.attack;
+  input.release.value = COMPRESSOR.release;
+  input.connect(limiter);
 
   // Drone: voices and noise into a swell gain, then the drone bus.
   const droneBus = ctx.createGain();
   droneBus.gain.value = 0;
-  droneBus.connect(master);
+  droneBus.connect(input);
   const swell = ctx.createGain();
   swell.gain.value = 1 - DRONE_SWELL_DEPTH;
   swell.connect(droneBus);
@@ -210,7 +257,7 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
   heartLow.type = 'lowpass';
   heartLow.frequency.value = HEART_LOWPASS_HZ;
   heartLow.connect(heartBus);
-  heartBus.connect(master);
+  heartBus.connect(input);
   let heartTimer: number | null = null;
   let bpm = HEARTBEAT_MIN_BPM;
   let targetBpm = HEARTBEAT_MIN_BPM;
@@ -297,9 +344,9 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
         const source = ctx.createMediaElementSource(media as HTMLMediaElement);
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0, t0);
-        gain.gain.linearRampToValueAtTime(SHRIEK_LEVEL, t0 + SHRIEK_FADE_IN_S);
+        gain.gain.linearRampToValueAtTime(SHRIEK_PEAK, t0 + SHRIEK_FADE_IN_S);
         source.connect(gain);
-        gain.connect(master);
+        gain.connect(input);
         ducked = true;
         if (droneOn) rampDrone(DRONE_DUCK_LEVEL, 0.3);
         let stopped = false;
@@ -320,7 +367,7 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
             stopped = true;
             const now = ctx.currentTime;
             gain.gain.cancelScheduledValues(now);
-            gain.gain.setValueAtTime(Math.min(gain.gain.value, SHRIEK_LEVEL), now);
+            gain.gain.setValueAtTime(Math.min(gain.gain.value, SHRIEK_PEAK), now);
             gain.gain.linearRampToValueAtTime(0, now + SHRIEK_FADE_OUT_S);
             timers.setTimeout(() => safe(release), SHRIEK_FADE_OUT_S * 1000 + 50);
           },

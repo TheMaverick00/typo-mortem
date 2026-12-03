@@ -220,6 +220,12 @@
   min-width: 9rem;
 }
 
+/* The Nightmare warning: --warn on the page background (checked in contrast.test.ts), on its own line. */
+.mode-choices .mode-warning {
+  flex-basis: 100%;
+  color: var(--warn);
+}
+
 /* Settings */
 .setting {
   margin: 0;

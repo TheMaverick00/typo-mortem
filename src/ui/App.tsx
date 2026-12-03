@@ -58,7 +58,7 @@ export function App() {
 
   const { screen, progress } = state;
   // Sound is off by default. The engine exists only while it is on, after a user gesture.
-  const engine = useSoundEngine(progress.settings.sound);
+  const [engine, primeSound] = useSoundEngine(progress.settings.sound);
   // The drone plays on Home, during a case and on the Autopsy screen, in both modes.
   const droneScreen = screen.name === 'morgue' || screen.name === 'case' || screen.name === 'autopsy';
   useEffect(() => {
@@ -69,7 +69,15 @@ export function App() {
   function renderScreen(): ReactNode {
     switch (screen.name) {
       case 'first-run':
-        return <FirstRun onAnswer={(mode: Mode) => act({ type: 'answer-first-run', mode })} />;
+        return (
+          <FirstRun
+            onAnswer={(mode: Mode) => {
+              // Choosing Nightmare turns sound on; this click is the user gesture.
+              if (mode === 'nightmare') primeSound();
+              act({ type: 'answer-first-run', mode });
+            }}
+          />
+        );
       case 'morgue':
         return (
           <Morgue

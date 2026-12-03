@@ -27,6 +27,11 @@ import {
   SHRIEK_FADE_IN_S,
   SHRIEK_FADE_OUT_S,
   SHRIEK_LEVEL,
+  SHRIEK_BOOST,
+  SHRIEK_PEAK,
+  COMPRESSOR,
+  hardLimit,
+  limiterCurve,
   type ShriekMedia,
   type Timers,
 } from '../../../src/ui/scareSound';
@@ -49,21 +54,32 @@ function fakeContext() {
     exponentialRampToValueAtTime: () => {},
     cancelScheduledValues: () => {},
   });
-  const node = () => ({ connect: () => {}, disconnect: () => {} });
+  // Every connection, as [from tag, to tag]. Gains are tagged gain0, gain1, ... in creation order.
+  const edges: [string, string][] = [];
+  const node = (tag = 'node') => ({
+    tag,
+    connect: (to: { tag?: string }) => void edges.push([tag, to.tag ?? 'param']),
+    disconnect: () => {},
+  });
+  const stored = () => param({ value: 0, ramps: [] });
+  const compressor = { ...node('compressor'), threshold: stored(), knee: stored(), ratio: stored(), attack: stored(), release: stored() };
+  const shaper = { ...node('limiter'), curve: null as Float32Array | null, oversample: '' };
   const ctx = {
     currentTime: 0,
     sampleRate: 100,
-    destination: {},
+    destination: { tag: 'out' },
     createGain: () => {
       const rec = { value: 1, ramps: [] as Ramp[] };
       gains.push(rec);
-      return { ...node(), gain: param(rec) };
+      return { ...node(`gain${gains.length - 1}`), gain: param(rec) };
     },
+    createDynamicsCompressor: () => compressor,
+    createWaveShaper: () => shaper,
     createOscillator: () => ({ ...node(), type: '', frequency: param(), start: () => log.push('osc'), stop: () => {} }),
     createBiquadFilter: () => ({ ...node(), type: '', frequency: param(), Q: param() }),
     createBuffer: (_c: number, frames: number) => ({ getChannelData: () => new Float32Array(frames) }),
     createBufferSource: () => ({ ...node(), buffer: null, loop: false, start: () => log.push('noise') }),
-    createMediaElementSource: () => node(),
+    createMediaElementSource: () => node('media'),
     suspend: () => (log.push('suspend'), Promise.resolve()),
     resume: () => (log.push('resume'), Promise.resolve()),
     close: () => (log.push('close'), Promise.resolve()),
@@ -79,7 +95,7 @@ function fakeContext() {
   const engine = createSoundEngine(ctx as unknown as AudioContext, timers);
   // Created in this order: master, drone bus, swell, heartbeat bus.
   const [master, droneBus, , heartBus] = gains;
-  return { engine, ctx, gains, master: master!, droneBus: droneBus!, heartBus: heartBus!, log, intervals, timeouts };
+  return { engine, ctx, gains, master: master!, droneBus: droneBus!, heartBus: heartBus!, log, intervals, timeouts, edges, compressor, shaper };
 }
 
 const media = (log: string[], play: Promise<void> = Promise.resolve()): ShriekMedia => ({
@@ -175,7 +191,7 @@ describe('createSoundEngine', () => {
     expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_DUCK_LEVEL);
     const shriek = f.gains.at(-1)!;
     expect(shriek.ramps[0]).toEqual(['set', 0, 0]);
-    expect(shriek.ramps[1]).toEqual(['ramp', SHRIEK_LEVEL, SHRIEK_FADE_IN_S]);
+    expect(shriek.ramps[1]).toEqual(['ramp', SHRIEK_PEAK, SHRIEK_FADE_IN_S]);
     handle.stop();
     handle.stop();
     expect(shriek.ramps.at(-1)).toEqual(['ramp', 0, SHRIEK_FADE_OUT_S]);
@@ -211,6 +227,61 @@ describe('createSoundEngine', () => {
     f.engine.close();
     expect(f.log).toEqual(expect.arrayContaining(['suspend', 'resume', 'close']));
     expect(f.intervals.size).toBe(0);
+  });
+});
+
+describe('loudness chain', () => {
+  it('boosts the shriek above full scale, which only the hard limiter makes safe', () => {
+    expect(SHRIEK_BOOST).toBeGreaterThan(1);
+    expect(SHRIEK_PEAK).toBeCloseTo(SHRIEK_LEVEL * SHRIEK_BOOST, 10);
+    expect(SHRIEK_PEAK).toBeGreaterThan(1);
+  });
+
+  it('clips samples to -1..1, and silences non-finite ones', () => {
+    expect(hardLimit(0.5)).toBe(0.5);
+    expect(hardLimit(-0.5)).toBe(-0.5);
+    expect(hardLimit(3)).toBe(1);
+    expect(hardLimit(-3)).toBe(-1);
+    expect(hardLimit(Number.NaN)).toBe(0);
+    expect(hardLimit(Number.POSITIVE_INFINITY)).toBe(0);
+  });
+
+  it('builds the limiter curve as the identity from -1 to 1', () => {
+    const curve = limiterCurve(5);
+    expect([...curve]).toEqual([-1, -0.5, 0, 0.5, 1]);
+    expect(limiterCurve(1)).toHaveLength(2);
+  });
+
+  it('compresses with a threshold above the drone, so everyday sounds pass almost untouched', () => {
+    const droneDb = 20 * Math.log10(DRONE_LEVEL);
+    expect(COMPRESSOR.threshold - COMPRESSOR.knee / 2).toBeGreaterThan(droneDb);
+    expect(COMPRESSOR.ratio).toBeGreaterThan(1);
+  });
+
+  it('routes every sound through compressor, then limiter, then the 0.25 master, then the output', () => {
+    const f = fakeContext();
+    f.engine.playShriek(media(f.log));
+    // gain0 is the master, gain1 the drone bus, gain3 the heartbeat bus, the last gain the shriek.
+    expect(f.edges).toEqual(expect.arrayContaining([
+      ['compressor', 'limiter'],
+      ['limiter', 'gain0'],
+      ['gain0', 'out'],
+      ['gain1', 'compressor'],
+      ['gain3', 'compressor'],
+      [`gain${f.gains.length - 1}`, 'compressor'],
+    ]));
+    expect(f.edges.filter(([, to]) => to === 'gain0')).toEqual([['limiter', 'gain0']]);
+    expect(f.edges.filter(([, to]) => to === 'out')).toEqual([['gain0', 'out']]);
+    expect(f.shaper.oversample).toBe('none');
+    expect([...f.shaper.curve!].every((v) => Math.abs(v) <= 1)).toBe(true);
+    const c = f.compressor;
+    expect([c.threshold.value, c.knee.value, c.ratio.value, c.attack.value, c.release.value]).toEqual([
+      COMPRESSOR.threshold,
+      COMPRESSOR.knee,
+      COMPRESSOR.ratio,
+      COMPRESSOR.attack,
+      COMPRESSOR.release,
+    ]);
   });
 });
 

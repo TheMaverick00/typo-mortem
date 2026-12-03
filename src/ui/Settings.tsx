@@ -62,7 +62,7 @@ export function Settings({ settings, saveFailed, onSetSound, onSetMode, onReset,
               onChange={() => onSetMode(option.mode)}
             />{' '}
             <span>
-              {option.name}: {option.description}
+              {option.name}: {option.description}{option.warning !== undefined && ` ${option.warning}`}
             </span>
           </label>
         ))}

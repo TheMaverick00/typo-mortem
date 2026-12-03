@@ -71,11 +71,17 @@ describe('initialState', () => {
 });
 
 describe('answer-first-run', () => {
-  it('sets the mode and the answered flag, then shows the Morgue', () => {
+  it('sets the mode and the answered flag, turns sound on for Nightmare, then shows the Morgue', () => {
     const s = initialState({ progress: progressWith({}, false), notice: null });
     const next = appReducer(s, { type: 'answer-first-run', mode: 'nightmare' });
-    expect(next.progress.settings).toEqual({ sound: false, mode: 'nightmare', firstRunAnswered: true });
+    expect(next.progress.settings).toEqual({ sound: true, mode: 'nightmare', firstRunAnswered: true });
     expect(next.screen).toEqual({ name: 'morgue' });
+  });
+
+  it('keeps sound off for Haunted', () => {
+    const s = initialState({ progress: progressWith({}, false), notice: null });
+    const next = appReducer(s, { type: 'answer-first-run', mode: 'haunted' });
+    expect(next.progress.settings).toEqual({ sound: false, mode: 'haunted', firstRunAnswered: true });
   });
 
   it('is ignored once answered', () => {
