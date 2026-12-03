@@ -9,6 +9,7 @@ import { isTouchOnly } from './isTouchOnly';
 import { INITIAL_LESSON, lessonReducer, type LessonState } from './lessonReducer';
 import { isWaiting } from './lessonStatus';
 import { LiveStats } from './LiveStats';
+import { hasStarted } from './liveStatValues';
 import { TargetText } from './TargetText';
 import { useFocusHeading } from './useFocusHeading';
 import { useLessonInput } from './useLessonInput';
@@ -71,7 +72,7 @@ export function Lesson({ spec, onFinish, onLeave }: Props) {
       {waiting && <Fog variant="paused" />}
       {session !== null && <TargetText session={session} />}
       <CoronerWaits waiting={waiting} />
-      <LiveStats snapshot={snapshot} />
+      <LiveStats started={hasStarted(session)} snapshot={snapshot} />
       <VirtualKeyboard nextChar={nextChar} />
       <div className="actions">
         <button type="button" className="button button-secondary" onClick={onLeave}>
