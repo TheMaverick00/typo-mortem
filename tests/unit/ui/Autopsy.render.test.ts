@@ -145,6 +145,22 @@ describe('Autopsy (render): Nightmare scare', () => {
     expect(html).toMatch(/<\/main>.*<p class="sr-only" role="status">/s);
   });
 
+  it('marks a failed Nightmare case with hidden blood on edges and margins', () => {
+    const html = show(failedCase(), false, 'nightmare');
+    expect(html).toContain('<svg class="blood-filter"');
+    expect(html).toContain('<span class="blood blood-drips autopsy-drips" aria-hidden="true"></span>');
+    const report = /<article class="report"[\s\S]*?<\/article>/.exec(html)![0];
+    for (const c of ['blood-arc report-splatter', 'blood-diagonal report-margin-splatter', 'blood-smear report-smear']) {
+      expect(report).toContain(`<span class="blood ${c}" aria-hidden="true"></span>`);
+    }
+  });
+
+  it('shows no blood after a perfect Nightmare case, or in Haunted mode', () => {
+    for (const html of [show(perfect(), false, 'nightmare'), show(failedCase(), false, 'haunted')]) {
+      expect(html).not.toContain('blood');
+    }
+  });
+
   it('never scares after a perfect Nightmare case, or in Haunted mode', () => {
     for (const html of [show(perfect(), false, 'nightmare'), show(failedCase(), false, 'haunted')]) {
       expect(html).not.toContain('class="scare"');

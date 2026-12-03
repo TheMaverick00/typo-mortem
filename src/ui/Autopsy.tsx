@@ -11,6 +11,8 @@ import {
   timeOfDeathText,
   unlockText,
 } from './autopsyText';
+import { Blood } from './Blood';
+import { BloodFilter } from './BloodFilter';
 import { CoronerSays } from './CoronerSays';
 import { autopsySituation } from './coronerSituation';
 import { formatAccuracy, formatDuration, formatWpm } from './format';
@@ -80,6 +82,12 @@ export function Autopsy({ view, saveFailed, mode, sound, onStartDrill, onHome }:
   return (
     <>
       <main className={failed ? 'screen autopsy is-failed' : 'screen autopsy'} inert={showing}>
+        {failed && (
+          <>
+            <BloodFilter />
+            <Blood kind="drips" className="autopsy-drips" />
+          </>
+        )}
         <h1 ref={headingRef} tabIndex={-1}>
           <HeadingText label={AUTOPSY_LABELS.heading} />
         </h1>
@@ -144,6 +152,13 @@ export function Autopsy({ view, saveFailed, mode, sound, onStartDrill, onHome }:
               </h2>
               <p>{prescription.ok ? prescriptionTargetsText(prescription.targetKeys) : NO_PRESCRIPTION_TEXT}</p>
             </section>
+            {failed && (
+              <>
+                <Blood kind="arc" className="report-splatter" />
+                <Blood kind="diagonal" className="report-margin-splatter" />
+                <Blood kind="smear" className="report-smear" />
+              </>
+            )}
           </article>
           <CoronerSays line={pickLine(situation, seed)} mood={moodFor(situation)} />
         </div>

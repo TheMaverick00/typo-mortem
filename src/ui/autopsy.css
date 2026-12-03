@@ -147,3 +147,42 @@
     opacity: 1;
   }
 }
+
+/*
+ * Nightmare mode blood on a failed case (session). Each piece sits on an edge or in a margin,
+ * never under text: drips in the extra top padding above the heading, a splatter centred on the
+ * report's top-right corner (its blood reaches about 1.8rem in; the padding is 1.75rem), one in
+ * the punched margin (2.75rem wide), and a smear centred on the bottom edge.
+ */
+.screen.autopsy.is-failed {
+  position: relative;
+  padding-top: 4.75rem;
+}
+
+.autopsy-drips {
+  top: 0;
+  right: 1rem;
+  left: 1rem;
+  height: 3.5rem;
+}
+
+.report-splatter {
+  top: -3rem;
+  right: -3rem;
+  width: 6rem;
+  height: 6rem;
+}
+
+.report-margin-splatter {
+  top: 40%;
+  left: -1.5rem;
+  width: 4rem;
+  height: 4rem;
+}
+
+.report-smear {
+  bottom: -2rem;
+  left: 3.5rem;
+  width: min(16rem, 60%);
+  aspect-ratio: 4;
+}
