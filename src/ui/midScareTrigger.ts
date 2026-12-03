@@ -52,6 +52,11 @@ export const POP_GRACE_MS = 5000;
 export const POP_COOLDOWN_MS = 20_000;
 /** Pop-ups per lesson, at most. */
 export const POP_MAX = 3;
+/**
+ * No pop-up once fewer than this many characters are left to type, so the lesson ends quietly
+ * and the end-of-case scare gets the last word.
+ */
+export const POP_QUIET_CHARS = 10;
 
 export const POP_KINDS = ['hand', 'spiders', 'corpse', 'glass', 'crawler', 'mannequin'] as const;
 export type MidScareKind = (typeof POP_KINDS)[number];
@@ -98,12 +103,15 @@ export type PopInput = {
   readonly errorTimes: readonly number[];
   readonly now: number;
   readonly lastScareAt: number | null;
+  /** Characters left to type in the passage. */
+  readonly remaining: number;
 };
 
 /**
  * One step: when active typing has reached a new POP_CHECK_MS mark, roll once. A pop-up comes
  * when the seeded roll is under popChance(recent errors), in Nightmare mode only, after
- * POP_GRACE_MS of active typing, outside the cooldown and under POP_MAX. Between marks nothing
+ * POP_GRACE_MS of active typing, outside the cooldown, under POP_MAX and with at least
+ * POP_QUIET_CHARS characters left to type. Between marks nothing
  * changes, so calling it often is safe.
  */
 export function popStep(state: PopState, input: PopInput): { readonly state: PopState; readonly pop: MidScareKind | null } {
@@ -115,6 +123,8 @@ export function popStep(state: PopState, input: PopInput): { readonly state: Pop
     input.mode === 'nightmare' &&
     input.activeMs >= POP_GRACE_MS &&
     state.count < POP_MAX &&
+    Number.isFinite(input.remaining) &&
+    input.remaining >= POP_QUIET_CHARS &&
     popCooldownOver(input.lastScareAt, input.now);
   if (!allowed || roll(input.seed, 0, mark) >= popChance(recentErrors(input.errorTimes, input.activeMs))) {
     return { state: next, pop: null };

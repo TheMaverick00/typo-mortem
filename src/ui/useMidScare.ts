@@ -141,6 +141,7 @@ export function useMidScare(options: Options): {
       errorTimes: errorTimes.current,
       now,
       lastScareAt: clock?.lastScareAt() ?? null,
+      remaining: session.target.length - session.cursor,
     });
     pops.current = pop.state;
     if (pop.pop !== null) {

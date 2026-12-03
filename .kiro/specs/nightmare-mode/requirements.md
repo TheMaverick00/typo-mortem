@@ -40,7 +40,7 @@ Nightmare mode is the opt-in scary mode. It was built after autopsy-and-flow in 
 ### R4 Mid-lesson pop-ups and peek-ins
 **User story:** As a learner, I want sloppy typing to be punished with a fright, without it costing me my stats.
 1. Every 2 seconds of active typing in a Nightmare lesson, THE app SHALL roll a seeded chance for a pop-up: 3%, plus 4% for each wrong key in the last 10 seconds of active typing, capped at 40%. More recent errors SHALL never lower the chance.
-2. A pop-up SHALL never happen in Haunted mode, in the first 5 seconds of active typing, within 20 seconds of the last scare of any kind, or more than 3 times per lesson.
+2. A pop-up SHALL never happen in Haunted mode, in the first 5 seconds of active typing, within 20 seconds of the last scare of any kind, more than 3 times per lesson, or once fewer than 10 characters are left to type.
 3. WHEN it starts, THE app SHALL send the engine a blur event; WHEN it ends, a focus event (if the window has focus), so its time is left out of the clock. No key SHALL reach the engine while it shows.
 4. "The Coroner waits..." and the pause fog SHALL not show during it.
 5. Each pop-up SHALL be picked from the lesson's seed from the pool: the hand (bursts from a drawer, slams, the screen shakes), the spiders (skitter along the edges and across the keyboard, never over the passage), the corpse, the glass, the crawler and the mannequin (each bursts at the screen with a shake; transparent cut-outs, so only the figure shows). It SHALL never be the same as the last one.
@@ -51,7 +51,7 @@ Nightmare mode is the opt-in scary mode. It was built after autopsy-and-flow in 
 
 ### R5 End-of-case scare
 **User story:** As a learner, I want a failed case to end with a fright.
-1. WHEN a Nightmare case fails and 30 seconds have passed since the last scare of either kind, THE Autopsy screen SHALL dim, pause silently for 800 to 1500 ms, then show the ghost face with the shriek, then the autopsy report (summary).
+1. WHEN a Nightmare case fails and 30 seconds have passed since the last end-of-case scare (mid-lesson pop-ups do not count), THE Autopsy screen SHALL dim, pause silently for 800 to 1500 ms, then show the ghost face with the shriek, then the autopsy report (summary).
 2. Esc, Enter or a click during the pause SHALL skip the pause and the scare. The scare SHALL dismiss on Esc, Enter, a click or after 2.5 seconds, return focus to the Autopsy heading, and be announced politely.
 3. Under reduced motion it SHALL be a static card with no shriek.
 

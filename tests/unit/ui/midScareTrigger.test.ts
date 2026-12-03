@@ -19,6 +19,7 @@ import {
   POP_KINDS,
   POP_MAX,
   POP_MAX_CHANCE,
+  POP_QUIET_CHARS,
   POP_START,
   popChance,
   popCooldownOver,
@@ -59,6 +60,7 @@ const popInput = (change: Partial<PopInput> = {}): PopInput => ({
   errorTimes: [],
   now: 1e9,
   lastScareAt: null,
+  remaining: 100,
   ...change,
 });
 
@@ -135,6 +137,18 @@ describe('popStep', () => {
       expect(popStep({ checks: 0, count: 3, last: null }, popInput({ ...sure, seed: s })).pop).toBeNull();
       expect(popStep(POP_START, popInput({ ...sure, seed: s, now: 50_000, lastScareAt: 30_001 })).pop).toBeNull();
     }
+  });
+
+  it('never pops up once fewer than 10 characters are left, so the lesson ends quietly', () => {
+    expect(POP_QUIET_CHARS).toBe(10);
+    const sure = { errorTimes: Array(20).fill(9000) };
+    let atTen = 0;
+    for (let s = 0; s < 200; s++) {
+      expect(popStep(POP_START, popInput({ ...sure, seed: s, remaining: 9 })).pop).toBeNull();
+      expect(popStep(POP_START, popInput({ ...sure, seed: s, remaining: Number.NaN })).pop).toBeNull();
+      if (popStep(POP_START, popInput({ ...sure, seed: s, remaining: 10 })).pop !== null) atTen++;
+    }
+    expect(atTen).toBeGreaterThan(0);
   });
 
   it('counts pop-ups and remembers the last kind', () => {

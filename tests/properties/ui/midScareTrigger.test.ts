@@ -11,6 +11,7 @@ import {
   POP_GRACE_MS,
   POP_KINDS,
   POP_MAX,
+  POP_QUIET_CHARS,
   POP_START,
   popChance,
   popKind,
@@ -42,7 +43,7 @@ function runLesson(s: number, steps: readonly number[], errorsAt: readonly numbe
   for (const dt of steps) {
     t += dt;
     now += dt + 1500; // real time runs ahead of active time (pauses, pop-ups)
-    const step = popStep(st, { mode, seed: s, activeMs: t, errorTimes: errorsAt.filter((e) => e <= t), now, lastScareAt });
+    const step = popStep(st, { mode, seed: s, activeMs: t, errorTimes: errorsAt.filter((e) => e <= t), now, lastScareAt, remaining: 100 });
     st = step.state;
     if (step.pop !== null) {
       pops.push({ activeMs: t, now, kind: step.pop, lastScareAt });
@@ -66,7 +67,7 @@ describe('mid-lesson pop-ups (property)', () => {
   it('never pop up within the cooldown of the last scare', () => {
     fc.assert(
       fc.property(state, seed, activeMs, errorTimes, fc.double({ min: 0, max: 1e7, noNaN: true }), fc.double({ min: 0, max: POP_COOLDOWN_MS - 1e-6, noNaN: true }), (st, s, t, e, last, gap) => {
-        expect(popStep(st, { mode: 'nightmare', seed: s, activeMs: t, errorTimes: e, now: last + gap, lastScareAt: last }).pop).toBeNull();
+        expect(popStep(st, { mode: 'nightmare', seed: s, activeMs: t, errorTimes: e, now: last + gap, lastScareAt: last, remaining: 100 }).pop).toBeNull();
       }),
     );
   });
@@ -82,7 +83,15 @@ describe('mid-lesson pop-ups (property)', () => {
   it('never in the first 5 seconds of active typing', () => {
     fc.assert(
       fc.property(state, seed, fc.integer({ min: 0, max: POP_GRACE_MS - 1 }), errorTimes, (st, s, t, e) => {
-        expect(popStep(st, { mode: 'nightmare', seed: s, activeMs: t, errorTimes: e, now: 1e9, lastScareAt: null }).pop).toBeNull();
+        expect(popStep(st, { mode: 'nightmare', seed: s, activeMs: t, errorTimes: e, now: 1e9, lastScareAt: null, remaining: 100 }).pop).toBeNull();
+      }),
+    );
+  });
+
+  it('never pops up with fewer than 10 characters left to type', () => {
+    fc.assert(
+      fc.property(state, seed, activeMs, errorTimes, fc.integer({ min: -5, max: POP_QUIET_CHARS - 1 }), (st, s, t, e, left) => {
+        expect(popStep(st, { mode: 'nightmare', seed: s, activeMs: t, errorTimes: e, now: 1e9, lastScareAt: null, remaining: left }).pop).toBeNull();
       }),
     );
   });
@@ -100,7 +109,7 @@ describe('mid-lesson pop-ups (property)', () => {
   it('a pop-up that comes with fewer recent errors also comes with more', () => {
     fc.assert(
       fc.property(state, seed, fc.integer({ min: POP_GRACE_MS, max: 600_000 }), errorTimes, fc.nat(10), (st, s, t, e, extra) => {
-        const base: PopInput = { mode: 'nightmare', seed: s, activeMs: t, errorTimes: e, now: 1e9, lastScareAt: null };
+        const base: PopInput = { mode: 'nightmare', seed: s, activeMs: t, errorTimes: e, now: 1e9, lastScareAt: null, remaining: 100 };
         const more = [...e, ...Array.from({ length: extra }, () => t)];
         if (popStep(st, base).pop !== null) expect(popStep(st, { ...base, errorTimes: more }).pop).not.toBeNull();
       }),

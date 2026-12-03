@@ -28,11 +28,14 @@ export function App() {
   const [state, setState] = useState(() => initialState(loadProgress(adapter)));
   // The latest state, so handlers never act on a stale copy between renders.
   const stateRef = useRef(state);
-  // When the last scare began (performance.now()), and the Autopsy visit allowed to scare.
-  // Memory only: a reload starts fresh.
+  // When the last scare of any kind began (performance.now()), when the last end-of-case scare
+  // began, and the Autopsy visit allowed to scare. Memory only: a reload starts fresh.
+  // Pop-ups wait after any scare; the end-of-case scare only waits after the last end-of-case
+  // scare, so pop-ups during the lesson never hold it back.
   const lastScareAt = useRef<number | null>(null);
+  const lastEndScareAt = useRef<number | null>(null);
   const [scareView, setScareView] = useState<AutopsyView | null>(null);
-  // The mid-lesson scare shares the same memory of when the last scare began.
+  // The mid-lesson pop-ups read and mark the "any kind" memory.
   const scareClock = useMemo<ScareClock>(
     () => ({ lastScareAt: () => lastScareAt.current, markScare: (now) => void (lastScareAt.current = now) }),
     [],
@@ -53,7 +56,8 @@ export function App() {
       const { screen: next, progress: saved } = stateRef.current;
       if (next.name !== 'autopsy' || !isFailedCase(saved.settings.mode, next.view.report.vitals.accuracy)) return;
       const now = performance.now();
-      if (!cooldownOver(lastScareAt.current, now)) return;
+      if (!cooldownOver(lastEndScareAt.current, now)) return;
+      lastEndScareAt.current = now;
       lastScareAt.current = now;
       setScareView(next.view);
     },
