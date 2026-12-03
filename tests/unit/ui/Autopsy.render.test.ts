@@ -42,8 +42,8 @@ function view(errors: number, recent: TrendPoint[], change: Partial<AutopsyView>
   return { report, stageId: 1, kind: 'lesson', unlocked: null, ...change };
 }
 
-const show = (v: AutopsyView, saveFailed = false, mode: 'haunted' | 'nightmare' = 'haunted') =>
-  render(Autopsy, { view: v, saveFailed, mode, sound: false, onStartDrill: noop, onHome: noop });
+const show = (v: AutopsyView, saveFailed = false, mode: 'haunted' | 'nightmare' = 'haunted', scareAllowed = true) =>
+  render(Autopsy, { view: v, saveFailed, mode, sound: false, scareAllowed, onStartDrill: noop, onHome: noop });
 
 describe('Autopsy (render)', () => {
   it('pairs every section heading with its plain label', () => {
@@ -153,6 +153,13 @@ describe('Autopsy (render): Nightmare scare', () => {
     for (const c of ['blood-arc report-splatter', 'blood-diagonal report-margin-splatter', 'blood-smear report-smear']) {
       expect(report).toContain(`<span class="blood ${c}" aria-hidden="true"></span>`);
     }
+  });
+
+  it('skips the scare during the cooldown, but keeps the blood', () => {
+    const html = show(failedCase(), false, 'nightmare', false);
+    expect(html).not.toContain('class="scare"');
+    expect(html).not.toContain('inert');
+    expect(html).toContain('blood-drips autopsy-drips');
   });
 
   it('shows no blood after a perfect Nightmare case, or in Haunted mode', () => {

@@ -33,16 +33,18 @@ type Props = {
   readonly mode: Mode;
   /** The scare sound setting. Off by default. */
   readonly sound: boolean;
+  /** False while the 30-second scare cooldown runs. Blood still shows on a failed case. */
+  readonly scareAllowed: boolean;
   readonly onStartDrill: () => void;
   readonly onHome: () => void;
 };
 
 /** The Autopsy screen: the autopsy report (summary) of the case that just ended. */
-export function Autopsy({ view, saveFailed, mode, sound, onStartDrill, onHome }: Props) {
+export function Autopsy({ view, saveFailed, mode, sound, scareAllowed, onStartDrill, onHome }: Props) {
   const { report, unlocked } = view;
   const { vitals, prescription } = report;
   const failed = isFailedCase(mode, vitals.accuracy);
-  const [scare, dispatchScare] = useReducer(scareReducer, failed, initialScare);
+  const [scare, dispatchScare] = useReducer(scareReducer, failed && scareAllowed, initialScare);
   const showing = scare === 'showing';
   const headingRef = useRef<HTMLHeadingElement>(null);
   const scareRef = useRef<HTMLDivElement>(null);

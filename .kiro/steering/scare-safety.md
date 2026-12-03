@@ -9,6 +9,9 @@ description: Rules for jumpscare effects covering accessibility, sound, flashing
 ## Where and when
 - Scares only on the Autopsy screen, never during a lesson.
 - Opt-in only.
+- At least 30 seconds between two scares, timed from when the last one began.
+  - A failed case (session) inside the cooldown still shows its blood, but no scare.
+  - The cooldown lives in memory only, so reloading the app resets it.
 
 ## Visual
 - Max animation 1.2 seconds.

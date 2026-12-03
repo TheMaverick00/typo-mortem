@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cooldownOver,
   initialScare,
   isDismissKey,
   SCARE_ANIMATION_MS,
   SCARE_AUTO_DISMISS_MS,
+  SCARE_COOLDOWN_MS,
   scareReducer,
 } from '../../../src/ui/scareState';
 
@@ -11,6 +13,18 @@ describe('scareState', () => {
   it('uses the scare-safety.md timings', () => {
     expect(SCARE_ANIMATION_MS).toBeLessThanOrEqual(1200);
     expect(SCARE_AUTO_DISMISS_MS).toBe(2500);
+  });
+
+  it('waits 30 seconds between scares', () => {
+    expect(SCARE_COOLDOWN_MS).toBe(30_000);
+    expect(cooldownOver(null, 0)).toBe(true);
+    expect(cooldownOver(1_000, 30_999)).toBe(false);
+    expect(cooldownOver(1_000, 31_000)).toBe(true);
+  });
+
+  it('never allows a scare early on a clock that runs backwards or is not finite', () => {
+    expect(cooldownOver(5_000, 1_000)).toBe(false);
+    expect(cooldownOver(5_000, Number.NaN)).toBe(false);
   });
 
   it('starts showing only for a failed case', () => {

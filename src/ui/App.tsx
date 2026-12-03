@@ -2,11 +2,13 @@ import { useCallback, useRef, useState } from 'react';
 import type { Mode } from '../curriculum';
 import type { Result } from '../engine';
 import { createLocalStorageAdapter, loadProgress, saveProgress } from '../storage';
-import { initialState, runAction, type AppAction } from './appReducer';
+import { initialState, runAction, type AppAction, type AutopsyView } from './appReducer';
 import { Autopsy } from './Autopsy';
 import { FirstRun } from './FirstRun';
 import { Lesson } from './Lesson';
 import { Morgue } from './Morgue';
+import { isFailedCase } from './nightmare';
+import { cooldownOver } from './scareState';
 import { freshSeed } from './seed';
 import { Settings } from './Settings';
 import './tokens.css';
@@ -24,6 +26,10 @@ export function App() {
   const [state, setState] = useState(() => initialState(loadProgress(adapter)));
   // The latest state, so handlers never act on a stale copy between renders.
   const stateRef = useRef(state);
+  // When the last scare began (performance.now()), and the Autopsy visit allowed to scare.
+  // Memory only: a reload starts fresh.
+  const lastScareAt = useRef<number | null>(null);
+  const [scareView, setScareView] = useState<AutopsyView | null>(null);
 
   const act = useCallback(
     (action: AppAction) => {
@@ -35,7 +41,15 @@ export function App() {
   );
 
   const onFinish = useCallback(
-    (result: Result) => act({ type: 'case-ended', result, finishedAt: Date.now(), seed: freshSeed() }),
+    (result: Result) => {
+      act({ type: 'case-ended', result, finishedAt: Date.now(), seed: freshSeed() });
+      const { screen: next, progress: saved } = stateRef.current;
+      if (next.name !== 'autopsy' || !isFailedCase(saved.settings.mode, next.view.report.vitals.accuracy)) return;
+      const now = performance.now();
+      if (!cooldownOver(lastScareAt.current, now)) return;
+      lastScareAt.current = now;
+      setScareView(next.view);
+    },
     [act],
   );
   const onLeave = useCallback(() => act({ type: 'leave-case' }), [act]);
@@ -74,6 +88,7 @@ export function App() {
           saveFailed={state.saveFailed}
           mode={progress.settings.mode}
           sound={progress.settings.sound}
+          scareAllowed={scareView === screen.view}
           onStartDrill={() => act({ type: 'start-drill' })}
           onHome={goHome}
         />
