@@ -97,7 +97,7 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
       {mode === 'nightmare' && <Creep level={creepLevel(mode, errorCount)} />}
       {mode === 'nightmare' && <Eyes layout={eyes} count={eyeCount(mode, errorCount)} />}
       {waiting && <Fog variant="paused" smoke={mode === 'nightmare'} />}
-      {session !== null && <TargetText session={session} />}
+      {session !== null && <TargetText session={session} rot={mode === 'nightmare'} />}
       <CoronerWaits waiting={waiting} />
       <LiveStats started={started} snapshot={snapshot} />
       <VirtualKeyboard nextChar={nextChar} />

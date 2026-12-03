@@ -62,6 +62,20 @@
   text-underline-offset: 0.25em;
 }
 
+/*
+ * Rotting text (Nightmare mode): a typed letter decays from --text towards --error darkened with
+ * --rot-blood of --blood, by its --rot level (0..1, from rot.ts). Only done letters rot. The
+ * change creeps in over 4s; under reduced motion it appears at once. Every step keeps 4.5:1 on
+ * the --surface panel (contrast.test.ts).
+ */
+.ch-done.ch-rot {
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--blood) var(--rot-blood), var(--error)) calc(var(--rot) * 100%),
+    var(--text)
+  );
+  transition: color 4s ease-in;
+}
 .ch-current {
   color: var(--text);
   outline: 2px solid var(--accent);

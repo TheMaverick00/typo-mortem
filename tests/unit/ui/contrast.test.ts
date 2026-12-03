@@ -106,6 +106,16 @@ describe('text contrast with the atmosphere layered in', () => {
     expect(contrastRatio(color(name), color('surface'))).toBeGreaterThanOrEqual(MIN);
   });
 
+  // Rotting text (lesson.css): every rot level from fresh (--text) to fully rotten (--error with
+  // --rot-blood of --blood) on the opaque passage panel.
+  it('rotting typed text on --surface is at least 4.5:1 at every rot level', () => {
+    const rotten = over(color('blood'), strength('rot-blood'), color('error'));
+    for (let step = 0; step <= 100; step++) {
+      const shade = over(rotten, step / 100, color('text'));
+      expect(contrastRatio(shade, color('surface')), `rot ${step}%`).toBeGreaterThanOrEqual(MIN);
+    }
+  });
+
   it('--bg on --accent is at least 4.5:1', () => {
     expect(contrastRatio(color('bg'), color('accent'))).toBeGreaterThanOrEqual(MIN);
   });
