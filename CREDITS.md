@@ -38,6 +38,6 @@ Third-party assets used by Typo Mortem.
 
 - File: `src/ui/audio/shriek.mp3` (about 3 seconds, 160 kbps).
 - Source: Pixabay, <https://pixabay.com/sound-effects/film-special-effects-evil-shreik-45560/>
-- Uploader: not yet recorded.
+- Uploader: freesounds_community (Pixabay).
 - License: Pixabay Content License (<https://pixabay.com/service/license-summary/>). Free to use without attribution; it may not be sold or redistributed on its own.
 - Use: Nightmare mode scare sound.
