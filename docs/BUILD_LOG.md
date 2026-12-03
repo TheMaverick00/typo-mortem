@@ -67,3 +67,9 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - 600-word list, which I checked myself. Only 5 words fit the home row, so early drills use pseudo-words.
 - Edge case Kiro handled: key names like __proto__ stay ordinary keys, so saved history survives JSON. The drill properties also passed one extra run of 20,000 cases.
 - State: 506 tests passing. Credits: about 314 in total.
+
+## Phases C and D: progress, curriculum, autopsy and the full loop
+
+- Two more lean specs. Progress uses a storage adapter so loading and saving stay testable; corrupt or blocked storage falls back to defaults instead of crashing. Only lessons unlock stages; drills count for the coach but not for unlocks.
+- The app flow runs on a pure reducer: App.tsx reads the clock and draws seeds, then passes them in as data, so the whole flow is unit-tested without a browser.
+- From testing it myself: the autopsy named Semicolon as the cause of death with 0 misses. The weakness score includes slowness, so I had Kiro make the line say so ("No misses, but slow: 422 ms against a typical 250 ms").
