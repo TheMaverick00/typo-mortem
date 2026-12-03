@@ -8,11 +8,12 @@ Everything under "Nightmare design" describes how the app works today and may be
 - Output volume never exceeds the 0.25 master cap.
   - All sound goes through one chain: sounds → compressor → hard limiter (clips at ±1) → master gain 0.25 → output.
   - The hard limiter is what guarantees the cap, so a sound may be boosted before the compressor.
-- Nightmare is opt-in only, and the first-run screen warns: "Best with headphones. Contains sudden loud sounds and blood."
-- During a lesson, the passage, the current character and the next-key highlight stay fully readable.
+- Nightmare is opt-in only, and the first-run screen warns: "Best with headphones. Contains sudden loud sounds, blood and spiders."
+- While typing is live during a lesson, the passage, the current character and the next-key highlight stay fully readable.
+  - A mid-lesson scare may cover them, because it pauses the clock and blocks keys for as long as it shows (see below).
   - They never get covered, and all text keeps 4.5:1 contrast against whatever is behind it, blood included.
 - Under `prefers-reduced-motion` everything still appears, but without motion: each effect shows at its final state.
-  - Sound is not motion, so sounds still play under reduced motion, the shriek excepted (see below).
+  - Sound is not motion, so sounds still play under reduced motion, except the end-of-case scare's shriek (see below).
 
 ## Haunted mode
 - The spooky look and the ambient drone. No scares, no blood, no failed cases (sessions).
@@ -25,7 +26,7 @@ Everything under "Nightmare design" describes how the app works today and may be
 
 ### Where
 - Effects may happen during a lesson: creeping darkness, the dimming light, eyes in the dark, rotting typed text, cracked and bleeding keys, whispers, creaks, the heartbeat and the Coroner's decay.
-- The full-screen scare happens only at the end of a case (session), on the Autopsy screen, never during a lesson, because it would wreck the typing.
+- The end-of-case scare happens on the Autopsy screen. A shorter mid-lesson scare may also happen during a lesson (see below).
 
 ### Blood
 - Stylized blood (drips, splatters, smears) may appear anywhere except behind or over text: the keyboard, the screen edges, the Coroner, the drawers, headings' surroundings, the autopsy report (summary) and toe tags (stage cards).
@@ -42,7 +43,16 @@ Everything under "Nightmare design" describes how the app works today and may be
 - On a failed case outside the cooldown, the Autopsy screen dims and stays silent for 800 to 1500 ms (from the screen's seed), then the scare, then the autopsy report (summary).
 - Esc, Enter or a click during the pause skips both the pause and the scare.
 - Dismiss with Esc, Enter or click. Auto-dismiss 2.5 seconds after the scare appears. Focus returns to the Autopsy heading. The text is announced via `aria-live="polite"`.
-- Under reduced motion the scare is a static card with no shriek.
+- Under reduced motion the end-of-case scare is a static card with no shriek.
+
+### Mid-lesson scare
+- Trigger: 3 wrong keystrokes in a row. A correct key resets the streak, and so does a scare.
+- At most 2 per lesson, and none within 15 seconds of the last scare of either kind. The end-of-case scare keeps its own 30-second cooldown, timed from the last scare of either kind.
+- Fairness: it sends the engine a blur when it starts and a focus when it ends, so its time is left out of the clock. No keys reach the engine while it shows, and "The Coroner waits..." and the pause fog stay hidden.
+- One of two, picked from the lesson's seed: a pale hand bursts out of a morgue drawer, slams against the screen and shakes; or spiders pour out of a drawer and skitter across the edges and the keyboard, never over the passage.
+- Fast motion is allowed; nothing flashes. The shriek plays with it.
+- It dismisses after about 1.5 seconds, or on Esc, Enter or a click, then focus returns to the lesson so typing carries on.
+- Under reduced motion it is a still image, with the shriek.
 
 ### During a lesson
 - Creeping darkness: each error darkens the side edges, in the side margins only. The overhead light dims and narrows with it.

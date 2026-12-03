@@ -49,10 +49,11 @@ Every spooky element must explain or support a function:
 | The Coroner's decay (Nightmare mode) | Live accuracy dropping |
 | Whispers, creaks and the heartbeat (Nightmare mode) | A new error, and live accuracy |
 | The scare (Nightmare mode) | Announces a failed case (session) |
+| The mid-lesson scare (Nightmare mode) | Three wrong keys in a row: slow down |
 
 ### Motion
 - Motion is slow: 1 second or longer. Slow creeping effects may last as long as they like.
-- One exception: in Nightmare mode the scare face may lunge in fast (about 150 ms) with a short screen shake, as long as nothing flashes.
+- One exception: in Nightmare mode the scares may move fast (the scare face's lunge, the hand's slam, the spiders' skitter) with a short screen shake, as long as nothing flashes.
 - Nothing flashes or strobes: no more than 3 flashes in any second, and no rapid light/dark alternation.
 - Under `prefers-reduced-motion` all motion stops, but every effect still appears at its final state.
 
