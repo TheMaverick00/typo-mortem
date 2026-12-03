@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { moodFor, pickLine } from '../coach';
+import type { Mode } from '../curriculum';
 import type { AutopsyView } from './appReducer';
 import {
   AUTOPSY_LABELS,
@@ -14,111 +15,174 @@ import { CoronerSays } from './CoronerSays';
 import { autopsySituation } from './coronerSituation';
 import { formatAccuracy, formatDuration, formatWpm } from './format';
 import { HeadingText } from './HeadingText';
+import { isFailedCase } from './nightmare';
+import { NightmareScare, SCARE_TEXT } from './NightmareScare';
+import { initialScare, isDismissKey, SCARE_AUTO_DISMISS_MS, scareReducer } from './scareState';
+import { playSting } from './scareSound';
 import { Heatmap } from './Heatmap';
 import { Notice } from './Notice';
 import { SAVE_FAILED_TEXT } from './notices';
 import { freshSeed } from './seed';
-import { useFocusHeading } from './useFocusHeading';
 import './autopsy.css';
 
 type Props = {
   readonly view: AutopsyView;
   readonly saveFailed: boolean;
+  readonly mode: Mode;
+  /** The scare sound setting. Off by default. */
+  readonly sound: boolean;
   readonly onStartDrill: () => void;
   readonly onHome: () => void;
 };
 
 /** The Autopsy screen: the autopsy report (summary) of the case that just ended. */
-export function Autopsy({ view, saveFailed, onStartDrill, onHome }: Props) {
-  const headingRef = useFocusHeading();
+export function Autopsy({ view, saveFailed, mode, sound, onStartDrill, onHome }: Props) {
   const { report, unlocked } = view;
   const { vitals, prescription } = report;
+  const failed = isFailedCase(mode, vitals.accuracy);
+  const [scare, dispatchScare] = useReducer(scareReducer, failed, initialScare);
+  const showing = scare === 'showing';
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const scareRef = useRef<HTMLDivElement>(null);
+  const played = useRef(false);
+  // Filled in after the first render, so screen readers announce it as a change.
+  const [announce, setAnnounce] = useState(false);
+
+  // Focus goes to the scare while it shows, then to the heading (scare-safety.md).
+  useEffect(() => {
+    if (showing) scareRef.current?.focus();
+    else headingRef.current?.focus();
+  }, [showing]);
+
+  useEffect(() => {
+    if (!showing) return;
+    setAnnounce(true);
+    const timer = window.setTimeout(() => dispatchScare('timeout'), SCARE_AUTO_DISMISS_MS);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!isDismissKey(e.key, e.repeat)) return;
+      e.preventDefault();
+      dispatchScare('dismiss');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    if (sound && !played.current && !prefersReducedMotion()) {
+      played.current = true;
+      playScareSound();
+    }
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showing, sound]);
   // One seed per visit, so the Coroner's line stays put while you are on the screen.
   const [seed] = useState(freshSeed);
   const situation = autopsySituation(view);
 
   return (
-    <main className="screen autopsy">
-      <h1 ref={headingRef} tabIndex={-1}>
-        <HeadingText label={AUTOPSY_LABELS.heading} />
-      </h1>
-      {saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
+    <>
+      <main className={failed ? 'screen autopsy is-failed' : 'screen autopsy'} inert={showing}>
+        <h1 ref={headingRef} tabIndex={-1}>
+          <HeadingText label={AUTOPSY_LABELS.heading} />
+        </h1>
+        {saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
 
-      <div className="autopsy-body">
-        <article className="report" aria-label={AUTOPSY_LABELS.heading}>
-          {unlocked !== null && (
-            <p className="report-unlock">
-              <span className="report-stamp">{AUTOPSY_LABELS.released}</span> {unlockText(unlocked)}
-            </p>
+        <div className="autopsy-body">
+          <article className="report" aria-label={AUTOPSY_LABELS.heading}>
+            {unlocked !== null && (
+              <p className="report-unlock">
+                <span className="report-stamp">{AUTOPSY_LABELS.released}</span> {unlockText(unlocked)}
+              </p>
+            )}
+
+            <section className="report-section">
+              <h2>
+                <HeadingText label={AUTOPSY_LABELS.vitals} />
+              </h2>
+              <dl className="vitals">
+                <div>
+                  <dt>WPM</dt>
+                  <dd>{formatWpm(vitals.wpm)}</dd>
+                </div>
+                <div>
+                  <dt>Accuracy</dt>
+                  <dd>{formatAccuracy(vitals.accuracy)}</dd>
+                </div>
+                <div>
+                  <dt>Errors</dt>
+                  <dd>{vitals.errorCount}</dd>
+                </div>
+                <div>
+                  <dt>Duration</dt>
+                  <dd>{formatDuration(vitals.durationMs)}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="report-section">
+              <h2>
+                <HeadingText label={AUTOPSY_LABELS.timeOfDeath} />
+              </h2>
+              <p>{timeOfDeathText(report.timeOfDeath)}</p>
+            </section>
+
+            <section className="report-section">
+              <h2>
+                <HeadingText label={AUTOPSY_LABELS.causeOfDeath} />
+              </h2>
+              <p>{causeOfDeathText(report.causeOfDeath)}</p>
+            </section>
+
+            <section className="report-section">
+              <h2>
+                <HeadingText label={AUTOPSY_LABELS.prognosis} />
+              </h2>
+              <p>{prognosisText(report.prognosis)}</p>
+            </section>
+
+            <section className="report-section">
+              <h2>
+                <HeadingText label={AUTOPSY_LABELS.prescription} />
+              </h2>
+              <p>{prescription.ok ? prescriptionTargetsText(prescription.targetKeys) : NO_PRESCRIPTION_TEXT}</p>
+            </section>
+          </article>
+          <CoronerSays line={pickLine(situation, seed)} mood={moodFor(situation)} />
+        </div>
+
+        <Heatmap scores={report.heatmap} weakest={report.weakestKeys} cause={report.causeOfDeath?.char ?? null} />
+
+        <div className="actions">
+          {prescription.ok && (
+            <button type="button" className="button" onClick={onStartDrill}>
+              {AUTOPSY_LABELS.startDrill}
+            </button>
           )}
-
-          <section className="report-section">
-            <h2>
-              <HeadingText label={AUTOPSY_LABELS.vitals} />
-            </h2>
-            <dl className="vitals">
-              <div>
-                <dt>WPM</dt>
-                <dd>{formatWpm(vitals.wpm)}</dd>
-              </div>
-              <div>
-                <dt>Accuracy</dt>
-                <dd>{formatAccuracy(vitals.accuracy)}</dd>
-              </div>
-              <div>
-                <dt>Errors</dt>
-                <dd>{vitals.errorCount}</dd>
-              </div>
-              <div>
-                <dt>Duration</dt>
-                <dd>{formatDuration(vitals.durationMs)}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="report-section">
-            <h2>
-              <HeadingText label={AUTOPSY_LABELS.timeOfDeath} />
-            </h2>
-            <p>{timeOfDeathText(report.timeOfDeath)}</p>
-          </section>
-
-          <section className="report-section">
-            <h2>
-              <HeadingText label={AUTOPSY_LABELS.causeOfDeath} />
-            </h2>
-            <p>{causeOfDeathText(report.causeOfDeath)}</p>
-          </section>
-
-          <section className="report-section">
-            <h2>
-              <HeadingText label={AUTOPSY_LABELS.prognosis} />
-            </h2>
-            <p>{prognosisText(report.prognosis)}</p>
-          </section>
-
-          <section className="report-section">
-            <h2>
-              <HeadingText label={AUTOPSY_LABELS.prescription} />
-            </h2>
-            <p>{prescription.ok ? prescriptionTargetsText(prescription.targetKeys) : NO_PRESCRIPTION_TEXT}</p>
-          </section>
-        </article>
-        <CoronerSays line={pickLine(situation, seed)} mood={moodFor(situation)} />
-      </div>
-
-      <Heatmap scores={report.heatmap} weakest={report.weakestKeys} cause={report.causeOfDeath?.char ?? null} />
-
-      <div className="actions">
-        {prescription.ok && (
-          <button type="button" className="button" onClick={onStartDrill}>
-            {AUTOPSY_LABELS.startDrill}
+          <button type="button" className="button button-secondary" onClick={onHome}>
+            {AUTOPSY_LABELS.backHome}
           </button>
-        )}
-        <button type="button" className="button button-secondary" onClick={onHome}>
-          {AUTOPSY_LABELS.backHome}
-        </button>
-      </div>
-    </main>
+        </div>
+      </main>
+      {showing && <NightmareScare ref={scareRef} onDismiss={() => dispatchScare('dismiss')} />}
+      <p className="sr-only" role="status">
+        {showing && announce ? `The Coroner (coach): ${SCARE_TEXT}` : ''}
+      </p>
+    </>
   );
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Plays the sting after a short case-ending keystroke, so the browser has seen a user gesture. */
+function playScareSound(): void {
+  const Ctx = typeof AudioContext === 'function' ? AudioContext : undefined;
+  if (Ctx === undefined) return;
+  try {
+    const ctx = new Ctx();
+    const gesture = navigator.userActivation?.hasBeenActive ?? true;
+    if (playSting(ctx, gesture)) window.setTimeout(() => void ctx.close(), 2000);
+    else void ctx.close();
+  } catch {
+    // No sound is fine: the scare is visual first.
+  }
 }

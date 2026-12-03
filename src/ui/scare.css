@@ -1,0 +1,102 @@
+/*
+ * The Nightmare mode scare (scare-safety.md). One entrance of 1.2s: a fade and a slight
+ * zoom, no flashing. Under prefers-reduced-motion the global rule in tokens.css stops it, so
+ * it is a static card. The words sit on a solid --surface panel, never on the art.
+ * Art by Joshua Onoja, generated with Google Gemini (CREDITS.md).
+ */
+.scare {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  cursor: pointer;
+  animation: scare-fade 1.2s ease-out both;
+}
+
+.scare:focus {
+  outline: none;
+}
+
+.scare:focus-visible .scare-panel {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.scare-art {
+  position: relative;
+  width: min(68vmin, 34rem);
+  aspect-ratio: 1;
+  animation: scare-zoom 1.2s ease-out both;
+}
+
+.scare-art > span {
+  position: absolute;
+  display: block;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.scare-blood {
+  inset: -12%;
+  opacity: 0.55;
+}
+
+.scare-face {
+  inset: 0;
+  background-image: url('./images/nightmare/01_ghost_face.webp');
+  /* The painting has a dark square backdrop; fade its edges into the page. */
+  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+
+/* The cracked lenses, scaled and placed over the glasses in the face image. */
+.scare-cracks {
+  top: 22.6%;
+  left: 51.6%;
+  width: 34.6%;
+  aspect-ratio: 1;
+  background-image: url('./images/nightmare/10_cracked_glass_overlay.webp');
+}
+
+.scare-panel {
+  max-width: 30rem;
+  padding: 0.9rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--surface));
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+.scare-panel p {
+  margin: 0;
+}
+
+.scare-hint {
+  margin-top: 0.35rem !important;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@keyframes scare-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scare-zoom {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}

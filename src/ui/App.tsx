@@ -65,6 +65,8 @@ export function App() {
         <Autopsy
           view={screen.view}
           saveFailed={state.saveFailed}
+          mode={progress.settings.mode}
+          sound={progress.settings.sound}
           onStartDrill={() => act({ type: 'start-drill' })}
           onHome={goHome}
         />

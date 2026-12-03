@@ -42,8 +42,8 @@ function view(errors: number, recent: TrendPoint[], change: Partial<AutopsyView>
   return { report, stageId: 1, kind: 'lesson', unlocked: null, ...change };
 }
 
-const show = (v: AutopsyView, saveFailed = false) =>
-  render(Autopsy, { view: v, saveFailed, onStartDrill: noop, onHome: noop });
+const show = (v: AutopsyView, saveFailed = false, mode: 'haunted' | 'nightmare' = 'haunted') =>
+  render(Autopsy, { view: v, saveFailed, mode, sound: false, onStartDrill: noop, onHome: noop });
 
 describe('Autopsy (render)', () => {
   it('pairs every section heading with its plain label', () => {
@@ -124,6 +124,33 @@ describe('Autopsy (render)', () => {
   it('shows the save notice only when the save failed', () => {
     expect(show(view(1, lessons(1)), true)).toContain('This could not be saved.');
     expect(show(view(1, lessons(1)), false)).not.toContain('This could not be saved.');
+  });
+});
+
+describe('Autopsy (render): Nightmare scare', () => {
+  const perfect = () => view(0, lessons(1));
+  const failedCase = () => {
+    const v = view(1, lessons(1));
+    return { ...v, report: { ...v.report, vitals: { ...v.report.vitals, accuracy: 99.5 } } };
+  };
+
+  it('shows the scare over an inert report after a failed Nightmare case', () => {
+    const html = show(failedCase(), false, 'nightmare');
+    expect(html).toMatch(/^<main class="screen autopsy is-failed" inert="">/);
+    expect(html).toContain('<div class="scare" role="dialog" aria-modal="true" aria-label="The Coroner (coach) appears" tabindex="-1">');
+    expect(html).toContain('<div class="scare-art" aria-hidden="true">');
+    expect(html).toContain('<div class="scare-panel" aria-hidden="true">');
+    expect(text(html)).toContain('Not every key made it. The autopsy report (summary) follows.');
+    // The live region is outside the inert main, so it can announce.
+    expect(html).toMatch(/<\/main>.*<p class="sr-only" role="status">/s);
+  });
+
+  it('never scares after a perfect Nightmare case, or in Haunted mode', () => {
+    for (const html of [show(perfect(), false, 'nightmare'), show(failedCase(), false, 'haunted')]) {
+      expect(html).not.toContain('class="scare"');
+      expect(html).not.toContain('inert');
+    }
+    expect(show(perfect(), false, 'nightmare')).toMatch(/^<main class="screen autopsy">/);
   });
 });
 
