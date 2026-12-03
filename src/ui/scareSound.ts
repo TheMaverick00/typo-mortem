@@ -6,6 +6,7 @@
  *   with a slow swell every 8 seconds. Fades in over 2 seconds. Ducks while the shriek plays.
  * - Heartbeat (Nightmare mode, during a lesson): a "lub-dub" of two low thumps, from 60 bpm
  *   towards 120 bpm as live accuracy falls, easing tempo beat by beat.
+ * - Whisper and creak (Nightmare mode, during a lesson): one on each new error, alternating.
  * - Shriek (Nightmare scare): the bundled "Evil Shreik" clip (Pixabay, see CREDITS.md).
  *
  * The chain: every sound -> DynamicsCompressor -> hard limiter (clips at +-1) -> master gain
@@ -92,11 +93,45 @@ export const KNOCK_SHARE = 0.25;
 export const HEART_LOWPASS_HZ = 300;
 
 /**
- * The loudest the two busy mixes can get, as a share of the master, before the shriek's boost.
- * Both stay at or under 1; the boost on top is the hard limiter's job.
+ * Error sounds (Nightmare lessons): a whisper or a creak on each new error, alternating. Each
+ * plays at this share of the master, and the drone ducks to DRONE_DUCK_LEVEL while it plays, so
+ * the lesson mix with the heartbeat stays at or under 1.
  */
-export function peakMixes(): { readonly lesson: number; readonly scare: number } {
-  return { lesson: DRONE_LEVEL + HEARTBEAT_LEVEL, scare: DRONE_DUCK_LEVEL + SHRIEK_LEVEL };
+export const ERROR_SOUND_LEVEL = 0.3;
+export const ERROR_SOUND_FADE_IN_S = 0.12;
+/** A new error cuts the previous error sound off over this long. */
+export const ERROR_SOUND_CUT_S = 0.06;
+export const WHISPER_S = 0.9;
+export const CREAK_S = 1.1;
+/** The whisper's two breathy formant bands, each swept from its first to its second frequency. */
+export const WHISPER_BANDS: readonly (readonly [number, number])[] = [
+  [700, 1300],
+  [2600, 1900],
+];
+/** The whisper's syllable flutter, in Hz. */
+export const WHISPER_FLUTTER_HZ = 6;
+/** The creak's stick-slip pulse rate: it starts, slows, then catches again (Hz at 0, 0.5, 1 of its length). */
+export const CREAK_PULSE_HZ: readonly [number, number, number] = [34, 14, 26];
+/** The creak's wood resonance, swept across its length. */
+export const CREAK_RESONANCE_HZ: readonly [number, number] = [620, 880];
+
+export type ErrorSound = 'whisper' | 'creak';
+
+/** The error sound for the nth new error of a case (0 first): whisper, creak, whisper, ... */
+export function errorSoundFor(index: number): ErrorSound {
+  return Number.isFinite(index) && Math.abs(Math.floor(index)) % 2 === 1 ? 'creak' : 'whisper';
+}
+
+/**
+ * The loudest the busy mixes can get, as a share of the master, before the shriek's boost. All
+ * stay at or under 1; the boost on top is the hard limiter's job.
+ */
+export function peakMixes(): { readonly lesson: number; readonly error: number; readonly scare: number } {
+  return {
+    lesson: DRONE_LEVEL + HEARTBEAT_LEVEL,
+    error: DRONE_DUCK_LEVEL + HEARTBEAT_LEVEL + ERROR_SOUND_LEVEL,
+    scare: DRONE_DUCK_LEVEL + SHRIEK_LEVEL,
+  };
 }
 /** The hard limiter: a sample clipped to -1..1. Non-finite samples become silence. */
 export function hardLimit(sample: number): number {
@@ -146,6 +181,8 @@ export type SoundEngine = {
   readonly setAccuracy: (accuracy: number, started: boolean) => void;
   /** Plays the shriek, ducking the drone until it stops. Null if it cannot play. */
   readonly playShriek: (media: ShriekMedia) => ShriekHandle | null;
+  /** A whisper or a creak for a new error (Nightmare lessons only; the caller decides). Cuts off the last one. */
+  readonly playErrorSound: (kind: ErrorSound) => void;
   /** Window blur: everything stops. */
   readonly suspend: () => void;
   /** Window focus: everything carries on. */
@@ -199,7 +236,11 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
   swell.gain.value = 1 - DRONE_SWELL_DEPTH;
   swell.connect(droneBus);
   let droneOn = false;
+  /** Ducked for the shriek... */
   let ducked = false;
+  /** ...or for an error sound. */
+  let errorDucked = false;
+  const droneLevel = () => (ducked || errorDucked ? DRONE_DUCK_LEVEL : DRONE_LEVEL);
   let droneStarted = false;
 
   function startDroneSources(): void {
@@ -300,6 +341,105 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
     }
   }
 
+  // Error sounds: each has its own envelope gain at ERROR_SOUND_LEVEL, straight into the
+  // compressor. Every source before the envelope stays within -1..1, so the envelope sets the
+  // loudest it can be.
+  let errorVoice: { readonly out: GainNode; readonly stopAt: (at: number) => void } | null = null;
+  let errorSerial = 0;
+  let whisperBuffer: AudioBuffer | null = null;
+
+  function envelope(t: number, length: number): GainNode {
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(ERROR_SOUND_LEVEL, t + ERROR_SOUND_FADE_IN_S);
+    out.gain.setValueAtTime(ERROR_SOUND_LEVEL, t + length * 0.55);
+    out.gain.linearRampToValueAtTime(0, t + length);
+    out.connect(input);
+    return out;
+  }
+
+  /** Breathy noise through two sweeping formant bands, with a syllable flutter. */
+  function whisper(t: number, out: GainNode): (at: number) => void {
+    const flutter = ctx.createGain();
+    flutter.gain.value = 0.7;
+    flutter.connect(out);
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = WHISPER_FLUTTER_HZ;
+    const depth = ctx.createGain();
+    depth.gain.value = 0.3; // flutter swings 0.4..1
+    lfo.connect(depth);
+    depth.connect(flutter.gain);
+    whisperBuffer ??= noiseBuffer(ctx, WHISPER_S);
+    const noise = ctx.createBufferSource();
+    noise.buffer = whisperBuffer;
+    const air = ctx.createBiquadFilter();
+    air.type = 'highpass';
+    air.frequency.value = 400;
+    noise.connect(air);
+    for (const [from, to] of WHISPER_BANDS) {
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.Q.value = 6;
+      band.frequency.setValueAtTime(from, t);
+      band.frequency.exponentialRampToValueAtTime(to, t + WHISPER_S);
+      const share = ctx.createGain();
+      share.gain.value = 1 / WHISPER_BANDS.length;
+      air.connect(band);
+      band.connect(share);
+      share.connect(flutter);
+    }
+    noise.start(t);
+    lfo.start(t);
+    const stopAt = (at: number) => {
+      noise.stop(at);
+      lfo.stop(at);
+    };
+    stopAt(t + WHISPER_S + 0.05);
+    return stopAt;
+  }
+
+  /** A slow stick-slip pulse train through a sweeping wood resonance. */
+  function creak(t: number, out: GainNode): (at: number) => void {
+    const pulse = ctx.createOscillator();
+    pulse.type = 'sawtooth';
+    const [start, slow, catchUp] = CREAK_PULSE_HZ;
+    pulse.frequency.setValueAtTime(start, t);
+    pulse.frequency.linearRampToValueAtTime(slow, t + CREAK_S / 2);
+    pulse.frequency.linearRampToValueAtTime(catchUp, t + CREAK_S);
+    const [from, to] = CREAK_RESONANCE_HZ;
+    for (const [mult, share, q] of [
+      [1, 0.6, 14],
+      [2.1, 0.4, 10],
+    ] as const) {
+      const body = ctx.createBiquadFilter();
+      body.type = 'bandpass';
+      body.Q.value = q;
+      body.frequency.setValueAtTime(from * mult, t);
+      body.frequency.linearRampToValueAtTime(to * mult, t + CREAK_S);
+      const g = ctx.createGain();
+      g.gain.value = share;
+      pulse.connect(body);
+      body.connect(g);
+      g.connect(out);
+    }
+    pulse.start(t);
+    const stopAt = (at: number) => pulse.stop(at);
+    stopAt(t + CREAK_S + 0.05);
+    return stopAt;
+  }
+
+  /** Fades the playing error sound out fast. Its fade and the next one's fade-in never add past the level. */
+  function cutErrorSound(): void {
+    if (errorVoice === null) return;
+    const t = ctx.currentTime;
+    const g = errorVoice.out.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.min(g.value, ERROR_SOUND_LEVEL), t);
+    g.linearRampToValueAtTime(0, t + ERROR_SOUND_CUT_S);
+    errorVoice.stopAt(t + ERROR_SOUND_CUT_S + 0.02);
+    errorVoice = null;
+  }
+
   const safe = (fn: () => void) => {
     try {
       fn();
@@ -314,7 +454,7 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
         if (on === droneOn) return;
         droneOn = on;
         if (on) startDroneSources();
-        rampDrone(on ? (ducked ? DRONE_DUCK_LEVEL : DRONE_LEVEL) : 0, on ? DRONE_FADE_IN_S : DRONE_FADE_OUT_S);
+        rampDrone(on ? droneLevel() : 0, on ? DRONE_FADE_IN_S : DRONE_FADE_OUT_S);
       }),
     setHeartbeat: (on) =>
       safe(() => {
@@ -354,7 +494,7 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
           media.pause();
           source.disconnect();
           ducked = false;
-          if (droneOn) rampDrone(DRONE_LEVEL, 1.5);
+          if (droneOn) rampDrone(droneLevel(), 1.5);
         };
         // A blocked play() (autoplay policy) just means no shriek.
         void media.play().catch(() => {
@@ -376,6 +516,29 @@ export function createSoundEngine(ctx: AudioContext, timers: Timers = browserTim
         return null;
       }
     },
+    playErrorSound: (kind) =>
+      safe(() => {
+        cutErrorSound();
+        const t = ctx.currentTime;
+        const length = kind === 'whisper' ? WHISPER_S : CREAK_S;
+        const out = envelope(t, length);
+        const stopAt = kind === 'whisper' ? whisper(t, out) : creak(t, out);
+        errorVoice = { out, stopAt };
+        // Duck the drone while it plays, so drone + heartbeat + error sound stays at or under 1.
+        const serial = ++errorSerial;
+        errorDucked = true;
+        if (droneOn) rampDrone(DRONE_DUCK_LEVEL, 0.1);
+        timers.setTimeout(
+          () =>
+            safe(() => {
+              if (serial !== errorSerial) return; // a newer error sound owns the duck
+              errorVoice = null;
+              errorDucked = false;
+              if (droneOn) rampDrone(droneLevel(), 1);
+            }),
+          length * 1000 + 50,
+        );
+      }),
     suspend: () => safe(() => void ctx.suspend().catch(() => {})),
     resume: () => safe(() => void ctx.resume().catch(() => {})),
     close: () =>

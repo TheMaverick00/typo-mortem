@@ -27,6 +27,12 @@ import {
   SHRIEK_FADE_IN_S,
   SHRIEK_FADE_OUT_S,
   SHRIEK_LEVEL,
+  CREAK_S,
+  ERROR_SOUND_CUT_S,
+  ERROR_SOUND_FADE_IN_S,
+  ERROR_SOUND_LEVEL,
+  errorSoundFor,
+  WHISPER_S,
   SHRIEK_BOOST,
   SHRIEK_PEAK,
   COMPRESSOR,
@@ -78,7 +84,7 @@ function fakeContext() {
     createOscillator: () => ({ ...node(), type: '', frequency: param(), start: () => log.push('osc'), stop: () => {} }),
     createBiquadFilter: () => ({ ...node(), type: '', frequency: param(), Q: param() }),
     createBuffer: (_c: number, frames: number) => ({ getChannelData: () => new Float32Array(frames) }),
-    createBufferSource: () => ({ ...node(), buffer: null, loop: false, start: () => log.push('noise') }),
+    createBufferSource: () => ({ ...node(), buffer: null, loop: false, start: () => log.push('noise'), stop: () => {} }),
     createMediaElementSource: () => node('media'),
     suspend: () => (log.push('suspend'), Promise.resolve()),
     resume: () => (log.push('resume'), Promise.resolve()),
@@ -282,6 +288,59 @@ describe('loudness chain', () => {
       COMPRESSOR.attack,
       COMPRESSOR.release,
     ]);
+  });
+});
+
+describe('error sounds', () => {
+  it('alternates whisper and creak, starting with a whisper', () => {
+    expect([0, 1, 2, 3].map(errorSoundFor)).toEqual(['whisper', 'creak', 'whisper', 'creak']);
+    expect(errorSoundFor(Number.NaN)).toBe('whisper');
+  });
+
+  it('keeps the busiest lesson mix (ducked drone, heartbeat, error sound) at or under 1', () => {
+    expect(peakMixes().error).toBeLessThanOrEqual(1);
+    // A cut-off sound fades out no slower than the next fades in, so the two never add past the level.
+    expect(ERROR_SOUND_CUT_S).toBeLessThanOrEqual(ERROR_SOUND_FADE_IN_S);
+    expect(ERROR_SOUND_FADE_IN_S).toBeGreaterThan(0);
+  });
+
+  it('fades each one in to its level, into the compressor, and ducks the drone until it ends', () => {
+    const f = fakeContext();
+    f.engine.setDrone(true);
+    const before = f.gains.length;
+    f.engine.playErrorSound('whisper');
+    const out = f.gains[before]!;
+    expect(out.ramps[0]).toEqual(['set', 0, 0]);
+    expect(out.ramps[1]).toEqual(['ramp', ERROR_SOUND_LEVEL, ERROR_SOUND_FADE_IN_S]);
+    expect(Math.max(...out.ramps.map((r) => r[1]))).toBe(ERROR_SOUND_LEVEL);
+    expect(f.edges).toContainEqual([`gain${before}`, 'compressor']);
+    expect(f.log).toContain('noise');
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_DUCK_LEVEL);
+    expect(f.timeouts).toHaveLength(1);
+    f.timeouts[0]!();
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_LEVEL);
+  });
+
+  it('cuts the last one off when a new error comes, and only the newest brings the drone back', () => {
+    const f = fakeContext();
+    f.engine.setDrone(true);
+    const first = f.gains.length;
+    f.engine.playErrorSound('whisper');
+    const oscBefore = f.log.filter((l) => l === 'osc').length;
+    f.engine.playErrorSound('creak');
+    expect(f.gains[first]!.ramps.at(-1)).toEqual(['ramp', 0, ERROR_SOUND_CUT_S]);
+    expect(f.log.filter((l) => l === 'osc').length).toBe(oscBefore + 1);
+    f.timeouts[0]!(); // the whisper's timer: stale, so the drone stays ducked
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_DUCK_LEVEL);
+    f.timeouts[1]!();
+    expect(f.droneBus.ramps.at(-1)![1]).toBe(DRONE_LEVEL);
+  });
+
+  it('lasts about a second each', () => {
+    for (const s of [WHISPER_S, CREAK_S]) {
+      expect(s).toBeGreaterThanOrEqual(0.6);
+      expect(s).toBeLessThanOrEqual(1.5);
+    }
   });
 });
 

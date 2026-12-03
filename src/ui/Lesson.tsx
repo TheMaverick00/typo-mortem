@@ -21,6 +21,7 @@ import { useLessonInput } from './useLessonInput';
 import { useLiveSnapshot } from './useLiveSnapshot';
 import { possessedKeys } from './possessedKeys';
 import { textSeed } from './seed';
+import { errorSoundFor } from './scareSound';
 import { useSound } from './SoundContext';
 import { VirtualKeyboard } from './VirtualKeyboard';
 import './tokens.css';
@@ -75,6 +76,13 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
   useEffect(() => {
     if (heartbeat) engine?.setAccuracy(snapshot?.accuracy ?? 100, started);
   }, [engine, heartbeat, snapshot, started]);
+  // Nightmare mode: a whisper or a creak on each new error, alternating. Sound is not motion, so
+  // it plays under reduced motion too.
+  const heardErrors = useRef(0);
+  useEffect(() => {
+    if (errorCount > heardErrors.current && heartbeat) engine?.playErrorSound(errorSoundFor(errorCount - 1));
+    heardErrors.current = errorCount;
+  }, [engine, heartbeat, errorCount]);
 
   useEffect(() => {
     if (state.phase !== 'ended' || finished.current) return;

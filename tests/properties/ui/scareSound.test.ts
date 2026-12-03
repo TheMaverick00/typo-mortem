@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { easeBpm, hardLimit, HEARTBEAT_MAX_BPM, HEARTBEAT_MIN_BPM, heartbeatBpm, limiterCurve, MASTER_MAX_GAIN } from '../../../src/ui/scareSound';
+import { easeBpm, errorSoundFor, hardLimit, HEARTBEAT_MAX_BPM, HEARTBEAT_MIN_BPM, heartbeatBpm, limiterCurve, MASTER_MAX_GAIN } from '../../../src/ui/scareSound';
 
 const bpmArb = fc.double({ min: HEARTBEAT_MIN_BPM, max: HEARTBEAT_MAX_BPM, noNaN: true });
 
@@ -54,6 +54,16 @@ describe('the output cap (property)', () => {
         expect(curve.length).toBeGreaterThanOrEqual(2);
         const bad = curve.findIndex((v, i) => Math.abs(v) > 1 || (i > 0 && v < curve[i - 1]!));
         expect(bad).toBe(-1);
+      }),
+    );
+  });
+});
+
+describe('error sounds (property)', () => {
+  it('never plays the same sound for two errors in a row', () => {
+    fc.assert(
+      fc.property(fc.nat(10_000), (n) => {
+        expect(errorSoundFor(n)).not.toBe(errorSoundFor(n + 1));
       }),
     );
   });
