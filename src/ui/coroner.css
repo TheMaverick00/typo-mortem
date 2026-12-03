@@ -82,3 +82,75 @@
     transform: translateY(-4px);
   }
 }
+
+/*
+ * The Coroner's decay (Nightmare mode, during a lesson), as live accuracy drops. Each stage
+ * eases in over 3s (colour) or 2s (new marks); under reduced motion the global rule in
+ * tokens.css shows each stage at once. Stylized only, and never behind or over text.
+ */
+.coroner-body {
+  transition: fill 3s ease-in-out, stroke 3s ease-in-out;
+}
+
+/* 1: pale, with dark rings under the eyes. */
+.coroner-figure.is-decay-1 .coroner-body {
+  fill: color-mix(in srgb, var(--muted) 45%, var(--text));
+}
+
+.coroner-rings ellipse {
+  fill: color-mix(in srgb, var(--shadow) 35%, transparent);
+}
+
+/* 2: greyer still; hollow eyes and a cracked lens. */
+.coroner-figure.is-decay-2 .coroner-body {
+  fill: color-mix(in srgb, var(--muted) 75%, var(--text));
+}
+
+.coroner-hollow {
+  fill: var(--shadow);
+}
+
+.coroner-crack {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* 3: grey-green, a sagging mouth, and blood dripping from his hem. */
+.coroner-figure.is-decay-3 .coroner-body {
+  fill: color-mix(in srgb, var(--good) 22%, color-mix(in srgb, var(--muted) 70%, var(--shadow)));
+  stroke: color-mix(in srgb, var(--good) 30%, var(--muted));
+}
+
+.coroner-figure.is-decay-3 {
+  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--good) 25%, transparent));
+}
+
+.coroner-drips path {
+  fill: var(--blood);
+}
+
+.coroner-rings,
+.coroner-hollow,
+.coroner-crack,
+.coroner-drips {
+  animation: coroner-decay-in 2s ease-in backwards;
+}
+
+@keyframes coroner-decay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* On the Lesson screen he is small, beside the live stats. */
+.lesson-vitals {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.lesson-vitals .coroner-figure {
+  width: 3.5rem;
+}

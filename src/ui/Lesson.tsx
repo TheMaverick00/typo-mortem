@@ -3,6 +3,8 @@ import { getResult, type Result } from '../engine';
 import type { Mode } from '../curriculum';
 import type { CaseSpec } from './appReducer';
 import { caseHeading, caseIntro } from './caseText';
+import { Coroner } from './Coroner';
+import { decayStage } from './coronerDecay';
 import { CoronerWaits } from './CoronerWaits';
 import { Creep } from './Creep';
 import { creepLevel } from './creepLevel';
@@ -110,7 +112,14 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
       {waiting && <Fog variant="paused" smoke={mode === 'nightmare'} />}
       {session !== null && <TargetText session={session} rot={mode === 'nightmare'} />}
       <CoronerWaits waiting={waiting} />
-      <LiveStats started={started} snapshot={snapshot} />
+      {mode === 'nightmare' ? (
+        <div className="lesson-vitals">
+          <LiveStats started={started} snapshot={snapshot} />
+          <Coroner mood="calm" decay={decayStage(snapshot?.accuracy ?? 100, started)} />
+        </div>
+      ) : (
+        <LiveStats started={started} snapshot={snapshot} />
+      )}
       <VirtualKeyboard nextChar={nextChar} possessed={possessed} />
       <div className="actions">
         <button type="button" className="button button-secondary" onClick={onLeave}>
