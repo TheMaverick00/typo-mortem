@@ -1,0 +1,42 @@
+/*
+ * Creeping darkness (Nightmare mode, Lesson screen). Each error widens two --shadow bands from
+ * the left and right edges. A band is at most as wide as the side margin outside the 52rem
+ * content column, so it stops at the column and never goes behind the passage. Its darkest
+ * point is --shadow at --vignette-edge, the same as the vignette corner the contrast test
+ * checks, and it only darkens. Each step eases in over 1.2s; under prefers-reduced-motion the
+ * global rule in tokens.css removes the transition, so each step appears at its final state.
+ */
+.creep {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.creep::before,
+.creep::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--creep, 0) * max(0px, (100vw - 52rem) / 2));
+  transition: width 1.2s ease-in-out;
+}
+
+.creep::before {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--shadow) var(--vignette-edge), transparent),
+    transparent
+  );
+}
+
+.creep::after {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--shadow) var(--vignette-edge), transparent),
+    transparent
+  );
+}

@@ -4,6 +4,8 @@ import type { Mode } from '../curriculum';
 import type { CaseSpec } from './appReducer';
 import { caseHeading, caseIntro } from './caseText';
 import { CoronerWaits } from './CoronerWaits';
+import { Creep } from './Creep';
+import { creepLevel } from './creepLevel';
 import { Fog } from './Fog';
 import { HeadingText } from './HeadingText';
 import { isTouchOnly } from './isTouchOnly';
@@ -72,6 +74,7 @@ export function Lesson({ spec, mode = 'haunted', onFinish, onLeave }: Props) {
         </p>
       )}
       <p className="intro">{caseIntro(spec)}</p>
+      {mode === 'nightmare' && <Creep level={creepLevel(mode, snapshot?.errorCount ?? 0)} />}
       {waiting && <Fog variant="paused" smoke={mode === 'nightmare'} />}
       {session !== null && <TargetText session={session} />}
       <CoronerWaits waiting={waiting} />
