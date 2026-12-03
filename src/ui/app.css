@@ -204,11 +204,38 @@
   list-style: none;
 }
 
+/* Button on the left, its description (and warning) in one column beside it, so the text lines
+   up whatever its length. On narrow screens the text goes under the button. */
 .mode-choices li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
   align-items: center;
-  gap: 0.5rem 1rem;
+  gap: 0.35rem 1rem;
+}
+
+.mode-choices li:has(.mode-warning) > .mode-choice {
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
+.mode-choices li > p {
+  grid-column: 2;
+}
+
+@media (max-width: 30rem) {
+  .mode-choices li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mode-choices li:has(.mode-warning) > .mode-choice,
+  .mode-choices li > .mode-choice {
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .mode-choices li > p {
+    grid-column: 1;
+  }
 }
 
 .mode-choices p {
@@ -220,9 +247,8 @@
   min-width: 9rem;
 }
 
-/* The Nightmare warning: --warn on the page background (checked in contrast.test.ts), on its own line. */
+/* The Nightmare warning: --warn on the page background (checked in contrast.test.ts), under the description. */
 .mode-choices .mode-warning {
-  flex-basis: 100%;
   color: var(--warn);
 }
 
