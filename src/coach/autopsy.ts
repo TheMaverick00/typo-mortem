@@ -9,7 +9,8 @@ import {
   SLICE_MS,
 } from './constants';
 import { generateDrill } from './drill';
-import { EMPTY_HISTORY, mergeResult, type KeyHistory } from './keyHistory';
+import { EMPTY_HISTORY, meanLatency, mergeResult, type KeyHistory } from './keyHistory';
+import { median } from './robustStats';
 import { pickTargets } from './targets';
 import { weaknessScores, type WeaknessScores } from './weakness';
 
@@ -25,8 +26,19 @@ export type TimeOfDeath = {
   readonly errors: number;
 };
 
-/** Cause of death (weakest key) of one case (session), with its misses and attempts in that case. */
-export type CauseOfDeath = { readonly char: string; readonly errors: number; readonly attempts: number };
+/**
+ * Cause of death (weakest key) of one case (session), with what made it weak: its misses, and
+ * its speed against the case's typical key, since the weakness score counts both.
+ */
+export type CauseOfDeath = {
+  readonly char: string;
+  readonly errors: number;
+  readonly attempts: number;
+  /** This key's mean latency in the case, or null when it has no usable latency. */
+  readonly meanLatencyMs: number | null;
+  /** Median of the usable mean latencies of the case's keys, or null when there are none. */
+  readonly typicalLatencyMs: number | null;
+};
 
 /** Any value with these fields, such as a curriculum SavedResult. The coach does not import the curriculum. */
 export type TrendPoint = { readonly kind: 'lesson' | 'drill'; readonly wpm: number; readonly accuracy: number };
@@ -116,7 +128,20 @@ export function causeOfDeath(result: Result): CauseOfDeath | null {
   const chars = result.keyStats.map((s) => s.char);
   const char = pickTargets(weaknessScores(history), history, chars)[0] ?? (chars.includes(SPACE) ? SPACE : undefined);
   const stat = result.keyStats.find((s) => s.char === char);
-  return stat === undefined ? null : { char: stat.char, errors: stat.errors, attempts: stat.attempts };
+  if (stat === undefined) return null;
+  // mergeResult already dropped unusable means, so these are the latencies the weakness score used.
+  const means = Object.values(history).flatMap((r) => {
+    const m = meanLatency(r);
+    return m === null ? [] : [m];
+  });
+  const own = Object.hasOwn(history, stat.char) ? meanLatency(history[stat.char]!) : null;
+  return {
+    char: stat.char,
+    errors: stat.errors,
+    attempts: stat.attempts,
+    meanLatencyMs: own,
+    typicalLatencyMs: median(means),
+  };
 }
 
 /** Least-squares slope × (n − 1): the fitted change across the values. Non-finite gives 0. */

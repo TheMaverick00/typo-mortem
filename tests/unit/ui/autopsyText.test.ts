@@ -67,10 +67,28 @@ describe('timeOfDeathText', () => {
 });
 
 describe('causeOfDeathText', () => {
-  it('names the key and its misses', () => {
-    expect(causeOfDeathText({ char: 'f', errors: 3, attempts: 15 })).toBe('F. 3 missed out of 15.');
-    expect(causeOfDeathText({ char: ' ', errors: 1, attempts: 4 })).toBe('Space. 1 missed out of 4.');
-    expect(causeOfDeathText({ char: ';', errors: 0, attempts: 2 })).toBe('Semicolon. 0 missed out of 2.');
+  const cause = (char: string, errors: number, attempts: number, own: number | null = 200, typical: number | null = 200) => ({
+    char,
+    errors,
+    attempts,
+    meanLatencyMs: own,
+    typicalLatencyMs: typical,
+  });
+
+  it('names the key and its misses when it was not slow', () => {
+    expect(causeOfDeathText(cause('f', 3, 15))).toBe('F. 3 missed out of 15.');
+    expect(causeOfDeathText(cause(' ', 1, 4, 180))).toBe('Space. 1 missed out of 4.');
+    expect(causeOfDeathText(cause(';', 0, 2, null))).toBe('Semicolon. 0 missed out of 2.');
+    expect(causeOfDeathText(cause('f', 1, 5, 200.4, 200))).toBe('F. 1 missed out of 5.');
+  });
+
+  it('mentions slowness when the key was slower than typical', () => {
+    expect(causeOfDeathText(cause(';', 0, 6, 421.6, 250))).toBe(
+      'Semicolon. No misses, but slow: 422 ms per press against a typical 250 ms.',
+    );
+    expect(causeOfDeathText(cause('f', 3, 15, 420, 250))).toBe(
+      'F. 3 missed out of 15, and slow: 420 ms per press against a typical 250 ms.',
+    );
   });
 });
 
@@ -111,8 +129,9 @@ describe('other autopsy lines', () => {
   });
 
   it('give the Coroner a short, kind verdict', () => {
-    expect(coronerLine(report(0, { char: 'f', errors: 0, attempts: 5 }))).toBe('A clean case. Nothing to find.');
-    expect(coronerLine(report(2, { char: 'f', errors: 2, attempts: 5 }))).toBe(
+    const f = { char: 'f', attempts: 5, meanLatencyMs: 200, typicalLatencyMs: 200 };
+    expect(coronerLine(report(0, { ...f, errors: 0 }))).toBe('A clean case. Nothing to find.');
+    expect(coronerLine(report(2, { ...f, errors: 2 }))).toBe(
       'Cause of death (weakest key): F. Treatable.',
     );
     expect(coronerLine(report(2, null))).toBe('Nothing to report.');

@@ -42,9 +42,26 @@ export function timeOfDeathText(tod: TimeOfDeath | null): string {
   return `${formatDuration(tod.startMs)} to ${formatDuration(tod.endMs)}, ${errors}`;
 }
 
+/** "420 ms per press against a typical 250 ms", or null when the key was not slower than typical. */
+function slownessText(cause: CauseOfDeath): string | null {
+  const { meanLatencyMs: own, typicalLatencyMs: typical } = cause;
+  if (own === null || typical === null) return null;
+  const ownMs = Math.round(own);
+  const typicalMs = Math.round(typical);
+  return ownMs > typicalMs ? `${ownMs} ms per press against a typical ${typicalMs} ms` : null;
+}
+
+/**
+ * The weakest key and why: its misses, and its slowness when it was slower than the case's
+ * typical key, because the weakness score counts both.
+ */
 export function causeOfDeathText(cause: CauseOfDeath | null): string {
   if (cause === null) return 'Nothing to report.';
-  return `${keyName(cause.char)}. ${cause.errors} missed out of ${cause.attempts}.`;
+  const name = keyName(cause.char);
+  const slow = slownessText(cause);
+  if (slow === null) return `${name}. ${cause.errors} missed out of ${cause.attempts}.`;
+  if (cause.errors === 0) return `${name}. No misses, but slow: ${slow}.`;
+  return `${name}. ${cause.errors} missed out of ${cause.attempts}, and slow: ${slow}.`;
 }
 
 export function prognosisText(p: Prognosis): string {

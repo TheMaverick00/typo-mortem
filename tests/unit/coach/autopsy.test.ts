@@ -82,11 +82,29 @@ describe('causeOfDeath', () => {
       char: 's',
       errors: 4,
       attempts: 10,
+      meanLatencyMs: 200,
+      typicalLatencyMs: 200,
     });
   });
 
-  it('picks the slower key when misses are equal', () => {
-    expect(causeOfDeath(result([stat('a', 10, 2, 200), stat('s', 10, 2, 600)]))?.char).toBe('s');
+  it('picks the slower key when misses are equal, and reports its speed against the median', () => {
+    expect(causeOfDeath(result([stat('a', 10, 2, 200), stat('s', 10, 2, 600), stat('d', 10, 2, 300)]))).toEqual({
+      char: 's',
+      errors: 2,
+      attempts: 10,
+      meanLatencyMs: 600,
+      typicalLatencyMs: 300,
+    });
+  });
+
+  it('can pick a slow key with no misses, as in a clean but hesitant case', () => {
+    const cause = causeOfDeath(result([stat('a', 10, 0, 200), stat('s', 10, 0, 210), stat(';', 6, 0, 450)]));
+    expect(cause).toEqual({ char: ';', errors: 0, attempts: 6, meanLatencyMs: 450, typicalLatencyMs: 210 });
+  });
+
+  it('leaves latencies out when they are missing or above the usable cut', () => {
+    const cause = causeOfDeath(result([stat('a', 10, 3, null), stat('s', 10, 0, 5000)]));
+    expect(cause).toMatchObject({ char: 'a', meanLatencyMs: null, typicalLatencyMs: null });
   });
 
   it('never picks space while another key exists', () => {
@@ -94,7 +112,13 @@ describe('causeOfDeath', () => {
   });
 
   it('picks space when it is the only key', () => {
-    expect(causeOfDeath(result([stat(' ', 3, 1)]))).toEqual({ char: ' ', errors: 1, attempts: 3 });
+    expect(causeOfDeath(result([stat(' ', 3, 1)]))).toEqual({
+      char: ' ',
+      errors: 1,
+      attempts: 3,
+      meanLatencyMs: 200,
+      typicalLatencyMs: 200,
+    });
   });
 
   it('returns null for a result with no key stats', () => {

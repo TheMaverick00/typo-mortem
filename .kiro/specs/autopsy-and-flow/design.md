@@ -112,7 +112,13 @@ export type Prescription =
   | { readonly ok: true; readonly seed: number; readonly targetKeys: readonly string[]; readonly text: string }
   | { readonly ok: false; readonly error: 'no-allowed-keys' | 'invalid-length' };
 
-export type CauseOfDeath = { readonly char: string; readonly errors: number; readonly attempts: number };
+export type CauseOfDeath = {
+  readonly char: string;
+  readonly errors: number;
+  readonly attempts: number;
+  readonly meanLatencyMs: number | null;     // this key, this case
+  readonly typicalLatencyMs: number | null;  // median of the case's usable key means
+};
 
 export type AutopsyInput = {
   readonly result: Result;                    // this case
@@ -184,7 +190,7 @@ export type AppAction =
 ### Coach: `src/coach/autopsy.ts`
 
 - `timeOfDeath(errorTimeline, durationMs): TimeOfDeath | null` follows decision 2.
-- `causeOfDeath(result): CauseOfDeath | null` follows decision 1. It returns the key's `errors` and `attempts` from this case's key stat.
+- `causeOfDeath(result): CauseOfDeath | null` follows decision 1. It returns the key's `errors` and `attempts` from this case's key stat, its usable mean latency, and the median of the case's usable key means, so the text can say when slowness, not misses, made the key weakest.
 - `prognosis(recent): Prognosis` follows decision 3. `have` counts usable lesson results, and `need` is `PROGNOSIS_MIN_RESULTS − have`.
 - `weakestKeys(history): string[]` follows decision 6.
 - `prescribe(history, allowedKeys, seed): Prescription` calls `pickTargets` and then `generateDrill({ seed, allowedKeys, targetKeys, length: PRESCRIPTION_LENGTH })`, and returns the seed and targets with the text. Coach errors pass through unchanged.
@@ -220,7 +226,7 @@ None of these throw or change their inputs.
 | Item | Text |
 | --- | --- |
 | Time of death | "0:05.0 to 0:10.0, 3 errors", or "No deaths recorded" |
-| Cause of death | "F. 3 missed out of 15." Space is named "Space". |
+| Cause of death | "F. 3 missed out of 15." When the key's rounded mean latency is above the case's rounded median, slowness is added: "F. 3 missed out of 15, and slow: 420 ms per press against a typical 250 ms.", or with no misses "Semicolon. No misses, but slow: 420 ms per press against a typical 250 ms." Space is named "Space". |
 | Prognosis, ready | "Improving over your last 5 lessons: WPM +3, accuracy +1.5 points." The words for each trend are "Improving", "Holding steady", "Slipping" and "Mixed". |
 | Prognosis, not ready | "Not enough data yet. Finish 2 more lessons to see a trend." (1 gives "lesson".) |
 | Unlock | "Stage 2, Reach, is now unlocked." |

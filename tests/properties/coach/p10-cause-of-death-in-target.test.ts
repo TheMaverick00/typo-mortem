@@ -21,7 +21,7 @@ describe('P2: the cause of death is a character in the case target', () => {
         expect(target.includes(cause!.char)).toBe(true);
         if ([...target].some((c) => c !== ' ')) expect(cause!.char).not.toBe(' ');
         const stat = result.keyStats.find((s) => s.char === cause!.char);
-        expect(cause).toEqual({ char: stat!.char, errors: stat!.errors, attempts: stat!.attempts });
+        expect(cause).toMatchObject({ char: stat!.char, errors: stat!.errors, attempts: stat!.attempts });
       }),
     );
   });

@@ -62,7 +62,7 @@ describe('Autopsy (render)', () => {
     const t = text(html);
     expect(t).toContain('The Coroner (coach):');
     expect(t).toContain('0:05.0 to 0:10.0, 2 errors');
-    expect(t).toContain('F. 2 missed out of 10.');
+    expect(t).toContain('F. 2 missed out of 10, and slow: 220 ms per press against a typical 210 ms.');
     expect(t).toMatch(/WPM 24 Accuracy 90\.0% Errors 2 Duration 0:12\.0/);
   });
 
