@@ -58,8 +58,8 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
   - `tests/properties/curriculum/p05-lesson-characters.test.ts`
   - _Requirements: R4.1, R4.3, R4.4. Property: P5 (required)_
 
-- [ ] 3. Progress model
-- [ ] 3.1 Implement `src/curriculum/progress.ts` with unit tests
+- [x] 3. Progress model
+- [x] 3.1 Implement `src/curriculum/progress.ts` with unit tests
   - `Progress`, `Settings`, `Mode`, `defaultProgress`, `recordResult` and `resetProgress`.
   - Unit tests:
     - The default values match R5.1, and each call returns a new object.
@@ -69,10 +69,10 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
     - Settings are kept, and a frozen input progress is not mutated.
     - `resetProgress` keeps the given settings and otherwise equals `defaultProgress()`, and does not mutate its input.
   - _Requirements: R5.1, R5.2, R6. Design: decisions 3 and 5_
-- [ ]* 3.2 Property test P6: `recordResult` keeps at most 200 results in order
+- [x]* 3.2 Property test P6: `recordResult` keeps at most 200 results in order
   - `tests/properties/curriculum/p06-results-window.test.ts`
   - _Requirements: R5.2. Property: P6 (optional)_
-- [ ] 3.3 Export the curriculum public API from `src/curriculum/index.ts`
+- [x] 3.3 Export the curriculum public API from `src/curriculum/index.ts`
   - Keep the existing `HOME_ROW_CHARS` and `HOME_ROW_PASSAGE` exports. Add the stage, unlock, lesson and progress functions, the constants and the public types.
   - Add a unit test that the index exports exactly these names.
   - _Requirements: all of R1 to R4 and R6_

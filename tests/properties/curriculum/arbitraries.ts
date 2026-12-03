@@ -3,10 +3,11 @@
 // and the corrupt-input generator in task 4.4.
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
+import type { Mode, Progress, Settings } from '../../../src/curriculum/progress';
 import type { ResultKind, SavedResult } from '../../../src/curriculum/results';
 import { getStage, STAGES } from '../../../src/curriculum/stages';
 import type { Result } from '../../../src/engine';
-import { keyStatArb } from '../coach/arbitraries';
+import { historyArb, keyStatArb } from '../coach/arbitraries';
 
 /** A stage id from the course data. */
 export const stageIdArb: Arbitrary<number> = fc.constantFrom(...STAGES.map((s) => s.id));
@@ -66,3 +67,23 @@ export const unlockedStageArb: Arbitrary<number> = fc.oneof(
   fc.integer({ min: 1, max: STAGES.length }),
   fc.integer({ min: -2, max: STAGES.length + 2 }),
 );
+
+export const settingsArb: Arbitrary<Settings> = fc.record({
+  sound: fc.boolean(),
+  mode: fc.constantFrom<Mode>('haunted', 'nightmare'),
+  firstRunAnswered: fc.boolean(),
+});
+
+/** Valid progress: any unlocked stage, 0 to 210 saved results trimmed to the latest 200, any key history and settings. */
+export const progressArb: Arbitrary<Progress> = fc.record({
+  schemaVersion: fc.constant(1 as const),
+  unlockedStage: fc.integer({ min: 1, max: STAGES.length }),
+  results: fc
+    .oneof(
+      { weight: 4, arbitrary: fc.array(savedResultArb, { maxLength: 20 }) },
+      { weight: 1, arbitrary: fc.array(savedResultArb, { minLength: 195, maxLength: 210 }) },
+    )
+    .map((rs) => rs.slice(-200)),
+  keyHistory: historyArb,
+  settings: settingsArb,
+});
