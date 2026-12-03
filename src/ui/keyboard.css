@@ -39,6 +39,35 @@
     color-mix(in srgb, var(--accent) calc(var(--weakness) * 100%), transparent);
 }
 
+/* Cause of death (weakest key) this case: a --text ring that pulses slowly, once every 5 s
+   (2.5 s each way). Under reduced motion it is a thicker static ring. The key's aria-label
+   also says it, so the ring never carries the meaning alone. */
+.vk-key.is-cause::after {
+  content: '';
+  position: absolute;
+  inset: -0.3rem;
+  border: 2px solid var(--text);
+  border-radius: 0.6rem;
+  pointer-events: none;
+  animation: cause-ring 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes cause-ring {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-key.is-cause::after {
+    border-width: 3px;
+    opacity: 1;
+  }
+}
+
 /* No data yet: a dashed border and a dash instead of a number, with no glow. */
 .vk-key.no-data {
   border-style: dashed;

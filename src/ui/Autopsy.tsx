@@ -37,7 +37,11 @@ export function Autopsy({ view, saveFailed, onStartDrill, onHome }: Props) {
       {saveFailed && <Notice>{SAVE_FAILED_TEXT}</Notice>}
 
       <article className="report" aria-label={AUTOPSY_LABELS.heading}>
-        {unlocked !== null && <p className="report-unlock">{unlockText(unlocked)}</p>}
+        {unlocked !== null && (
+          <p className="report-unlock">
+            <span className="report-stamp">{AUTOPSY_LABELS.released}</span> {unlockText(unlocked)}
+          </p>
+        )}
         <p className="report-coroner">
           <span className="report-voice">The Coroner (coach):</span> {coronerLine(report)}
         </p>
@@ -85,7 +89,7 @@ export function Autopsy({ view, saveFailed, onStartDrill, onHome }: Props) {
         </section>
       </article>
 
-      <Heatmap scores={report.heatmap} weakest={report.weakestKeys} />
+      <Heatmap scores={report.heatmap} weakest={report.weakestKeys} cause={report.causeOfDeath?.char ?? null} />
 
       <div className="actions">
         {prescription.ok && (

@@ -13,6 +13,9 @@ export const AUTOPSY_LABELS = {
   prognosis: 'Prognosis (trend)',
   prescription: 'Prescription (next drill)',
   heatmap: 'Haunted keyboard (weakness heatmap)',
+  released: 'Released (unlocked)',
+  scaleStrong: '0 strong',
+  scaleWeak: '100 weak',
   startDrill: 'Start prescribed drill',
   backHome: 'Back to the Morgue (home)',
 } as const;

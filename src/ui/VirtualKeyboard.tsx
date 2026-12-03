@@ -8,17 +8,19 @@ type Props = {
   readonly nextChar?: string | undefined;
   /** Weakness per key id, 0..1. When given, every character key shows its number, or a dash with no data. */
   readonly weakness?: WeaknessMap | undefined;
+  /** Key id of the case's cause of death (weakest key). It gets a slow ring and says so. */
+  readonly causeKey?: string | undefined;
 };
 
 /** A US QWERTY keyboard. Display only: it never takes input or focus. */
-export function VirtualKeyboard({ nextChar, weakness }: Props) {
+export function VirtualKeyboard({ nextChar, weakness, causeKey }: Props) {
   const next = highlightedKeys(nextChar);
   return (
     <div className="vk" role="group" aria-label="Keyboard">
       {QWERTY_ROWS.map((row, r) => (
         <ul className="vk-row" key={r}>
           {row.map((key) => (
-            <Key key={key.id} def={key} isNext={next.has(key.id)} weakness={weakness} />
+            <Key key={key.id} def={key} isNext={next.has(key.id)} isCause={key.id === causeKey} weakness={weakness} />
           ))}
         </ul>
       ))}
@@ -29,7 +31,9 @@ export function VirtualKeyboard({ nextChar, weakness }: Props) {
 /** Shown instead of a number on a character key with no data. */
 export const NO_DATA_MARK = '–';
 
-function Key({ def, isNext, weakness }: { def: KeyDef; isNext: boolean; weakness: WeaknessMap | undefined }) {
+type KeyProps = { def: KeyDef; isNext: boolean; isCause: boolean; weakness: WeaknessMap | undefined };
+
+function Key({ def, isNext, isCause, weakness }: KeyProps) {
   const showsWeakness = weakness !== undefined && def.lower !== null;
   const known = showsWeakness && hasWeakness(weakness, def.id);
   const level = known ? weaknessLevel(weakness, def.id) : 0;
@@ -39,8 +43,9 @@ function Key({ def, isNext, weakness }: { def: KeyDef; isNext: boolean; weakness
   if (isNext) label += ', next key';
   if (known) label += `, weakness ${number} percent`;
   else if (showsWeakness) label += ', no data';
+  if (isCause) label += ', cause of death (weakest key)';
 
-  const className = ['vk-key', isNext && 'is-next', known && 'has-weakness', showsWeakness && !known && 'no-data']
+  const className = ['vk-key', isNext && 'is-next', known && 'has-weakness', showsWeakness && !known && 'no-data', isCause && 'is-cause']
     .filter(Boolean)
     .join(' ');
   const style = { '--key-width': def.width, '--weakness': level } as CSSProperties;

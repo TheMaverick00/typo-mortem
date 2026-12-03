@@ -36,6 +36,9 @@ describe('AUTOPSY_LABELS', () => {
     expect(AUTOPSY_LABELS.prescription).toBe('Prescription (next drill)');
     expect(AUTOPSY_LABELS.heatmap).toBe('Haunted keyboard (weakness heatmap)');
     expect(AUTOPSY_LABELS.backHome).toBe('Back to the Morgue (home)');
+    expect(AUTOPSY_LABELS.released).toBe('Released (unlocked)');
+    expect(AUTOPSY_LABELS.scaleStrong).toBe('0 strong');
+    expect(AUTOPSY_LABELS.scaleWeak).toBe('100 weak');
   });
 });
 

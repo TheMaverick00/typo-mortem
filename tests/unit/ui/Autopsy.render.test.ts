@@ -79,6 +79,18 @@ describe('Autopsy (render)', () => {
     expect(text(show(view(0, lessons(1))))).not.toContain('is now unlocked');
     expect(text(show(view(0, lessons(1), { unlocked: STAGES[1]! })))).toContain('Stage 2, Reach, is now unlocked.');
   });
+  it('stamps an unlock as Released (unlocked)', () => {
+    const html = show(view(0, lessons(1), { unlocked: STAGES[1]! }));
+    expect(html).toContain('<span class="report-stamp">Released (unlocked)</span> Stage 2, Reach, is now unlocked.');
+    expect(show(view(0, lessons(1)))).not.toContain('report-stamp');
+  });
+  it("marks this case's cause of death on the heatmap, and only that key", () => {
+    const html = show(view(2, lessons(1)));
+    expect(count(html, 'is-cause')).toBe(1);
+    expect(html).toMatch(/class="vk-key[^"]* is-cause"[^>]*aria-label="F, weakness \d+ percent, cause of death \(weakest key\)"/);
+    const v = view(2, lessons(1));
+    expect(show({ ...v, report: { ...v.report, causeOfDeath: null } })).not.toContain('is-cause');
+  });
 
   it('offers the prescribed drill only when there is one', () => {
     const ok = show(view(1, lessons(1)));
@@ -119,6 +131,17 @@ describe('Heatmap (render)', () => {
     expect(text(html)).toContain('F, weakness 42 J, weakness 31 Semicolon, weakness 20');
   });
 
+  it('shows a hidden 0 strong to 100 weak scale bar', () => {
+    expect(html).toContain(
+      '<div class="heatmap-scale" aria-hidden="true"><span>0 strong</span><span class="heatmap-scale-bar"></span><span>100 weak</span></div>',
+    );
+  });
+  it('marks no key as the cause when none is given', () => {
+    expect(html).not.toContain('is-cause');
+    expect(render(Heatmap, { scores, weakest: [], cause: 'j' })).toContain(
+      'aria-label="J, weakness 31 percent, cause of death (weakest key)"',
+    );
+  });
   it('says none yet when no key is weak', () => {
     expect(text(render(Heatmap, { scores: {}, weakest: [] }))).toContain('None yet');
   });
