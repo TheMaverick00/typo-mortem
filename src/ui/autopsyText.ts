@@ -1,6 +1,6 @@
 // Text for the Autopsy screen. Every themed label carries its plain label (product.md), and the
 // Coroner's lines follow coach-voice.md: short, dry, warm, never shaming.
-import type { AutopsyReport, CauseOfDeath, Prognosis, TimeOfDeath, Trend } from '../coach';
+import type { CauseOfDeath, Prognosis, TimeOfDeath, Trend } from '../coach';
 import type { Stage } from '../curriculum';
 import { formatDuration } from './format';
 import { keyName } from './keyboardLayout';
@@ -88,9 +88,3 @@ export function prescriptionTargetsText(targetKeys: readonly string[]): string {
   return targetKeys.length === 0 ? 'Targets: a mix of your keys.' : `Targets: ${targetKeys.map(keyName).join(', ')}.`;
 }
 
-/** The Coroner's one-line verdict. */
-export function coronerLine(report: AutopsyReport): string {
-  if (report.vitals.errorCount === 0) return 'A clean case. Nothing to find.';
-  if (report.causeOfDeath === null) return 'Nothing to report.';
-  return `Cause of death (weakest key): ${keyName(report.causeOfDeath.char)}. Treatable.`;
-}

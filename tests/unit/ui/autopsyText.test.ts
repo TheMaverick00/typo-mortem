@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { AutopsyReport } from '../../../src/coach';
 import { STAGES } from '../../../src/curriculum';
 import {
   AUTOPSY_LABELS,
   causeOfDeathText,
-  coronerLine,
   NO_DEATHS_TEXT,
   NO_PRESCRIPTION_TEXT,
   prescriptionTargetsText,
@@ -14,17 +12,6 @@ import {
   unlockText,
 } from '../../../src/ui/autopsyText';
 
-function report(errorCount: number, cause: AutopsyReport['causeOfDeath']): AutopsyReport {
-  return {
-    timeOfDeath: null,
-    causeOfDeath: cause,
-    vitals: { wpm: 20, accuracy: 95, errorCount, durationMs: 30_000 },
-    prognosis: { status: 'not-enough-data', have: 1, need: 2 },
-    prescription: { ok: false, error: 'no-allowed-keys' },
-    heatmap: {},
-    weakestKeys: [],
-  };
-}
 
 describe('AUTOPSY_LABELS', () => {
   it('pairs every themed label with its plain label', () => {
@@ -129,14 +116,5 @@ describe('other autopsy lines', () => {
   it('explain a missing prescription and list targets in words', () => {
     expect(NO_PRESCRIPTION_TEXT).toBe('No prescription (next drill) this time: no keys to drill.');
     expect(prescriptionTargetsText(['f', 'd', ';'])).toBe('Targets: F, D, Semicolon.');
-  });
-
-  it('give the Coroner a short, kind verdict', () => {
-    const f = { char: 'f', attempts: 5, meanLatencyMs: 200, typicalLatencyMs: 200 };
-    expect(coronerLine(report(0, { ...f, errors: 0 }))).toBe('A clean case. Nothing to find.');
-    expect(coronerLine(report(2, { ...f, errors: 2 }))).toBe(
-      'Cause of death (weakest key): F. Treatable.',
-    );
-    expect(coronerLine(report(2, null))).toBe('Nothing to report.');
   });
 });

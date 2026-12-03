@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildAutopsy, type AutopsyReport, type KeyHistory, type TrendPoint } from '../../../src/coach';
+import { buildAutopsy, LINES, type AutopsyReport, type KeyHistory, type TrendPoint } from '../../../src/coach';
 import { allowedKeys, STAGES } from '../../../src/curriculum';
 import type { Result } from '../../../src/engine';
 import type { AutopsyView } from '../../../src/ui/appReducer';
@@ -62,12 +62,27 @@ describe('Autopsy (render)', () => {
       expect(html).toContain(h.startsWith('Haunted') ? `<h2 id="heatmap-heading"${heading}` : `<h2${heading}`);
     }
     const t = text(html);
-    expect(t).toContain('The Coroner (coach):');
     expect(t).toContain('0:05.0 to 0:10.0, 2 errors');
     expect(t).toContain('F. 2 missed out of 10, and slow: 220 ms per press against a typical 210 ms.');
     expect(t).toMatch(/WPM 24 Accuracy 90\.0% Errors 2 Duration 0:12\.0/);
   });
 
+  it('has the Coroner speak only in his bubble beside the report, not inside it', () => {
+    const html = show(view(2, lessons(1)));
+    const report = /<article class="report"[\s\S]*?<\/article>/.exec(html)![0];
+    expect(report).not.toContain('Coroner');
+    expect(html).toMatch(/<\/article><figure class="coroner"><svg class="coroner-figure is-calm"/);
+    const line = /<span class="coroner-voice">The Coroner \(coach\):<\/span> ([^<]*)<\/figcaption>/.exec(html)![1]!;
+    expect(LINES['autopsy-light-errors']).toContain(line.replace(/&#x27;/g, "'"));
+  });
+  it('looks alarmed, kindly, after a case with many errors', () => {
+    const v = view(5, lessons(1));
+    const heavy = { ...v, report: { ...v.report, vitals: { ...v.report.vitals, accuracy: 70 } } };
+    const html = show(heavy);
+    expect(html).toContain('<svg class="coroner-figure is-alarmed"');
+    const line = /<span class="coroner-voice">The Coroner \(coach\):<\/span> ([^<]*)<\/figcaption>/.exec(html)![1]!;
+    expect(LINES['autopsy-heavy-errors']).toContain(line.replace(/&#x27;/g, "'"));
+  });
   it('says No deaths recorded for a case with no errors', () => {
     expect(text(show(view(0, lessons(1))))).toContain('No deaths recorded');
   });

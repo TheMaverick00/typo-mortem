@@ -58,13 +58,26 @@
   letter-spacing: 0.2em;
 }
 
-.report-coroner {
-  font-style: italic;
+/* The report with the Coroner (coach) beside it; on narrow screens he stands above it. */
+.autopsy-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 1.5rem 2rem;
+  align-items: start;
 }
 
-.report-voice {
-  font-style: normal;
-  font-weight: 700;
+@media (max-width: 52rem) {
+  .autopsy-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .autopsy-body .coroner {
+    order: -1;
+  }
+}
+
+.screen.autopsy {
+  max-width: 68rem;
 }
 
 .report-section h2 {
