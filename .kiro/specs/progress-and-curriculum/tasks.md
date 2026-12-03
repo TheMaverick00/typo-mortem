@@ -77,12 +77,12 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
   - Add a unit test that the index exports exactly these names.
   - _Requirements: all of R1 to R4 and R6_
 
-- [ ] 4. Storage
-- [ ] 4.1 Implement `src/storage/adapter.ts` and `src/storage/localStorageAdapter.ts` with unit tests
+- [x] 4. Storage
+- [x] 4.1 Implement `src/storage/adapter.ts` and `src/storage/localStorageAdapter.ts` with unit tests
   - `StorageAdapter`, `createMemoryAdapter` and `createLocalStorageAdapter`.
   - Unit tests with `vi.stubGlobal`: a working store reads and writes; a missing `localStorage`, a getter that throws and a `setItem` that throws each give `{ ok: false }` and never throw. Restore globals after each test.
   - _Requirements: R5.3, R5.4. Design: decisions 6 and 9_
-- [ ] 4.2 Implement `src/storage/codec.ts` with unit tests
+- [x] 4.2 Implement `src/storage/codec.ts` with unit tests
   - `encodeProgress` and `decodeProgress`.
   - Unit tests:
     - Default progress round-trips.
@@ -90,16 +90,16 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
     - Unknown extra fields are dropped. A `__proto__` key in `keyHistory` stays ordinary data.
     - More than 200 stored results keeps the latest 200.
   - _Requirements: R5.1, R5.6. Design: decision 7_
-- [ ] 4.3 Implement `src/storage/progressStore.ts` with unit tests
+- [x] 4.3 Implement `src/storage/progressStore.ts` with unit tests
   - `loadProgress` and `saveProgress`.
   - Unit tests: missing data gives `'missing'`; corrupt data gives `'corrupt'`; an adapter that throws or returns `{ ok: false }` gives `'unavailable'` for load and `{ ok: false }` for save; a valid save then load gives no notice. Every failure returns a new default progress.
   - _Requirements: R5.3, R5.5 to R5.10. Design: decision 8_
-- [ ] 4.4 Property tests P1 and P2
+- [x] 4.4 Property tests P1 and P2
   - Add the corrupt-input generator to `tests/properties/curriculum/arbitraries.ts`.
   - `tests/properties/storage/p01-save-load-roundtrip.test.ts`
   - `tests/properties/storage/p02-load-never-throws.test.ts`
   - _Requirements: R5.5 to R5.10. Properties: P1, P2 (required)_
-- [ ] 4.5 Export the storage public API from `src/storage/index.ts` and run the final checks
+- [x] 4.5 Export the storage public API from `src/storage/index.ts` and run the final checks
   - Export `loadProgress`, `saveProgress`, `createLocalStorageAdapter`, `createMemoryAdapter`, `STORAGE_KEY` and the public types. The codec stays internal.
   - Add a unit test that the index exports exactly these names.
   - Run `npm run typecheck`, `npm test -- --run` and `npm run build`.

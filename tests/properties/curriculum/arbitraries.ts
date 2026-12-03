@@ -1,6 +1,4 @@
 // Shared fast-check generators for the curriculum and storage property tests.
-// Saved-result and progress generators are added next to their types (tasks 2.1 and 3.1),
-// and the corrupt-input generator in task 4.4.
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
 import type { Mode, Progress, Settings } from '../../../src/curriculum/progress';
@@ -87,3 +85,37 @@ export const progressArb: Arbitrary<Progress> = fc.record({
   keyHistory: historyArb,
   settings: settingsArb,
 });
+
+/** Every path to a value inside a parsed JSON document, the root excluded. */
+function pathsOf(value: unknown, prefix: readonly (string | number)[] = []): (string | number)[][] {
+  if (typeof value !== 'object' || value === null) return [];
+  const entries: [string | number, unknown][] = Array.isArray(value)
+    ? value.map((v, i) => [i, v] as [number, unknown])
+    : Object.entries(value);
+  return entries.flatMap(([k, v]) => [[...prefix, k], ...pathsOf(v, [...prefix, k])]);
+}
+
+/** Valid encoded progress with one value somewhere inside replaced by a value of another type. */
+const mutatedProgressArb: Arbitrary<string> = fc
+  .tuple(
+    progressArb,
+    fc.nat(),
+    fc.oneof(fc.constant(null), fc.constant(-1), fc.constant(1.5), fc.string(), fc.constant({}), fc.constant([]), fc.boolean()),
+  )
+  .map(([progress, at, replacement]) => {
+    const doc: unknown = JSON.parse(JSON.stringify(progress));
+    const paths = pathsOf(doc);
+    const path = paths[at % paths.length]!;
+    let parent = doc as Record<string | number, unknown>;
+    for (const key of path.slice(0, -1)) parent = parent[key] as Record<string | number, unknown>;
+    parent[path.at(-1)!] = replacement;
+    return JSON.stringify(doc);
+  });
+
+/** Stored text that is random, arbitrary JSON, or valid progress with one value broken. */
+export const corruptTextArb: Arbitrary<string> = fc.oneof(
+  fc.string(),
+  fc.string({ unit: 'binary' }),
+  fc.jsonValue().map((v) => JSON.stringify(v)),
+  mutatedProgressArb,
+);
