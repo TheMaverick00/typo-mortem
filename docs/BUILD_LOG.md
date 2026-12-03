@@ -85,7 +85,7 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 
 - Two modes chosen on first run: Haunted (atmosphere, calm enough to practise) and Nightmare (scary). I updated the steering first: stylized blood is allowed in Nightmare only, with no wounds, bodies or body parts, and never behind text.
 - My product decision: in Nightmare mode, any case under 100% accuracy counts as failed and triggers the scare (the ghost face with a shriek), with a 30-second cooldown so scares never fire back to back.
-- Shriek: (fill in: a Pixabay recording or synthesized with Web Audio). The volume is capped at 0.25 with a 20 ms attack, so it startles without hurting ears.
+- Shriek: a recorded clip, first from Pixabay, later replaced by a CC0 recording from Freesound so the repo can carry it freely. The volume is capped at 0.25 with an 80 ms fade-in, so it startles without hurting ears.
 - Dread before the scare: the vignette closes in with each error, a random silent pause comes before the face appears, and the Coroner gets a sinister line set. A synthesized ambient drone plays in both modes and a heartbeat in Nightmare, both with no audio files.
 - User test: I let someone who hadn't seen the app try it without warning. It wasn't scary. The likely cause: sound was off by default, so the scares were mostly silent. Next: Nightmare turns sound on with a warning, plus scares during typing (eyes in the dark, rotting typed text, a cracked keyboard).
 
@@ -95,11 +95,11 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 
 ## Nightmare mode, round two: scary during typing
 
-- Changes after the user test: choosing Nightmare on the first-run screen now turns sound on (the click counts as the user gesture browsers require), with the warning "Best with headphones. Contains sudden loud sounds, blood and spiders." Haunted mode still starts silent.
+- Changes after the user test: choosing Nightmare on the first-run screen now turns sound on (the click counts as the user gesture browsers require), with the warning "Best with headphones. Contains sudden loud sounds, blood and spiders." Haunted mode still started silent at this point; later, sound became on by default in both modes.
 - Loudness: the shriek is boosted, then passes through a compressor and a hard limiter before the 0.25 master gain, so it sounds much louder but the output can never exceed the cap. A property test checks that the limited signal never exceeds 1.
 - Scares during typing, in Nightmare only: eyes slowly open in the dark side margins as errors pile up; typed characters rot toward blood red behind the cursor (the text still to type is never touched); keys you miss crack and bleed on the on-screen keyboard; a synthesized whisper or creak plays on each error; and the Coroner decays through three stages as accuracy drops.
 - I rewrote scare-safety.md around five non-negotiable rules: nothing flashes, volume never exceeds the cap, Nightmare stays opt-in with a warning, the passage stays fully readable, and reduced motion is respected. Everything else was loosened for Nightmare mode.
-- Mid-lesson jumpscare: three wrong keys in a row trigger a pale hand bursting from a morgue drawer or spiders pouring out of it, chosen at random, with a shared 30-second cooldown and at most 2 per lesson. To keep the stats fair, the UI sends the engine a blur event when the scare starts and a focus event when it ends, so scare time is excluded from the clock, and keys pressed in shock are never recorded. This reused a rule the engine already had for leaving the window.
+- Mid-lesson jumpscare: every 3 wrong keys (not necessarily in a row; it started as 3 in a row) trigger a pale hand bursting from a morgue drawer or spiders pouring out of it. The first is picked from the lesson's seed and the second is always the other one. It waits 15 seconds after any scare, at most 2 per lesson, and the end-of-case scare waits 30 seconds after any scare. To keep the stats fair, the UI sends the engine a blur event when the scare starts and a focus event when it ends, so scare time is excluded from the clock, and keys pressed in shock are never recorded. This reused a rule the engine already had for leaving the window.
 - Images for the hand and the spiders: generated with Google Gemini, converted to WebP and credited in CREDITS.md.
 - Retested: much scarier now.
 
@@ -108,9 +108,8 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - Kiro ran the audit as three parallel read-only reviews: keyboard, focus and screen-reader announcements; contrast; and motion, flashing and layout at 360 px wide. It measured contrast from real rendered pages in a headless browser rather than estimating it, and confirmed the working tree was unchanged afterwards.
 - Keyboard-only use and focus were correct on every screen, including every way out of both scares.
 - It found one critical problem the tests had missed: in Nightmare lessons, a key missed earlier faded its blood tint over 2 seconds, so when it became the next key its highlight was unreadable for about a second. That broke one of my non-negotiable rules. The fix draws the blood as a separate layer that hides on the next key.
-- It also found a heatmap number at 4.11:1 (a neighbouring key's glow painted behind it), notices screen readers might never announce, a cut-off Backspace label on phones, and a sudden dark-to-bright jump when the scare closed (now a 300 ms fade). I fixed those plus six small items, and skipped the latent and cosmetic ones to protect time.
+- It also found a heatmap number at 4.11:1 (a neighbouring key's glow painted behind it), notices screen readers might never announce, a cut-off Backspace label on phones, and a sudden dark-to-bright jump when the scare closed (now a 400 ms fade). I fixed those plus six small items, and skipped the latent and cosmetic ones to protect time.
 - README written for judges: the two modes and the Nightmare content warning, how to run and test, how Kiro was used (specs, steering, hooks), the safety rules, privacy, known limits and credits.
 
 
-1086 total tests.
-About 1240 tokens used
+- 1,086 tests in total: 965 unit and render tests and 121 property-based tests.
