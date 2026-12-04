@@ -40,7 +40,7 @@ Everything under "Nightmare design" describes how the app works today and may be
 
 ### Failed case (session)
 - A failed case is any lesson or drill under 100% accuracy.
-- It drives the blood and the scare only. Stage unlocking keeps its own rule (95% accuracy and 10 WPM) in both modes.
+- It drives the blood and the scare only. Stage unlocking keeps its own rule in both modes: the last 2 lessons or drills on a stage both reach 95% accuracy and that stage's WPM (8, 10 and 12 for stages 1 to 3).
 
 ### End-of-case scare
 - At least 30 seconds after the last end-of-case scare, timed from when it began. Mid-lesson pop-ups do not hold it back, so a failed case always ends with its scare unless another end-of-case scare began under 30 seconds ago. The cooldown lives in memory only.
