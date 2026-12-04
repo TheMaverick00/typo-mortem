@@ -40,12 +40,25 @@ function roll(seed: number, ...parts: number[]): number {
 /** One chance roll every this many ms of active typing. */
 export const POP_CHECK_MS = 2000;
 /** The chance per roll with no recent errors... */
-export const POP_BASE_CHANCE = 0.03;
+export const POP_BASE_CHANCE = 0.06;
 /** ...plus this much for each wrong key in the last POP_ERROR_WINDOW_MS of active typing... */
 export const POP_ERROR_CHANCE = 0.04;
 export const POP_ERROR_WINDOW_MS = 10_000;
 /** ...never more than this. */
 export const POP_MAX_CHANCE = 0.4;
+/**
+ * Every Nightmare lesson gets its first pop-up, even with no mistakes: at a seeded moment from
+ * POP_FIRST_MIN_MS to POP_FIRST_MAX_MS of active typing (if the other rules allow it then; if not,
+ * as soon as they do). Rolls can still bring it sooner.
+ */
+export const POP_FIRST_MIN_MS = 6000;
+export const POP_FIRST_MAX_MS = 14_000;
+
+/** The seeded moment of a lesson's guaranteed first pop-up, in active typing ms. */
+export function popFirstAt(seed: number): number {
+  return POP_FIRST_MIN_MS + Math.floor(roll(seed, 7) * (POP_FIRST_MAX_MS - POP_FIRST_MIN_MS + 1));
+}
+
 /** No pop-up before this much active typing. */
 export const POP_GRACE_MS = 5000;
 /** No pop-up within this long of the last scare of any kind (real time). */
@@ -126,7 +139,8 @@ export function popStep(state: PopState, input: PopInput): { readonly state: Pop
     Number.isFinite(input.remaining) &&
     input.remaining >= POP_QUIET_CHARS &&
     popCooldownOver(input.lastScareAt, input.now);
-  if (!allowed || roll(input.seed, 0, mark) >= popChance(recentErrors(input.errorTimes, input.activeMs))) {
+  const firstDue = state.count === 0 && input.activeMs >= popFirstAt(input.seed);
+  if (!allowed || (!firstDue && roll(input.seed, 0, mark) >= popChance(recentErrors(input.errorTimes, input.activeMs)))) {
     return { state: next, pop: null };
   }
   const pop = popKind(input.seed, state.count, state.last);

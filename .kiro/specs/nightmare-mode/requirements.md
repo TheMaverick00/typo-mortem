@@ -39,7 +39,7 @@ Nightmare mode is the opt-in scary mode. It was built after autopsy-and-flow in 
 
 ### R4 Mid-lesson pop-ups and peek-ins
 **User story:** As a learner, I want sloppy typing to be punished with a fright, without it costing me my stats.
-1. Every 2 seconds of active typing in a Nightmare lesson, THE app SHALL roll a seeded chance for a pop-up: 3%, plus 4% for each wrong key in the last 10 seconds of active typing, capped at 40%. More recent errors SHALL never lower the chance.
+1. Every 2 seconds of active typing in a Nightmare lesson, THE app SHALL roll a seeded chance for a pop-up: 6%, plus 4% for each wrong key in the last 10 seconds of active typing, capped at 40%. More recent errors SHALL never lower the chance. Every Nightmare lesson SHALL also get its first pop-up at a seeded moment 6 to 14 seconds into active typing, even with no mistakes, when R4.2 allows it (otherwise as soon as it does).
 2. A pop-up SHALL never happen in Haunted mode, in the first 5 seconds of active typing, within 20 seconds of the last scare of any kind, more than 3 times per lesson, or once fewer than 10 characters are left to type.
 3. WHEN it starts, THE app SHALL send the engine a blur event; WHEN it ends, a focus event (if the window has focus), so its time is left out of the clock. No key SHALL reach the engine while it shows.
 4. "The Coroner waits..." and the pause fog SHALL not show during it.

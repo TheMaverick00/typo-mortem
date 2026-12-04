@@ -22,6 +22,9 @@ import {
   POP_QUIET_CHARS,
   POP_START,
   popChance,
+  popFirstAt,
+  POP_FIRST_MAX_MS,
+  POP_FIRST_MIN_MS,
   popCooldownOver,
   popKind,
   popStep,
@@ -96,6 +99,16 @@ describe('pop-up chance', () => {
     expect(popChance(2)).toBeCloseTo(POP_BASE_CHANCE + 2 * POP_ERROR_CHANCE, 10);
     expect(popChance(1000)).toBe(POP_MAX_CHANCE);
     expect(popChance(Number.NaN)).toBe(POP_BASE_CHANCE);
+  });
+
+  it('gives every clean Nightmare lesson its first pop-up at a seeded 6 to 14 seconds', () => {
+    for (let s = 0; s < 200; s++) {
+      const at = popFirstAt(s);
+      expect(at).toBeGreaterThanOrEqual(POP_FIRST_MIN_MS);
+      expect(at).toBeLessThanOrEqual(POP_FIRST_MAX_MS);
+      expect(popsOver(s, POP_FIRST_MAX_MS + POP_CHECK_MS)).toBeGreaterThanOrEqual(1);
+    }
+    expect(new Set(Array.from({ length: 50 }, (_, s) => popFirstAt(s))).size).toBeGreaterThan(10);
   });
 
   it('counts only wrong keys in the last 10 seconds of active typing', () => {

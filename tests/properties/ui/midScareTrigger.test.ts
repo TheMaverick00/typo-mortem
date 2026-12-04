@@ -11,6 +11,8 @@ import {
   POP_GRACE_MS,
   POP_KINDS,
   POP_MAX,
+  POP_FIRST_MAX_MS,
+  POP_CHECK_MS,
   POP_QUIET_CHARS,
   POP_START,
   popChance,
@@ -92,6 +94,21 @@ describe('mid-lesson pop-ups (property)', () => {
     fc.assert(
       fc.property(state, seed, activeMs, errorTimes, fc.integer({ min: -5, max: POP_QUIET_CHARS - 1 }), (st, s, t, e, left) => {
         expect(popStep(st, { mode: 'nightmare', seed: s, activeMs: t, errorTimes: e, now: 1e9, lastScareAt: null, remaining: left }).pop).toBeNull();
+      }),
+    );
+  });
+
+  it('brings a first pop-up even with no mistakes, by the end of the seeded window', () => {
+    fc.assert(
+      fc.property(seed, (s) => {
+        let st: PopState = POP_START;
+        let pops = 0;
+        for (let t = 250; t <= POP_FIRST_MAX_MS + POP_CHECK_MS; t += 250) {
+          const step = popStep(st, { mode: 'nightmare', seed: s, activeMs: t, errorTimes: [], now: 1e9 + t, lastScareAt: null, remaining: 100 });
+          st = step.state;
+          if (step.pop !== null) pops++;
+        }
+        expect(pops).toBeGreaterThanOrEqual(1);
       }),
     );
   });

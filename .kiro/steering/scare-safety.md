@@ -51,7 +51,7 @@ Everything under "Nightmare design" describes how the app works today and may be
 - Under reduced motion the end-of-case scare is a static card with no shriek.
 
 ### Mid-lesson pop-ups (full scares during a lesson)
-- Trigger: random but seeded. Every 2 seconds of active typing there is a small chance, raised by each wrong key in the last 10 seconds of active typing, so sloppy typing makes pop-ups more likely but never predictable. More recent errors never lower the chance.
+- Trigger: random but seeded. Every 2 seconds of active typing there is a small chance, raised by each wrong key in the last 10 seconds of active typing, so sloppy typing makes pop-ups more likely but never predictable. More recent errors never lower the chance. Every Nightmare lesson also gets its first pop-up at a seeded moment 6 to 14 seconds into active typing, even with no mistakes, if the other rules allow it then (otherwise as soon as they do).
 - Never in the first 5 seconds of active typing, never within 20 seconds of the last scare of any kind, at most 3 per lesson, and never once fewer than 10 characters are left to type, so the lesson ends quietly before the end-of-case scare.
 - Fairness: it sends the engine a blur when it starts and a focus when it ends, so its time is left out of the clock. No keys reach the engine while it shows, and "The Coroner waits..." and the pause fog stay hidden.
 - Each one is picked from the pool (the hand, the spiders, the corpse, the glass, the crawler and the mannequin), from the lesson's seed, never the same one twice in a row. The spiders never run over the passage.
