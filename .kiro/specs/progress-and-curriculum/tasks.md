@@ -35,7 +35,7 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
     - Exactly 95 and exactly the minimum WPM meet; 94.9 or 0.1 WPM below do not; NaN does not.
     - Two passing lessons in stage 1 unlock stage 2; one is not enough.
     - A failing lesson between or after passes blocks unlocking; an older failure before the last two does not.
-    - A drill between two passing lessons neither counts nor breaks them up.
+    - Drills count like lessons: a passing lesson then a passing drill unlocks, and a failing drill among the last two blocks.
     - Lessons in other stages do not count for stage N.
     - Passing stage 2 lessons do not unlock stage 3 while stage 2 is locked.
     - Stage 1 and stage 2 passes unlock stage 3 in one call.

@@ -70,7 +70,7 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 
 ## Phases C and D: progress, curriculum, autopsy and the full loop
 
-- Two more lean specs. Progress uses a storage adapter so loading and saving stay testable; corrupt or blocked storage falls back to defaults instead of crashing. Only lessons unlock stages; drills count for the coach but not for unlocks.
+- Two more lean specs. Progress uses a storage adapter so loading and saving stay testable; corrupt or blocked storage falls back to defaults instead of crashing. Only lessons unlock stages; drills count for the coach but not for unlocks. (Later changed so drills count too; see "Fix: unlocking counts drills".)
 - The app flow runs on a pure reducer: App.tsx reads the clock and draws seeds, then passes them in as data, so the whole flow is unit-tested without a browser.
 - From testing it myself: the autopsy named Semicolon as the cause of death with 0 misses. The weakness score includes slowness, so I had Kiro make the line say so ("No misses, but slow: 422 ms against a typical 250 ms").
 
@@ -123,3 +123,8 @@ Short notes on how Typo Mortem was built with Kiro. Newest at the bottom.
 - Sounds: a breath and a door slam, both CC0 from Freesound, shipped as WAV because there was no MP3 encoder and the rules say no new tools without asking.
 
 - 1,100 tests in total: 975 unit and render tests and 125 property-based tests.
+## Fix: unlocking counts drills
+- Playing it, I passed a lesson, took the prescribed drill, passed again and stage 2 stayed locked. The unlock rule only looked at lessons, so the obvious path on the Autopsy screen (Start prescribed drill) never unlocked anything, and nothing said so.
+- Now a stage's last 2 results, lessons or drills, must both reach its thresholds. A drill counts for the stage it was prescribed from, and a failed drill among the last 2 blocks the unlock just like a failed lesson. The locked toe tag (stage card) says "lessons or drills".
+- The property test "drills never unlock" became "drills count exactly like lessons": relabelling any results as lessons or drills never changes the unlocked stage.
+- Still 1,106 tests.
