@@ -78,10 +78,9 @@ describe('recordResult', () => {
     expect(recordResult(once, PASS, meta('lesson')).unlockedStage).toBe(2);
   });
 
-  it('never unlocks on drills', () => {
-    let p = defaultProgress();
-    for (let i = 0; i < 5; i++) p = recordResult(p, PASS, meta('drill'));
-    expect(p.unlockedStage).toBe(1);
+  it('unlocks the next stage after a passing lesson and a passing drill', () => {
+    const lesson = recordResult(defaultProgress(), PASS, meta('lesson'));
+    expect(recordResult(lesson, PASS, meta('drill')).unlockedStage).toBe(2);
   });
 
   it('keeps the settings and never mutates its input', () => {

@@ -10,7 +10,7 @@ Pure TypeScript logic for the course and the learner's saved progress. `src/curr
 - **Own keys:** the keys a stage introduces.
 - **Allowed keys:** a stage's own keys, the own keys of every earlier stage, and space.
 - **Lesson:** a session (case) on a stage's generated lesson text. Lessons count toward unlocking.
-- **Drill:** a session (case) on a prescription (next drill) from the coach. Drills never count toward unlocking.
+- **Drill:** a session (case) on a prescription (next drill) from the coach. Drills count toward unlocking for the stage they were prescribed from, exactly like lessons.
 - **Saved result:** the record of one finished lesson or drill, stored in progress.
 - **Thresholds:** a stage's minimum accuracy (percent) and minimum WPM.
 - **Progress:** everything the app keeps between visits: the highest unlocked stage, recent saved results, long-term key history (from the coach) and settings.
@@ -45,9 +45,9 @@ Pure TypeScript logic for the course and the learner's saved progress. `src/curr
 **User story:** As a learner, I want the next stage to open when I have shown I am ready, so that I move on at the right time.
 
 1. A lesson result SHALL meet a stage's thresholds WHEN its accuracy is at least the stage's minimum accuracy AND its WPM is at least the stage's minimum WPM.
-2. WHEN the last two lesson results in stage N both meet stage N's thresholds, THE app SHALL unlock stage N+1.
-3. Drill results SHALL NOT count toward unlocking, and SHALL NOT break up the last two lesson results of a stage.
-4. A stage SHALL NOT unlock when either of the last two lesson results of the stage before it is below either threshold.
+2. WHEN the last two results (lessons or drills) in stage N both meet stage N's thresholds, THE app SHALL unlock stage N+1.
+3. Drill results SHALL count toward unlocking exactly like lesson results, for the stage they were prescribed from.
+4. A stage SHALL NOT unlock when either of the last two results of the stage before it is below either threshold.
 5. Unlocking SHALL never lower the unlocked stage, and SHALL never go past the last stage.
 6. A stage N+1 SHALL only be unlocked by stage N's results when stage N is itself unlocked.
 

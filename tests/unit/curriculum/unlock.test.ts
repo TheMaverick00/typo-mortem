@@ -56,10 +56,14 @@ describe('nextUnlockedStage', () => {
     expect(nextUnlockedStage(1, [fail(1), pass(1), pass(1)])).toBe(2);
   });
 
-  it('does not let a drill count or break up two passing lessons', () => {
-    expect(nextUnlockedStage(1, [pass(1), fail(1, 'drill'), pass(1)])).toBe(2);
-    expect(nextUnlockedStage(1, [pass(1), pass(1, 'drill')])).toBe(1);
-    expect(nextUnlockedStage(1, [pass(1, 'drill'), pass(1, 'drill')])).toBe(1);
+  it('counts drills like lessons', () => {
+    expect(nextUnlockedStage(1, [pass(1), pass(1, 'drill')])).toBe(2);
+    expect(nextUnlockedStage(1, [pass(1, 'drill'), pass(1, 'drill')])).toBe(2);
+    expect(nextUnlockedStage(1, [pass(1, 'drill')])).toBe(1);
+  });
+  it('is blocked by a failing drill among the last two', () => {
+    expect(nextUnlockedStage(1, [pass(1), fail(1, 'drill'), pass(1)])).toBe(1);
+    expect(nextUnlockedStage(1, [pass(1), pass(1), fail(1, 'drill')])).toBe(1);
   });
 
   it('does not count lessons from other stages', () => {

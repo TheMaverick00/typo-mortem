@@ -39,7 +39,7 @@ The jumpscare is out of scope. This spec stores the sound and mode settings that
 
 1. THE Morgue SHALL show one toe-tag card (stage card) per stage in `STAGES`, in course order, with the stage number, name and own keys.
 2. Each card SHALL show its status in words: "Unlocked" for a stage below the current stage, "Current" for the current stage, and "Locked" for a stage above it.
-3. A locked card SHALL state its unlock requirement in words, built from the previous stage's data. Example: "Unlocks when your last 2 lessons on stage 1, Home row, both reach 95% accuracy and 8 WPM."
+3. A locked card SHALL state its unlock requirement in words, built from the previous stage's data. Example: "Unlocks when your last 2 lessons or drills on stage 1, Home row, both reach 95% accuracy and 8 WPM."
 4. Every unlocked card ("Unlocked" or "Current") SHALL have a Start lesson button for its stage. Locked cards SHALL NOT have one.
 5. Status SHALL NOT be shown by colour alone.
 6. THE Morgue SHALL have a Settings button.

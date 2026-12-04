@@ -43,7 +43,7 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
   - _Requirements: R3. Design: decisions 1 and 2_
 - [x] 2.3 Property tests P3 and P4
   - `tests/properties/curriculum/p03-no-unlock-below-threshold.test.ts`
-  - `tests/properties/curriculum/p04-drills-never-unlock.test.ts`
+  - `tests/properties/curriculum/p04-drills-count-like-lessons.test.ts`
   - _Requirements: R3.1 to R3.4. Properties: P3, P4 (required)_
 - [x] 2.4 Implement `src/curriculum/lesson.ts` with unit tests
   - `rotateTargets` and `generateLesson`. Unit tests:
@@ -65,7 +65,7 @@ Each task is one reviewable diff. Unit tests go in `tests/unit/curriculum/` and 
     - The default values match R5.1, and each call returns a new object.
     - Recording appends a saved result and merges key stats, for both lessons and drills.
     - The 201st result drops the oldest.
-    - Recording a second passing lesson unlocks the next stage; recording a drill never does.
+    - Recording a second passing lesson unlocks the next stage; a passing lesson then a passing drill does too.
     - Settings are kept, and a frozen input progress is not mutated.
     - `resetProgress` keeps the given settings and otherwise equals `defaultProgress()`, and does not mutate its input.
   - _Requirements: R5.1, R5.2, R6. Design: decisions 3 and 5_

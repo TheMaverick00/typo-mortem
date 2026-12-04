@@ -52,7 +52,7 @@ describe('Morgue (render)', () => {
 
   it('states the requirement on locked cards', () => {
     expect(text(show(1))).toContain(
-      'Unlocks when your last 2 lessons on stage 2, Reach, both reach 95% accuracy and 10 WPM.',
+      'Unlocks when your last 2 lessons or drills on stage 2, Reach, both reach 95% accuracy and 10 WPM.',
     );
     expect(text(show(3))).not.toContain('Unlocks when');
   });

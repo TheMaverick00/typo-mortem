@@ -14,16 +14,15 @@ function clampStage(unlockedStage: number): number {
 
 /**
  * The unlocked stage after applying the unlock rule to the saved results.
- * Stage N+1 unlocks when the last two lesson results of stage N both meet N's thresholds,
- * and only when N is already unlocked. Drills are ignored. The stage never goes down.
+ * Stage N+1 unlocks when the last two results of stage N, lessons and drills alike, both meet
+ * N's thresholds, and only when N is already unlocked. The stage never goes down.
  */
 export function nextUnlockedStage(unlockedStage: number, results: readonly SavedResult[]): number {
   let u = clampStage(unlockedStage);
-  const lessons = results.filter((r) => r.kind === 'lesson');
   for (let n = 1; n < lastStageId(); n++) {
     const stage = getStage(n);
     if (stage === undefined || n > u) continue;
-    const last = lessons.filter((r) => r.stageId === n).slice(-PASSES_TO_UNLOCK);
+    const last = results.filter((r) => r.stageId === n).slice(-PASSES_TO_UNLOCK);
     if (last.length === PASSES_TO_UNLOCK && last.every((r) => meetsThresholds(stage, r))) u = Math.max(u, n + 1);
   }
   return u;

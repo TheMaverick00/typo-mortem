@@ -16,9 +16,9 @@ Data flow:
 
 ## Decisions
 
-1. **Unlock rule reads the saved results (R3).** `nextUnlockedStage(unlockedStage, results)` looks at the last two lesson results of each stage. Drills are filtered out first, so a drill between two passing lessons neither counts nor breaks them up (R3.3). The function never lowers the stage (R3.5).
+1. **Unlock rule reads the saved results (R3).** `nextUnlockedStage(unlockedStage, results)` looks at the last two results of each stage, lessons and drills alike, so a prescribed drill counts toward unlocking its stage (R3.3). The function never lowers the stage (R3.5).
 2. **No skipping (R3.6, approved in review).** Stage N's results unlock N+1 only when N is already unlocked. Stages are checked in order, so two passing stage-1 lessons unlock 2, and two passing stage-2 lessons then unlock 3 in the same call. Without this rule, hand-edited or stale data could open a stage the learner never reached.
-3. **Drills feed the key history.** Both lessons and drills merge their key stats with `mergeResult`, because the coach needs every keystroke to find the cause of death (worst key). Only unlocking ignores drills.
+3. **Drills feed the key history.** Both lessons and drills merge their key stats with `mergeResult`, because the coach needs every keystroke to find the cause of death (worst key). Unlocking counts them too.
 4. **Lesson length and rotated targets (R4, approved in review).** The lesson length stays at `LESSON_LENGTH = 120`. The coach guarantees 3 occurrences of each target only when the length is at least 27 × targets. Stage 2 has 2 own keys (54), so it is covered. Stage 1 (8 own keys, 216) and stage 3 (10 own keys, 270) are not, so the coach covers targets in the given order until the length runs out. `generateLesson` therefore rotates the own keys left by `seed mod n` before passing them as targets, so a different key comes last for each seed. The coach does not change.
 5. **Reset keeps settings (R6, approved in review).** `resetProgress(progress)` clears results, the unlocked stage and the key history, and keeps sound, mode and the first-run answer.
 6. **Adapter results as values.** The adapter's `read` and `write` return result objects instead of throwing. The localStorage adapter catches every failure: `localStorage` missing, a `SecurityError` when it is read, and a `QuotaExceededError` on write. The storage logic also wraps every adapter call in try/catch, so an adapter that throws anyway gives `'unavailable'` (R5.7, R5.8).
@@ -54,7 +54,7 @@ There is one module per responsibility, as structure.md requires.
 ```ts
 // src/curriculum/constants.ts
 export const LESSON_LENGTH = 120;
-export const PASSES_TO_UNLOCK = 2;   // last two lesson results of a stage (R3.2)
+export const PASSES_TO_UNLOCK = 2;   // last two results (lessons or drills) of a stage (R3.2)
 export const MAX_RESULTS = 200;
 
 // src/storage/constants.ts
@@ -140,8 +140,8 @@ Copies `wpm`, `accuracy`, `errorCount`, `durationMs`, `keyStats` (each stat copi
 - `meetsThresholds` is `r.accuracy >= stage.minAccuracy && r.wpm >= stage.minWpm`. A NaN on either side gives false (R3.1).
 - `nextUnlockedStage`:
   1. `u = clamp(floor(unlockedStage), 1, lastStageId())`. A non-finite input gives 1.
-  2. Keep only results with `kind === 'lesson'` (R3.3).
-  3. For each stage N from 1 to `lastStageId() − 1`, in order: if `N ≤ u` (R3.6) and stage N has at least two lesson results, and its last two both meet stage N's thresholds, set `u = max(u, N + 1)` (R3.2).
+  2. Lessons and drills are treated alike (R3.3).
+  3. For each stage N from 1 to `lastStageId() − 1`, in order: if `N ≤ u` (R3.6) and stage N has at least two results, and its last two both meet stage N's thresholds, set `u = max(u, N + 1)` (R3.2).
   4. Return `u`. It is never below the clamped input and never above the last stage (R3.5).
 
 ### generateLesson(stageId, seed) (`lesson.ts`)
@@ -218,8 +218,8 @@ The localStorage adapter is unit-tested with `vi.stubGlobal` for a working store
 | --- | --- | --- | --- | --- |
 | P1 | Saving then loading returns equal progress with no notice | Generated progress through `createMemoryAdapter` | R5.10 | **Required** |
 | P2 | Loading any random or corrupt input never throws and always returns valid progress. Input that does not decode gives default progress and a notice. | Corrupt inputs in a memory adapter, plus adapters that throw or return `{ ok: false }`. The returned progress must decode after encoding. | R5.5 to R5.8 | **Required** |
-| P3 | A stage never unlocks when accuracy or WPM is below its threshold | For any results and start stage, every stage newly unlocked by `nextUnlockedStage` has a previous stage whose last two lessons both meet its thresholds. Also, recording a lesson below either threshold for the unlocked stage N leaves N unchanged. | R3.1, R3.2, R3.4 | **Required** |
-| P4 | Drill results never unlock a stage | `nextUnlockedStage(u, results)` equals `nextUnlockedStage(u, lessonsOnly)`, and `recordResult` with a drill keeps `unlockedStage` | R3.3 | **Required** |
+| P3 | A stage never unlocks when accuracy or WPM is below its threshold | For any results and start stage, every stage newly unlocked by `nextUnlockedStage` has a previous stage whose last two results both meet its thresholds. Also, recording a lesson or drill below either threshold for the unlocked stage N leaves N unchanged. | R3.1, R3.2, R3.4 | **Required** |
+| P4 | Drill results count exactly like lessons | Changing the kind of any results never changes `nextUnlockedStage(u, results)` | R3.3 | **Required** |
 | P5 | A lesson only uses the stage's allowed characters | Every stage and integer seed: ok, only allowed characters, at most 120 characters, and accepted by `createSession` | R4.1, R4.3, R4.4 | **Required** |
 | P6 | `recordResult` keeps at most 200 results, ends with the new one, and keeps the rest in order | Generated progress and results | R5.2 | Optional |
 

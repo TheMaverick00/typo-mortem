@@ -24,7 +24,7 @@ const LABELS: Readonly<Record<StageStatus, StageCard['statusLabel']>> = {
 export function requirementText(previous: Stage): string {
   const all = PASSES_TO_UNLOCK === 2 ? 'both' : 'all';
   return (
-    `Unlocks when your last ${PASSES_TO_UNLOCK} lessons on stage ${previous.id}, ${previous.name}, ` +
+    `Unlocks when your last ${PASSES_TO_UNLOCK} lessons or drills on stage ${previous.id}, ${previous.name}, ` +
     `${all} reach ${previous.minAccuracy}% accuracy and ${previous.minWpm} WPM.`
   );
 }

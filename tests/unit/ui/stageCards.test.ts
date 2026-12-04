@@ -25,7 +25,7 @@ describe('stageCards', () => {
   it('builds locked requirements from the previous stage', () => {
     const [, reach, top] = stageCards(1);
     expect(reach!.requirement).toBe(
-      'Unlocks when your last 2 lessons on stage 1, Home row, both reach 95% accuracy and 8 WPM.',
+      'Unlocks when your last 2 lessons or drills on stage 1, Home row, both reach 95% accuracy and 8 WPM.',
     );
     expect(top!.requirement).toBe(requirementText(STAGES[1]!));
     expect(top!.requirement).toContain('stage 2, Reach');
